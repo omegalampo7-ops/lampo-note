@@ -1,0 +1,1163 @@
+package com.example.audio
+
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.random.Random
+
+enum class MusicCategory(val titleEn: String, val titleAr: String, val iconKey: String) {
+    SPACE("Space & Cosmos", "الفضاء والكون", "RocketLaunch"),
+    DEEP_OCEAN("Deep Ocean", "أعماق المحيط", "Waves"),
+    LOFI_CHILL("Lo-Fi & Sanctuary", "لو فاي وسكينة", "MusicNote"),
+    MEDITATION_FOCUS("Focus & Theta", "تأمل وتركيز", "SelfImprovement"),
+    CELESTIAL_NIGHT("Celestial Night", "الليل الكوني", "Nightlight"),
+    COSMIC_NATURE("Cosmic Nature", "الطبيعة الكونية", "WaterDrop")
+}
+
+enum class SoundProfile {
+    SPACE_DRONE,
+    ORBITAL_BEACON,
+    PULSAR_ECHO,
+    AURORA_PAD,
+    OCEAN_SURGE,
+    SUB_TRENCH,
+    BIOLUM_CHIME,
+    LOFI_CHORDS_1,
+    LOFI_CHORDS_2,
+    BINAURAL_THETA,
+    SOLFEGGIO_TONE,
+    SINGING_BOWL,
+    CELESTIAL_HARP,
+    RAIN_ON_GLASS,
+    FOREST_WIND,
+    COSMIC_HEARTH
+}
+
+enum class AmbientTrack(
+    val title: String,
+    val subtitle: String,
+    val icon: String,
+    val category: MusicCategory,
+    val profile: SoundProfile,
+    val pitchRatio: Float = 1.0f,
+    val textureMix: Float = 0.5f
+) {
+    // =========================================================================
+    // 1. SPACE & COSMOS (10 Tracks)
+    // =========================================================================
+    INTERSTELLAR_DRIFT(
+        title = "Interstellar Drift",
+        subtitle = "Deep silent expanse, gravitational hum & cosmic stellar wind",
+        icon = "RocketLaunch",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.SPACE_DRONE,
+        pitchRatio = 1.0f,
+        textureMix = 0.5f
+    ),
+    ORBITAL_STATION(
+        title = "Orbital Station Horizon",
+        subtitle = "Gently pulsing telemetry, sub-harmonic resonance & solar drift",
+        icon = "SatelliteAlt",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.ORBITAL_BEACON,
+        pitchRatio = 1.0f,
+        textureMix = 0.4f
+    ),
+    PULSAR_STARLIGHT(
+        title = "Pulsar Starlight Echo",
+        subtitle = "Rhythmic cosmic pulse, ethereal starry delay & spatial warmth",
+        icon = "Star",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.PULSAR_ECHO,
+        pitchRatio = 1.0f,
+        textureMix = 0.3f
+    ),
+    CELESTIAL_AURORA(
+        title = "Celestial Aurora Pad",
+        subtitle = "Lush space harmonics, shimmering nebula lights & ethereal chords",
+        icon = "AutoAwesome",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 1.0f,
+        textureMix = 0.4f
+    ),
+    SATURN_RINGS(
+        title = "Saturn Ring Harmonics",
+        subtitle = "Icy crystal ring resonances and deep planetary hum",
+        icon = "Star",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 0.89f,
+        textureMix = 0.6f
+    ),
+    ANDROMEDA_CORE(
+        title = "Andromeda Core Drone",
+        subtitle = "Vast galactic spiral drone with 432Hz deep peace harmonics",
+        icon = "RocketLaunch",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.SPACE_DRONE,
+        pitchRatio = 0.84f,
+        textureMix = 0.45f
+    ),
+    VOYAGER_TELEMETRY(
+        title = "Voyager Telemetry Echo",
+        subtitle = "Echoing beacon pulses across infinite black vacuum",
+        icon = "SatelliteAlt",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.ORBITAL_BEACON,
+        pitchRatio = 1.18f,
+        textureMix = 0.35f
+    ),
+    KEPLER_ATMOSPHERE(
+        title = "Kepler Exoplanet Wind",
+        subtitle = "Warm wind harmonics filtering through distant alien skies",
+        icon = "Air",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.FOREST_WIND,
+        pitchRatio = 0.92f,
+        textureMix = 0.7f
+    ),
+    SUPERNOVA_AFTERGLOW(
+        title = "Supernova Afterglow",
+        subtitle = "Warm expanding chord envelope and soothing astral radiation",
+        icon = "AutoAwesome",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 1.12f,
+        textureMix = 0.5f
+    ),
+    EVENT_HORIZON(
+        title = "Event Horizon Stillness",
+        subtitle = "Slow sub-bass gravitational tide and absolute mental silence",
+        icon = "Bedtime",
+        category = MusicCategory.SPACE,
+        profile = SoundProfile.SUB_TRENCH,
+        pitchRatio = 0.75f,
+        textureMix = 0.25f
+    ),
+
+    // =========================================================================
+    // 2. DEEP OCEAN & TRENCHES (10 Tracks)
+    // =========================================================================
+    COSMIC_OCEAN(
+        title = "Cosmic Ocean Swell",
+        subtitle = "Deep tidal waves, oceanic swell & resonant starlight surf",
+        icon = "Waves",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.OCEAN_SURGE,
+        pitchRatio = 1.0f,
+        textureMix = 0.6f
+    ),
+    ABYSSAL_TRENCH(
+        title = "Mariana Trench Sub-Bass",
+        subtitle = "Massive warm sub-oceanic pressure, slow breathing & stillness",
+        icon = "WaterDrop",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.SUB_TRENCH,
+        pitchRatio = 1.0f,
+        textureMix = 0.3f
+    ),
+    BIOLUMINESCENT_REEF(
+        title = "Bioluminescent Tide",
+        subtitle = "Gentle underwater ripples, crystal echoes & glowing coral reef",
+        icon = "Diamond",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.BIOLUM_CHIME,
+        pitchRatio = 1.0f,
+        textureMix = 0.5f
+    ),
+    ABYSSAL_CHIMES(
+        title = "Abyssal Rain & Chimes",
+        subtitle = "Gentle ocean rain & celestial crystal bells in deep calm",
+        icon = "Nightlight",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.BIOLUM_CHIME,
+        pitchRatio = 1.15f,
+        textureMix = 0.7f
+    ),
+    HYDROTHERMAL_VENT(
+        title = "Hydrothermal Thermal Vent",
+        subtitle = "Deep geothermic warmth and soothing underwater bubbling",
+        icon = "Waves",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.SUB_TRENCH,
+        pitchRatio = 1.12f,
+        textureMix = 0.55f
+    ),
+    WHALE_FREQUENCY(
+        title = "Whale Song Deep Resonance",
+        subtitle = "Distant peaceful baleen whale echoes in the tranquil deep",
+        icon = "Waves",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.SPACE_DRONE,
+        pitchRatio = 0.7f,
+        textureMix = 0.35f
+    ),
+    CORAL_TWILIGHT(
+        title = "Coral Reef Twilight",
+        subtitle = "Submerged gentle currents and soft mineral echoes",
+        icon = "Diamond",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.BIOLUM_CHIME,
+        pitchRatio = 0.95f,
+        textureMix = 0.4f
+    ),
+    PELAGIC_DRIFT(
+        title = "Pelagic Weightless Drift",
+        subtitle = "Weightless underwater floating rhythm with warm low-pass filter",
+        icon = "WaterDrop",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.OCEAN_SURGE,
+        pitchRatio = 0.88f,
+        textureMix = 0.45f
+    ),
+    SUNKEN_RUINS(
+        title = "Sunken City Sanctuary",
+        subtitle = "Mystical underwater organ echoes and ancient peaceful bells",
+        icon = "Diamond",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.SINGING_BOWL,
+        pitchRatio = 0.82f,
+        textureMix = 0.3f
+    ),
+    MIDNIGHT_CURRENT(
+        title = "Midnight Trench Current",
+        subtitle = "Deep rolling subterranean ocean swells for sleep and peace",
+        icon = "Waves",
+        category = MusicCategory.DEEP_OCEAN,
+        profile = SoundProfile.OCEAN_SURGE,
+        pitchRatio = 0.78f,
+        textureMix = 0.65f
+    ),
+
+    // =========================================================================
+    // 3. LO-FI & SANCTUARY (10 Tracks)
+    // =========================================================================
+    NEBULA_LOFI(
+        title = "Nebula Lo-Fi Chords",
+        subtitle = "Warm electric Rhodes piano, gentle vinyl crackle & nostalgic tape",
+        icon = "MusicNote",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_1,
+        pitchRatio = 1.0f,
+        textureMix = 0.5f
+    ),
+    MIDNIGHT_CAFE(
+        title = "Midnight Celestial Café",
+        subtitle = "Mellow 7th chords, soft jazzy warmth & gentle late-night breeze",
+        icon = "LocalCafe",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_2,
+        pitchRatio = 1.0f,
+        textureMix = 0.55f
+    ),
+    STARDUST_DREAMS(
+        title = "Stardust Lo-Fi Reverie",
+        subtitle = "Dreamy floating chords, soft analog flutter & soothing cadence",
+        icon = "Bedtime",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_1,
+        pitchRatio = 0.94f,
+        textureMix = 0.6f
+    ),
+    RAINY_WINDOW(
+        title = "Rainy Window Sanctuary",
+        subtitle = "Soft vinyl hiss, mellow minor chords and distant rainfall",
+        icon = "WaterDrop",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_2,
+        pitchRatio = 0.9f,
+        textureMix = 0.75f
+    ),
+    COZY_BEDROOM(
+        title = "Cozy Capsule Bedroom",
+        subtitle = "Warm upright piano notes with slow lo-fi tape saturation",
+        icon = "LocalCafe",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_1,
+        pitchRatio = 1.06f,
+        textureMix = 0.45f
+    ),
+    MOONLIT_STUDY(
+        title = "Moonlit Study Desk",
+        subtitle = "Chill jazz chords, gentle rhythmic clock ticking & quiet focus",
+        icon = "MusicNote",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_2,
+        pitchRatio = 1.05f,
+        textureMix = 0.5f
+    ),
+    TOKYO_SKYLINE(
+        title = "Tokyo Night Skyline",
+        subtitle = "Lush mellow synthesizer chords and warm city rain ambiance",
+        icon = "Nightlight",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_1,
+        pitchRatio = 1.12f,
+        textureMix = 0.65f
+    ),
+    RETRO_ARCADE(
+        title = "Retro Cassette Tape",
+        subtitle = "Warm vintage tape warble and nostalgic acoustic chords",
+        icon = "MusicNote",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_2,
+        pitchRatio = 0.85f,
+        textureMix = 0.7f
+    ),
+    ANALOG_SUNSET(
+        title = "Analog Sunset Horizon",
+        subtitle = "Golden hour chords with gentle chorus and tape warmth",
+        icon = "Star",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_1,
+        pitchRatio = 1.18f,
+        textureMix = 0.5f
+    ),
+    ROOFTOP_STARGAZING(
+        title = "Rooftop Stargazing Chords",
+        subtitle = "Chill acoustic harmony under vast open evening skies",
+        icon = "AutoAwesome",
+        category = MusicCategory.LOFI_CHILL,
+        profile = SoundProfile.LOFI_CHORDS_2,
+        pitchRatio = 1.15f,
+        textureMix = 0.4f
+    ),
+
+    // =========================================================================
+    // 4. FOCUS & THETA MEDITATION (10 Tracks)
+    // =========================================================================
+    THETA_DRONE(
+        title = "Starlight Theta Drone",
+        subtitle = "432Hz deep meditative focus drone with 5.5Hz theta binaural beats",
+        icon = "SelfImprovement",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.BINAURAL_THETA,
+        pitchRatio = 1.0f,
+        textureMix = 0.2f
+    ),
+    SOLFEGGIO_528(
+        title = "528Hz Miracle Wave",
+        subtitle = "Solfeggio frequency of clarity, calm cellular restoration & peace",
+        icon = "Spa",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SOLFEGGIO_TONE,
+        pitchRatio = 1.0f,
+        textureMix = 0.15f
+    ),
+    ZEN_MONASTERY(
+        title = "Deep Astral Sanctuary",
+        subtitle = "Harmonic singing bowl resonance, deep grounding gong & silence",
+        icon = "Psychology",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SINGING_BOWL,
+        pitchRatio = 1.0f,
+        textureMix = 0.25f
+    ),
+    GAMMA_CONCENTRATION(
+        title = "40Hz Gamma Focus",
+        subtitle = "High clarity brainwave entrainment for deep study and writing",
+        icon = "Psychology",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.BINAURAL_THETA,
+        pitchRatio = 1.15f,
+        textureMix = 0.1f
+    ),
+    ALPHA_CALM_10HZ(
+        title = "Alpha Flow State (10Hz)",
+        subtitle = "Gentle relaxed awareness frequency for effortless creative flow",
+        icon = "SelfImprovement",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.BINAURAL_THETA,
+        pitchRatio = 0.95f,
+        textureMix = 0.2f
+    ),
+    DELTA_SLEEP_2HZ(
+        title = "Delta Sleep Wave (2Hz)",
+        subtitle = "Ultra-deep slow brainwave oscillation for restorative slumber",
+        icon = "Bedtime",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.BINAURAL_THETA,
+        pitchRatio = 0.75f,
+        textureMix = 0.15f
+    ),
+    TIBETAN_BELLS(
+        title = "Tibetan Singing Brass",
+        subtitle = "Pure ringing brass overtone with sustained spiritual resonance",
+        icon = "Spa",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SINGING_BOWL,
+        pitchRatio = 1.25f,
+        textureMix = 0.2f
+    ),
+    SCHUMANN_783(
+        title = "Schumann Pulse (7.83Hz)",
+        subtitle = "Earth's natural electromagnetic heartbeat frequency",
+        icon = "SelfImprovement",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SOLFEGGIO_TONE,
+        pitchRatio = 0.85f,
+        textureMix = 0.25f
+    ),
+    PRANAYAMA_BREATH(
+        title = "Zen Breath Anchor",
+        subtitle = "Slow harmonic breath pacing tone: 4s inhale, 7s exhale",
+        icon = "Spa",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SOLFEGGIO_TONE,
+        pitchRatio = 1.08f,
+        textureMix = 0.3f
+    ),
+    CRYSTAL_PYRAMID(
+        title = "Crystal Pyramid Tone",
+        subtitle = "Pure quartz crystal singing tone clearing all mental fatigue",
+        icon = "Diamond",
+        category = MusicCategory.MEDITATION_FOCUS,
+        profile = SoundProfile.SINGING_BOWL,
+        pitchRatio = 1.4f,
+        textureMix = 0.18f
+    ),
+
+    // =========================================================================
+    // 5. CELESTIAL NIGHT & HARMONY (10 Tracks)
+    // =========================================================================
+    LUNAR_ECLIPSE(
+        title = "Lunar Eclipse Ambient",
+        subtitle = "Soft midnight darkness, cooling lunar breeze and silver hum",
+        icon = "Nightlight",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.SPACE_DRONE,
+        pitchRatio = 0.9f,
+        textureMix = 0.4f
+    ),
+    CONSTELLATION_HARP(
+        title = "Constellation Harp Pluck",
+        subtitle = "Ethereal harp pluck arpeggios echoing through the Milky Way",
+        icon = "AutoAwesome",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.CELESTIAL_HARP,
+        pitchRatio = 1.0f,
+        textureMix = 0.35f
+    ),
+    MIDNIGHT_OBSIDIAN(
+        title = "Midnight Obsidian Pad",
+        subtitle = "Deep velvet night pad with whispering starlight chords",
+        icon = "Bedtime",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 0.8f,
+        textureMix = 0.45f
+    ),
+    STARDUST_LULLABY(
+        title = "Stardust Slumber Lullaby",
+        subtitle = "Soothing nocturnal melody designed for quiet bedtime reading",
+        icon = "Star",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.CELESTIAL_HARP,
+        pitchRatio = 0.88f,
+        textureMix = 0.3f
+    ),
+    VELVET_COSMIC_SKY(
+        title = "Velvet Cosmic Sky",
+        subtitle = "Ultra-soft wide stereo drone for unwinding after a long day",
+        icon = "Nightlight",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.SPACE_DRONE,
+        pitchRatio = 1.05f,
+        textureMix = 0.5f
+    ),
+    NORTHERN_LIGHTS(
+        title = "Northern Lights Harmonics",
+        subtitle = "Shimmering green-violet harmonics washing across the night",
+        icon = "AutoAwesome",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 1.25f,
+        textureMix = 0.4f
+    ),
+    ZERO_GRAVITY_SLEEP(
+        title = "Zero Gravity Slumber",
+        subtitle = "Weightless floating pads that release all physical tension",
+        icon = "Bedtime",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.SUB_TRENCH,
+        pitchRatio = 0.85f,
+        textureMix = 0.3f
+    ),
+    OBSERVATORY_NIGHT(
+        title = "Cosmic Observatory",
+        subtitle = "Quiet mountain telescope dome ambiance and gentle cosmic wind",
+        icon = "SatelliteAlt",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.ORBITAL_BEACON,
+        pitchRatio = 0.95f,
+        textureMix = 0.55f
+    ),
+    COMET_WHISPER(
+        title = "Comet Tail Whisper",
+        subtitle = "Soft crystalline white noise and delicate starry chimes",
+        icon = "Star",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.BIOLUM_CHIME,
+        pitchRatio = 1.3f,
+        textureMix = 0.65f
+    ),
+    ETERNAL_STARPATH(
+        title = "Eternal Starpath",
+        subtitle = "Continuous infinite harmonic progression guiding your thoughts",
+        icon = "RocketLaunch",
+        category = MusicCategory.CELESTIAL_NIGHT,
+        profile = SoundProfile.AURORA_PAD,
+        pitchRatio = 1.04f,
+        textureMix = 0.38f
+    ),
+
+    // =========================================================================
+    // 6. COSMIC NATURE & ELEMENTS (10 Tracks)
+    // =========================================================================
+    RAIN_ON_STARSHIP(
+        title = "Rain on Observation Dome",
+        subtitle = "Soothing raindrops falling gently on transparent celestial glass",
+        icon = "WaterDrop",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.RAIN_ON_GLASS,
+        pitchRatio = 1.0f,
+        textureMix = 0.85f
+    ),
+    THUNDER_NEBULA(
+        title = "Thunder in the Nebula",
+        subtitle = "Deep rumbling rolling distant thunder softened by warm rain",
+        icon = "Waves",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.OCEAN_SURGE,
+        pitchRatio = 0.65f,
+        textureMix = 0.75f
+    ),
+    MOUNTAIN_STREAM(
+        title = "Crystal Mountain Stream",
+        subtitle = "Babbling clear freshwater stream under a glittering star field",
+        icon = "WaterDrop",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.RAIN_ON_GLASS,
+        pitchRatio = 1.25f,
+        textureMix = 0.7f
+    ),
+    FOREST_TWILIGHT(
+        title = "Pine Forest at Twilight",
+        subtitle = "Gentle rustling pine needles, evening breeze and distant calm",
+        icon = "Air",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.FOREST_WIND,
+        pitchRatio = 1.0f,
+        textureMix = 0.8f
+    ),
+    OCEAN_SHORE_SURF(
+        title = "Night Ocean Shore Surf",
+        subtitle = "Slow rolling surf crashing softly against warm evening sand",
+        icon = "Waves",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.OCEAN_SURGE,
+        pitchRatio = 1.1f,
+        textureMix = 0.7f
+    ),
+    BAMBOO_GROVE_WIND(
+        title = "Wind in Bamboo Grove",
+        subtitle = "Gentle natural wind blowing through hollow calming bamboo",
+        icon = "Air",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.FOREST_WIND,
+        pitchRatio = 1.15f,
+        textureMix = 0.6f
+    ),
+    STARLIGHT_HEARTH(
+        title = "Starlight Campfire Hearth",
+        subtitle = "Warm cozy wood fire crackle with gentle ambient embers",
+        icon = "LocalCafe",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.COSMIC_HEARTH,
+        pitchRatio = 1.0f,
+        textureMix = 0.85f
+    ),
+    TROPICAL_MONSOON(
+        title = "Tropical Monsoon Calm",
+        subtitle = "Heavy enveloping tropical rain soundscape for total immersion",
+        icon = "WaterDrop",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.RAIN_ON_GLASS,
+        pitchRatio = 0.85f,
+        textureMix = 0.95f
+    ),
+    DESERT_DUNES_WIND(
+        title = "Desert Night Dunes Wind",
+        subtitle = "Whispering soft sand dunes wind under vast open galaxies",
+        icon = "Air",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.FOREST_WIND,
+        pitchRatio = 0.8f,
+        textureMix = 0.75f
+    ),
+    SACRED_SPRING(
+        title = "Sacred Cavern Spring",
+        subtitle = "Calm drops falling into a tranquil subterranean pool",
+        icon = "Diamond",
+        category = MusicCategory.COSMIC_NATURE,
+        profile = SoundProfile.BIOLUM_CHIME,
+        pitchRatio = 0.9f,
+        textureMix = 0.6f
+    )
+}
+
+class CosmicAudioEngine {
+
+    private val sampleRate = 22050
+    private var audioTrack: AudioTrack? = null
+    private var audioThread: Thread? = null
+    @Volatile private var isRunning = false
+
+    private val _isPlaying = MutableStateFlow(false)
+    val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _currentTrack = MutableStateFlow(AmbientTrack.INTERSTELLAR_DRIFT)
+    val currentTrack: StateFlow<AmbientTrack> = _currentTrack.asStateFlow()
+
+    private val _volume = MutableStateFlow(0.85f)
+    val volume: StateFlow<Float> = _volume.asStateFlow()
+
+    private val _boostEnabled = MutableStateFlow(true)
+    val boostEnabled: StateFlow<Boolean> = _boostEnabled.asStateFlow()
+
+    companion object {
+        @Volatile
+        var activeInstance: CosmicAudioEngine? = null
+            private set
+
+        private const val TABLE_SIZE = 4096
+        private const val TABLE_MASK = TABLE_SIZE - 1
+        private val SINE_TABLE = FloatArray(TABLE_SIZE) { i ->
+            sin(2.0 * PI * i / TABLE_SIZE).toFloat()
+        }
+
+        private const val NOISE_SIZE = 16384
+        private const val NOISE_MASK = NOISE_SIZE - 1
+        private val NOISE_TABLE = FloatArray(NOISE_SIZE) {
+            (Random.nextFloat() * 2f - 1f)
+        }
+
+        private fun fastSin(phase: Double): Float {
+            val normalized = (phase / (2.0 * PI)) % 1.0
+            val positive = if (normalized < 0.0) normalized + 1.0 else normalized
+            val index = (positive * TABLE_SIZE).toInt() and TABLE_MASK
+            return SINE_TABLE[index]
+        }
+
+        private fun softLimit(x: Float): Float {
+            return when {
+                x > 1.25f -> 1.0f
+                x < -1.25f -> -1.0f
+                else -> (x - (x * x * x) / 3f) * 0.95f
+            }
+        }
+    }
+
+    init {
+        activeInstance = this
+    }
+
+    fun nextTrack() {
+        val tracks = AmbientTrack.values()
+        val currentIndex = tracks.indexOf(_currentTrack.value)
+        val nextIndex = if (currentIndex in tracks.indices) (currentIndex + 1) % tracks.size else 0
+        setTrack(tracks[nextIndex])
+    }
+
+    fun previousTrack() {
+        val tracks = AmbientTrack.values()
+        val currentIndex = tracks.indexOf(_currentTrack.value)
+        val prevIndex = if (currentIndex in tracks.indices) {
+            (currentIndex - 1 + tracks.size) % tracks.size
+        } else 0
+        setTrack(tracks[prevIndex])
+    }
+
+    fun setTrack(track: AmbientTrack) {
+        _currentTrack.value = track
+        if (_isPlaying.value) {
+            pause()
+            play()
+        }
+    }
+
+    fun setVolume(vol: Float) {
+        _volume.value = vol.coerceIn(0f, 1f)
+    }
+
+    fun toggleBoost() {
+        _boostEnabled.value = !_boostEnabled.value
+    }
+
+    fun togglePlayPause() {
+        if (_isPlaying.value) {
+            pause()
+        } else {
+            play()
+        }
+    }
+
+    fun play() {
+        if (_isPlaying.value) return
+        _isPlaying.value = true
+        isRunning = true
+
+        try {
+            val minBufferSize = AudioTrack.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_OUT_STEREO,
+                AudioFormat.ENCODING_PCM_16BIT
+            )
+            val bufferSize = (minBufferSize * 2).coerceAtLeast(8192)
+
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                        .build()
+                )
+                .setBufferSizeInBytes(bufferSize)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+
+            audioTrack = track
+            track.play()
+
+            audioThread = Thread {
+                try {
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO)
+                } catch (e: Exception) {
+                    // Ignored
+                }
+
+                val chunkShorts = 4096
+                val shortBuffer = ShortArray(chunkShorts)
+                val frames = chunkShorts / 2
+
+                var phaseL = 0.0
+                var phaseR = 0.0
+                var lfoPhase = 0.0
+                var lfoPhase2 = 0.0
+                var timerCounter = 0
+                var chordIndex = 0
+
+                var noiseIdx = 0
+                var noiseFilter1 = 0f
+                var noiseFilter2 = 0f
+                var subBassPhase = 0.0
+
+                // Lo-fi chord progressions
+                val lofiChords1 = listOf(
+                    floatArrayOf(146.83f, 220.00f, 277.18f, 329.63f),
+                    floatArrayOf(123.47f, 185.00f, 220.00f, 293.66f),
+                    floatArrayOf(98.00f, 146.83f, 196.00f, 246.94f),
+                    floatArrayOf(110.00f, 164.81f, 220.00f, 293.66f)
+                )
+
+                val lofiChords2 = listOf(
+                    floatArrayOf(174.61f, 261.63f, 329.63f, 392.00f),
+                    floatArrayOf(146.83f, 220.00f, 261.63f, 329.63f),
+                    floatArrayOf(196.00f, 293.66f, 349.23f, 440.00f),
+                    floatArrayOf(130.81f, 196.00f, 246.94f, 311.13f)
+                )
+
+                // Aurora chords
+                val auroraChords = listOf(
+                    floatArrayOf(174.61f, 261.63f, 329.63f, 392.00f),
+                    floatArrayOf(220.00f, 261.63f, 329.63f, 493.88f),
+                    floatArrayOf(164.81f, 246.94f, 293.66f, 392.00f),
+                    floatArrayOf(196.00f, 246.94f, 293.66f, 440.00f)
+                )
+
+                // Pentatonic bells
+                var chimePhase = 0.0
+                var chimeFreq = 659.25f
+                var chimeEnv = 0f
+                var chimePan = 0.5f
+                val pentatonic = floatArrayOf(587.33f, 659.25f, 783.99f, 880.00f, 987.77f, 1174.66f, 1318.51f)
+                var chimeCooldown = 0
+
+                // Harp arpeggio notes
+                val harpNotes = floatArrayOf(261.63f, 329.63f, 392.00f, 523.25f, 659.25f, 783.99f, 659.25f, 523.25f)
+                var harpIdx = 0
+                var harpPhase = 0.0
+                var harpEnv = 0f
+
+                while (isRunning && _isPlaying.value) {
+                    val trackDef = _currentTrack.value
+                    val profile = trackDef.profile
+                    val pitch = trackDef.pitchRatio
+                    val texture = trackDef.textureMix
+                    val baseVol = _volume.value
+                    val boost = _boostEnabled.value
+                    val masterGain = baseVol * (if (boost) 1.75f else 1.2f)
+
+                    for (i in 0 until frames) {
+                        var left = 0f
+                        var right = 0f
+
+                        val rawNoise = NOISE_TABLE[noiseIdx and NOISE_MASK]
+                        noiseIdx++
+
+                        when (profile) {
+                            SoundProfile.SPACE_DRONE -> {
+                                phaseL += 2.0 * PI * (43.65 * pitch) / sampleRate
+                                phaseR += 2.0 * PI * (65.41 * pitch) / sampleRate
+                                subBassPhase += 2.0 * PI * (32.7 * pitch) / sampleRate
+                                lfoPhase += 2.0 * PI * 0.04 / sampleRate
+
+                                val driftLfo = fastSin(lfoPhase) * 0.25f + 0.75f
+                                val spaceWindNoise = rawNoise * (0.07f * texture)
+                                noiseFilter1 += 0.03f * (spaceWindNoise - noiseFilter1)
+
+                                val dL = fastSin(phaseL) * 0.45f + fastSin(subBassPhase) * 0.35f
+                                val dR = fastSin(phaseR) * 0.45f + fastSin(subBassPhase) * 0.35f
+
+                                left = (dL + noiseFilter1 * 0.6f) * driftLfo * 1.1f
+                                right = (dR + noiseFilter1 * 0.6f) * driftLfo * 1.1f
+                            }
+
+                            SoundProfile.ORBITAL_BEACON -> {
+                                phaseL += 2.0 * PI * (110.0 * pitch) / sampleRate
+                                phaseR += 2.0 * PI * (112.5 * pitch) / sampleRate
+                                subBassPhase += 2.0 * PI * (55.0 * pitch) / sampleRate
+                                lfoPhase += 2.0 * PI * 0.15 / sampleRate
+
+                                val telemetryPulse = if ((noiseIdx and 8191) < 500) (0.13f * texture) else 0.0f
+                                val stationDroneL = fastSin(phaseL) * 0.35f + fastSin(subBassPhase) * 0.3f
+                                val stationDroneR = fastSin(phaseR) * 0.35f + fastSin(subBassPhase) * 0.3f
+
+                                left = stationDroneL + telemetryPulse
+                                right = stationDroneR + telemetryPulse * 0.7f
+                            }
+
+                            SoundProfile.PULSAR_ECHO -> {
+                                timerCounter++
+                                val pulsarCycle = (sampleRate * (1.25 / pitch)).toInt().coerceAtLeast(1000)
+                                if (timerCounter >= pulsarCycle) timerCounter = 0
+
+                                val pulsarProgress = timerCounter.toFloat() / pulsarCycle
+                                val pulseEnv = if (pulsarProgress < 0.08f) pulsarProgress / 0.08f else exp(-(pulsarProgress - 0.08f) * 6f)
+
+                                phaseL += 2.0 * PI * (587.33 * pitch) / sampleRate
+                                phaseR += 2.0 * PI * (880.00 * pitch) / sampleRate
+                                subBassPhase += 2.0 * PI * (73.41 * pitch) / sampleRate
+
+                                val pStarL = fastSin(phaseL) * pulseEnv * 0.48f
+                                val pStarR = fastSin(phaseR) * pulseEnv * 0.48f
+                                val subPad = fastSin(subBassPhase) * 0.35f
+
+                                left = pStarL + subPad
+                                right = pStarR + subPad
+                            }
+
+                            SoundProfile.AURORA_PAD -> {
+                                timerCounter++
+                                val cycleFrames = (sampleRate * 4.8).toInt()
+                                if (timerCounter >= cycleFrames) {
+                                    timerCounter = 0
+                                    chordIndex = (chordIndex + 1) % auroraChords.size
+                                }
+                                val progress = timerCounter.toFloat() / cycleFrames
+                                val padEnv = fastSin(progress.toDouble() * PI) * 0.8f + 0.2f
+
+                                val chord = auroraChords[chordIndex]
+                                var padL = 0f
+                                var padR = 0f
+
+                                lfoPhase += 2.0 * PI * 0.2 / sampleRate
+                                val shimmer = fastSin(lfoPhase) * 0.15f + 0.85f
+
+                                for (noteIdx in chord.indices) {
+                                    val f = chord[noteIdx] * pitch
+                                    val p1 = 2.0 * PI * f * timerCounter / sampleRate
+                                    val p2 = 2.0 * PI * (f * 1.003) * timerCounter / sampleRate
+                                    padL += fastSin(p1) * 0.24f
+                                    padR += fastSin(p2) * 0.24f
+                                }
+
+                                left = padL * padEnv * shimmer * 1.1f
+                                right = padR * padEnv * shimmer * 1.1f
+                            }
+
+                            SoundProfile.OCEAN_SURGE -> {
+                                lfoPhase += 2.0 * PI * 0.07 / sampleRate
+                                lfoPhase2 += 2.0 * PI * 0.11 / sampleRate
+                                val tide1 = fastSin(lfoPhase) * 0.5f + 0.5f
+                                val tide2 = fastSin(lfoPhase2) * 0.35f + 0.65f
+                                val totalTide = tide1 * tide2
+
+                                val filterCoeff = (0.04f + totalTide * 0.08f) * texture
+                                noiseFilter1 += filterCoeff * (rawNoise - noiseFilter1)
+                                noiseFilter2 += filterCoeff * (noiseFilter1 - noiseFilter2)
+                                val oceanWave = noiseFilter2 * (0.8f + 1.2f * totalTide)
+
+                                phaseL += 2.0 * PI * (73.41 * pitch) / sampleRate
+                                phaseR += 2.0 * PI * (110.0 * pitch) / sampleRate
+                                subBassPhase += 2.0 * PI * (55.0 * pitch) / sampleRate
+
+                                val droneL = fastSin(phaseL) * 0.35f + fastSin(subBassPhase) * 0.25f
+                                val droneR = fastSin(phaseR) * 0.35f + fastSin(subBassPhase) * 0.25f
+
+                                left = oceanWave * 0.95f + droneL * (0.7f + 0.3f * totalTide)
+                                right = oceanWave * 0.90f + droneR * (0.7f + 0.3f * totalTide)
+                            }
+
+                            SoundProfile.SUB_TRENCH -> {
+                                subBassPhase += 2.0 * PI * (40.0 * pitch) / sampleRate
+                                phaseL += 2.0 * PI * (80.0 * pitch) / sampleRate
+                                lfoPhase += 2.0 * PI * 0.05 / sampleRate
+
+                                val trenchBreath = fastSin(lfoPhase) * 0.3f + 0.7f
+                                noiseFilter1 += 0.02f * (rawNoise - noiseFilter1)
+
+                                val deepBass = fastSin(subBassPhase) * 0.62f + fastSin(phaseL) * 0.28f
+                                left = (deepBass + noiseFilter1 * (0.35f * texture)) * trenchBreath
+                                right = (deepBass + noiseFilter1 * (0.35f * texture)) * trenchBreath
+                            }
+
+                            SoundProfile.BIOLUM_CHIME -> {
+                                noiseFilter1 += 0.14f * (rawNoise - noiseFilter1)
+                                noiseFilter2 += 0.11f * (noiseFilter1 - noiseFilter2)
+                                val ambientBg = noiseFilter2 * (0.28f * texture)
+
+                                chimeCooldown--
+                                if (chimeCooldown <= 0 && chimeEnv <= 0.01f && (noiseIdx and 511) == 0) {
+                                    val pick = ((rawNoise + 1f) * 0.5f * pentatonic.size).toInt().coerceIn(0, pentatonic.size - 1)
+                                    chimeFreq = pentatonic[pick] * pitch
+                                    chimeEnv = 1.0f
+                                    chimePan = ((rawNoise + 1f) * 0.5f).coerceIn(0.15f, 0.85f)
+                                    chimeCooldown = (sampleRate * 1.4).toInt()
+                                }
+
+                                var chimeL = 0f
+                                var chimeR = 0f
+                                if (chimeEnv > 0.005f) {
+                                    chimePhase += 2.0 * PI * chimeFreq / sampleRate
+                                    val fundamental = fastSin(chimePhase)
+                                    val overtone = fastSin(chimePhase * 2.76) * 0.35f
+                                    val bell = (fundamental + overtone) * chimeEnv * 0.85f
+
+                                    chimeL = bell * (1f - chimePan)
+                                    chimeR = bell * chimePan
+                                    chimeEnv *= 0.99982f
+                                }
+
+                                subBassPhase += 2.0 * PI * (130.81 * pitch) / sampleRate
+                                val warmPad = fastSin(subBassPhase) * 0.3f
+
+                                left = ambientBg + chimeL + warmPad
+                                right = ambientBg + chimeR + warmPad
+                            }
+
+                            SoundProfile.LOFI_CHORDS_1, SoundProfile.LOFI_CHORDS_2 -> {
+                                val currentChords = if (profile == SoundProfile.LOFI_CHORDS_1) lofiChords1 else lofiChords2
+                                timerCounter++
+                                val chordCycleFrames = (sampleRate * 4.0).toInt()
+                                if (timerCounter >= chordCycleFrames) {
+                                    timerCounter = 0
+                                    chordIndex = (chordIndex + 1) % currentChords.size
+                                }
+
+                                val progress = timerCounter.toFloat() / chordCycleFrames
+                                val chordEnv = if (progress < 0.10f) progress / 0.10f else exp(-(progress - 0.10f) * 2.0f)
+                                val chordNotes = currentChords[chordIndex]
+                                var sigL = 0f
+                                var sigR = 0f
+
+                                for (noteIdx in chordNotes.indices) {
+                                    val noteFreq = chordNotes[noteIdx] * pitch
+                                    val notePhase = 2.0 * PI * noteFreq * timerCounter / sampleRate
+                                    val s = fastSin(notePhase) * 0.22f
+                                    val harmonic = fastSin(notePhase * 2.0) * 0.07f
+                                    sigL += s + harmonic
+                                    sigR += s * 0.95f + harmonic * 1.05f
+                                }
+
+                                lfoPhase += 2.0 * PI * 0.3 / sampleRate
+                                val tapeFlutter = 1.0f + fastSin(lfoPhase) * 0.04f
+
+                                val vinylCrackle = if ((noiseIdx and 4095) < 30) rawNoise * 0.12f * texture else 0f
+                                left = (sigL * chordEnv * tapeFlutter) + vinylCrackle
+                                right = (sigR * chordEnv * tapeFlutter) + vinylCrackle
+                            }
+
+                            SoundProfile.BINAURAL_THETA -> {
+                                val baseFreq = 432.0 * pitch
+                                val beatOffset = 5.5
+                                phaseL += 2.0 * PI * baseFreq / sampleRate
+                                phaseR += 2.0 * PI * (baseFreq + beatOffset) / sampleRate
+                                subBassPhase += 2.0 * PI * (baseFreq * 0.5) / sampleRate
+
+                                val toneL = fastSin(phaseL) * 0.45f + fastSin(subBassPhase) * 0.35f
+                                val toneR = fastSin(phaseR) * 0.45f + fastSin(subBassPhase) * 0.35f
+
+                                left = toneL
+                                right = toneR
+                            }
+
+                            SoundProfile.SOLFEGGIO_TONE -> {
+                                val baseTone = 528.0 * pitch
+                                phaseL += 2.0 * PI * baseTone / sampleRate
+                                phaseR += 2.0 * PI * (baseTone * 1.002) / sampleRate
+                                subBassPhase += 2.0 * PI * (baseTone * 0.25) / sampleRate
+
+                                lfoPhase += 2.0 * PI * 0.1 / sampleRate
+                                val breathe = fastSin(lfoPhase) * 0.2f + 0.8f
+
+                                val sL = fastSin(phaseL) * 0.5f + fastSin(subBassPhase) * 0.3f
+                                val sR = fastSin(phaseR) * 0.5f + fastSin(subBassPhase) * 0.3f
+
+                                left = sL * breathe
+                                right = sR * breathe
+                            }
+
+                            SoundProfile.SINGING_BOWL -> {
+                                timerCounter++
+                                val strikeCycle = (sampleRate * 6.0).toInt()
+                                if (timerCounter >= strikeCycle) {
+                                    timerCounter = 0
+                                }
+                                val strikeProgress = timerCounter.toFloat() / strikeCycle
+                                val strikeEnv = exp(-strikeProgress * 3.5f)
+
+                                val bowlFreq = 396.0 * pitch
+                                phaseL += 2.0 * PI * bowlFreq / sampleRate
+                                phaseR += 2.0 * PI * (bowlFreq * 2.756) / sampleRate
+                                subBassPhase += 2.0 * PI * (bowlFreq * 0.5) / sampleRate
+
+                                val b1 = fastSin(phaseL) * strikeEnv * 0.6f
+                                val b2 = fastSin(phaseR) * strikeEnv * 0.25f
+                                val bSub = fastSin(subBassPhase) * (0.35f + strikeEnv * 0.2f)
+
+                                left = b1 + b2 + bSub
+                                right = b1 + b2 * 0.85f + bSub
+                            }
+
+                            SoundProfile.CELESTIAL_HARP -> {
+                                timerCounter++
+                                val harpRate = (sampleRate * 0.55).toInt()
+                                if (timerCounter >= harpRate) {
+                                    timerCounter = 0
+                                    harpIdx = (harpIdx + 1) % harpNotes.size
+                                    harpEnv = 1.0f
+                                }
+
+                                if (harpEnv > 0.01f) {
+                                    val f = harpNotes[harpIdx] * pitch
+                                    harpPhase += 2.0 * PI * f / sampleRate
+                                    val note = fastSin(harpPhase) * harpEnv * 0.6f
+                                    harpEnv *= 0.9996f
+
+                                    left += note * 0.9f
+                                    right += note * 1.1f
+                                }
+
+                                subBassPhase += 2.0 * PI * (130.81 * pitch) / sampleRate
+                                val celestialBase = fastSin(subBassPhase) * 0.3f
+                                left += celestialBase
+                                right += celestialBase
+                            }
+
+                            SoundProfile.RAIN_ON_GLASS -> {
+                                noiseFilter1 += 0.25f * (rawNoise - noiseFilter1)
+                                noiseFilter2 += 0.18f * (noiseFilter1 - noiseFilter2)
+                                val rainBody = noiseFilter2 * (0.65f * texture)
+
+                                val drip = if ((noiseIdx and 1023) < 4) rawNoise * 0.45f * texture else 0f
+
+                                phaseL += 2.0 * PI * (65.4 * pitch) / sampleRate
+                                val distantHum = fastSin(phaseL) * 0.25f
+
+                                left = rainBody + drip + distantHum
+                                right = rainBody * 0.96f + drip * 0.85f + distantHum
+                            }
+
+                            SoundProfile.FOREST_WIND -> {
+                                lfoPhase += 2.0 * PI * 0.08 / sampleRate
+                                val windSwell = fastSin(lfoPhase) * 0.4f + 0.6f
+
+                                noiseFilter1 += (0.05f * windSwell) * (rawNoise - noiseFilter1)
+                                noiseFilter2 += (0.05f * windSwell) * (noiseFilter1 - noiseFilter2)
+                                val windSound = noiseFilter2 * (0.85f * texture)
+
+                                phaseL += 2.0 * PI * (55.0 * pitch) / sampleRate
+                                val forestDrone = fastSin(phaseL) * 0.3f
+
+                                left = windSound + forestDrone
+                                right = windSound * 0.92f + forestDrone
+                            }
+
+                            SoundProfile.COSMIC_HEARTH -> {
+                                noiseFilter1 += 0.08f * (rawNoise - noiseFilter1)
+                                val fireRoar = noiseFilter1 * (0.35f * texture)
+
+                                val pop = if ((noiseIdx and 2047) < 8) rawNoise * 0.75f * texture else 0f
+
+                                phaseL += 2.0 * PI * (98.0 * pitch) / sampleRate
+                                val warmGlow = fastSin(phaseL) * 0.35f
+
+                                left = fireRoar + pop + warmGlow
+                                right = fireRoar + pop * 0.8f + warmGlow
+                            }
+                        }
+
+                        // Master gain & soft limiter
+                        val outL = softLimit(left * masterGain)
+                        val outR = softLimit(right * masterGain)
+
+                        shortBuffer[i * 2] = (outL * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                        shortBuffer[i * 2 + 1] = (outR * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+                    }
+
+                    audioTrack?.write(shortBuffer, 0, chunkShorts)
+                }
+            }
+            audioThread?.start()
+        } catch (e: Exception) {
+            _isPlaying.value = false
+            isRunning = false
+        }
+    }
+
+    fun pause() {
+        _isPlaying.value = false
+        isRunning = false
+        try {
+            audioThread?.interrupt()
+            audioThread = null
+            audioTrack?.stop()
+            audioTrack?.release()
+            audioTrack = null
+        } catch (e: Exception) {
+            // Ignored
+        }
+    }
+
+    fun release() {
+        pause()
+        if (activeInstance == this) {
+            activeInstance = null
+        }
+    }
+}

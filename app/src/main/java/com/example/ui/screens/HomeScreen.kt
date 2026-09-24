@@ -1,0 +1,1762 @@
+package com.example.ui.screens
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AllInclusive
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Surface
+import com.example.ui.theme.LocalAppTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.audio.CosmicAudioEngine
+import com.example.audio.AmbientTrack
+import com.example.audio.MusicCategory
+import com.example.data.model.NoteEntity
+import com.example.data.model.NoteListEntity
+import com.example.data.repository.NoteRepository
+import com.example.security.SecurityManager
+import com.example.ui.AppLanguage
+import com.example.ui.AppStrings
+import com.example.ui.LocalAppLanguage
+import com.example.ui.LocaleManager
+import com.example.reader.ReaderSpeakerEngine
+import com.example.ui.components.AmbientMusicPlayerBar
+import com.example.ui.components.VoiceReaderMiniPlayer
+import com.example.ui.components.DeepSpaceOceanBackground
+import com.example.ui.components.ListIconHelper
+import com.example.ui.components.getCategoryIcon
+import com.example.ui.components.getTrackIcon
+import com.example.ui.dialogs.BackupExportDialog
+import com.example.ui.dialogs.CreateListDialog
+import com.example.ui.dialogs.SecurityVaultDialog
+import com.example.ui.dialogs.WritingTypeSelectorSheet
+import com.example.data.model.WritingType
+import com.example.ui.theme.BioluminescentCyan
+import com.example.ui.theme.CosmicCardBorder
+import com.example.ui.theme.CosmicCardSurface
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Palette
+import com.example.ui.theme.AppTheme
+import com.example.ui.theme.BgAnimationMode
+import com.example.ui.theme.ThemeManager
+import com.example.ui.theme.DeepAbyssDark
+import com.example.ui.theme.DeepCoral
+import com.example.ui.theme.NebulaViolet
+import com.example.ui.theme.OceanTeal
+import com.example.ui.theme.OceanTrenchSurface
+import com.example.ui.theme.SolarGold
+import com.example.ui.theme.StarWhite
+import com.example.ui.theme.StardustMuted
+import com.example.book.BookPageThemeRegistry
+import com.example.book.BookSticker
+import com.example.book.StickerLibrary
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    repository: NoteRepository,
+    audioEngine: CosmicAudioEngine,
+    securityManager: SecurityManager,
+    highContrast: Boolean,
+    onToggleHighContrast: (Boolean) -> Unit,
+    lowPowerMode: Boolean,
+    onToggleLowPowerMode: (Boolean) -> Unit,
+    onOpenNote: (noteId: Long, listId: Long) -> Unit,
+    onOpenReader: (noteId: Long) -> Unit,
+    readerSpeaker: ReaderSpeakerEngine? = null
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val appTheme = LocalAppTheme.current
+
+    val currentLang = LocalAppLanguage.current
+
+    val notes by repository.allNotes.collectAsState(initial = emptyList())
+    val lists by repository.allLists.collectAsState(initial = emptyList())
+
+    var selectedListId by remember { mutableLongStateOf(-1L) } // -1 for All
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableIntStateOf(0) } // 0: Notes & Lists, 1: Music Playlists
+
+    // Dialog states
+    var showWritingTypeSelector by remember { mutableStateOf(false) }
+    var showThemesDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showCreateListDialog by remember { mutableStateOf(false) }
+    var showBackupDialog by remember { mutableStateOf(false) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+    var noteToUnlock by remember { mutableStateOf<NoteEntity?>(null) }
+    var noteToMove by remember { mutableStateOf<NoteEntity?>(null) }
+
+    // Filter notes
+    val filteredNotes = notes.filter { note ->
+        val matchesList = if (selectedListId == -1L) true else note.listId == selectedListId
+        val matchesSearch = if (searchQuery.isBlank()) true else {
+            note.title.contains(searchQuery, ignoreCase = true) ||
+            note.content.contains(searchQuery, ignoreCase = true)
+        }
+        matchesList && matchesSearch
+    }
+
+    DeepSpaceOceanBackground(lowPowerMode = lowPowerMode) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(appTheme.surfaceColor.copy(alpha = 0.95f))
+                        .statusBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    // Header row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .padding(end = 4.dp)
+                        ) {
+                            Text(
+                                text = AppStrings.appName(currentLang),
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = AppStrings.appSubtitle(currentLang),
+                                color = appTheme.textMutedColor,
+                                fontSize = 10.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            // Themes & Animations Dialog Trigger
+                            IconButton(
+                                onClick = { showThemesDialog = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_themes_animations")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Palette,
+                                    contentDescription = "Themes & Animations",
+                                    tint = appTheme.accentColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            // Polished Modern Language Capsule
+                            Surface(
+                                onClick = { showLanguageDialog = true },
+                                shape = RoundedCornerShape(10.dp),
+                                color = appTheme.cardColor.copy(alpha = 0.9f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    appTheme.primaryColor.copy(alpha = 0.5f)
+                                ),
+                                modifier = Modifier
+                                    .height(30.dp)
+                                    .testTag("btn_toggle_language")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Translate,
+                                        contentDescription = "Language",
+                                        tint = appTheme.primaryColor,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = currentLang.code.uppercase(),
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        letterSpacing = 0.4.sp
+                                    )
+                                }
+                            }
+
+                            IconButton(
+                                onClick = { showBackupDialog = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_sync_backup")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CloudSync,
+                                    contentDescription = "Sync & Data Backup",
+                                    tint = appTheme.primaryColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { showSettingsDialog = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_settings")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = "Settings & Accessibility",
+                                    tint = StardustMuted,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Segmented Tab Switcher: Notes & Lists vs Music Playlists
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(appTheme.cardColor)
+                            .border(1.dp, appTheme.cardBorderColor, RoundedCornerShape(12.dp))
+                            .padding(3.dp)
+                    ) {
+                        // Notes & Lists Tab
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(
+                                    if (selectedTab == 0) appTheme.primaryColor.copy(alpha = 0.22f)
+                                    else Color.Transparent
+                                )
+                                .clickable { selectedTab = 0 }
+                                .padding(vertical = 7.dp)
+                                .testTag("tab_notes_and_lists")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoStories,
+                                contentDescription = null,
+                                tint = if (selectedTab == 0) appTheme.primaryColor else appTheme.textMutedColor,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = AppStrings.notesTab(currentLang),
+                                color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+
+                        // Music Playlists Tab
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(
+                                    if (selectedTab == 1) appTheme.primaryColor.copy(alpha = 0.22f)
+                                    else Color.Transparent
+                                )
+                                .clickable { selectedTab = 1 }
+                                .padding(vertical = 7.dp)
+                                .testTag("tab_music_playlists")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MusicNote,
+                                contentDescription = null,
+                                tint = if (selectedTab == 1) appTheme.primaryColor else appTheme.textMutedColor,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = AppStrings.musicPlaylistsTab(currentLang),
+                                color = if (selectedTab == 1) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+
+                    if (selectedTab == 0) {
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Search input
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text(AppStrings.searchPlaceholder(currentLang), color = appTheme.textMutedColor, fontSize = 13.sp) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Search",
+                                    tint = appTheme.textMutedColor,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = appTheme.textPrimaryColor,
+                                unfocusedTextColor = appTheme.textPrimaryColor,
+                                focusedBorderColor = appTheme.primaryColor,
+                                unfocusedBorderColor = appTheme.cardBorderColor,
+                                focusedContainerColor = appTheme.cardColor,
+                                unfocusedContainerColor = appTheme.cardColor
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("input_search_notes")
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Organized Lists Filter Row
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            // "All Notes" chip
+                            item {
+                                val isSelected = selectedListId == -1L
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(
+                                            if (isSelected) appTheme.primaryColor.copy(alpha = 0.22f)
+                                            else appTheme.cardColor
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (isSelected) appTheme.primaryColor else appTheme.cardBorderColor,
+                                            shape = RoundedCornerShape(20.dp)
+                                        )
+                                        .clickable { selectedListId = -1L }
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                                        .testTag("chip_list_all")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.AllInclusive,
+                                        contentDescription = "All Notes",
+                                        tint = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "${AppStrings.allNotes(currentLang)} (${notes.size})",
+                                        color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+
+                            // User created lists
+                            items(lists) { list ->
+                                val isSelected = selectedListId == list.id
+                                val listIcon = ListIconHelper.getIcon(list.iconName)
+                                val listColor = ListIconHelper.parseColor(list.colorHex)
+                                val noteCountInList = notes.count { it.listId == list.id }
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(
+                                            if (isSelected) listColor.copy(alpha = 0.22f)
+                                            else appTheme.cardColor
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (isSelected) listColor else appTheme.cardBorderColor,
+                                            shape = RoundedCornerShape(20.dp)
+                                        )
+                                        .clickable { selectedListId = list.id }
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                                        .testTag("chip_list_${list.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = listIcon,
+                                        contentDescription = list.name,
+                                        tint = listColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "${list.name} ($noteCountInList)",
+                                        color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+
+                            // "+ Add List" button
+                            item {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(appTheme.cardColor)
+                                        .border(1.dp, appTheme.accentColor.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+                                        .clickable { showCreateListDialog = true }
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                                        .testTag("btn_add_new_list")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = "Create new list",
+                                        tint = appTheme.accentColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = AppStrings.newList(currentLang),
+                                        color = appTheme.accentColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            bottomBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (readerSpeaker != null) {
+                        VoiceReaderMiniPlayer(
+                            readerSpeaker = readerSpeaker,
+                            onOpenReader = onOpenReader
+                        )
+                    }
+                    AmbientMusicPlayerBar(audioEngine = audioEngine)
+                }
+            },
+            floatingActionButton = {
+                if (selectedTab == 0) {
+                    FloatingActionButton(
+                        onClick = {
+                            showWritingTypeSelector = true
+                        },
+                        containerColor = appTheme.primaryColor,
+                        contentColor = if (appTheme.isLight) Color.White else appTheme.backgroundColor,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .padding(bottom = 70.dp)
+                            .testTag("fab_new_note")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Create new writing",
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            if (selectedTab == 1) {
+                // Dedicated Music Playlists View
+                MusicPlaylistsView(
+                    audioEngine = audioEngine,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                )
+            } else if (filteredNotes.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(horizontal = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Default.AutoStories,
+                            contentDescription = null,
+                            tint = appTheme.primaryColor.copy(alpha = 0.5f),
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = AppStrings.emptyTitle(currentLang),
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = AppStrings.emptySubtitle(currentLang),
+                            color = appTheme.textMutedColor,
+                            fontSize = 13.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            lineHeight = 20.sp
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Surface(
+                            onClick = { showWritingTypeSelector = true },
+                            shape = RoundedCornerShape(14.dp),
+                            color = appTheme.primaryColor,
+                            modifier = Modifier.testTag("btn_empty_new_writing")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Start Writing",
+                                    color = Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 100.dp, start = 16.dp, end = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    items(filteredNotes, key = { it.id }) { note ->
+                        val noteList = lists.find { it.id == note.listId }
+                        var showCardMenu by remember { mutableStateOf(false) }
+
+                        val formattedDate = remember(note.updatedAt) {
+                            SimpleDateFormat("MMM d • h:mm a", Locale.getDefault()).format(Date(note.updatedAt))
+                        }
+
+                        val listColor = noteList?.let { ListIconHelper.parseColor(it.colorHex) } ?: appTheme.primaryColor
+
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = appTheme.cardColor.copy(alpha = 0.94f)
+                            ),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(
+                                    width = 1.dp,
+                                    brush = Brush.horizontalGradient(
+                                        colors = if (note.isLocked) {
+                                            listOf(appTheme.accentColor.copy(alpha = 0.6f), appTheme.cardBorderColor)
+                                        } else {
+                                            listOf(listColor.copy(alpha = 0.5f), appTheme.cardBorderColor, appTheme.cardBorderColor.copy(alpha = 0.3f))
+                                        }
+                                    ),
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .clickable {
+                                    if (note.isLocked) {
+                                        noteToUnlock = note
+                                    } else {
+                                        onOpenNote(note.id, note.listId)
+                                    }
+                                }
+                                .testTag("note_card_${note.id}")
+                        ) {
+                            Column(modifier = Modifier.padding(18.dp)) {
+                                val bookTheme = remember(note.pageThemeId) {
+                                    BookPageThemeRegistry.getTheme(note.pageThemeId)
+                                }
+                                val cardStickers = remember(note.stickersJson) {
+                                    BookSticker.parseList(note.stickersJson)
+                                }
+
+                                // Title & action row
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        // Mini book paper spine swatch
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 8.dp, height = 22.dp)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(bookTheme.paperColor)
+                                                .border(0.6.dp, bookTheme.borderColor.copy(alpha = 0.6f), RoundedCornerShape(3.dp))
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        if (note.isLocked) {
+                                            Icon(
+                                                imageVector = Icons.Default.Lock,
+                                                contentDescription = "Locked entry",
+                                                tint = appTheme.accentColor,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                        }
+
+                                        Text(
+                                            text = if (note.isLocked) AppStrings.lockedWithPin(currentLang) else if (note.title.isBlank()) "Untitled Book Note" else note.title,
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 17.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+
+                                        if (cardStickers.isNotEmpty() && !note.isLocked) {
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = cardStickers.take(3).mapNotNull { s ->
+                                                    StickerLibrary.findDefinition(s.stickerId).glyph
+                                                }.joinToString(""),
+                                                fontSize = 13.sp
+                                            )
+                                        }
+                                    }
+
+                                    Box {
+                                        IconButton(
+                                            onClick = { showCardMenu = true },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.MoreVert,
+                                                contentDescription = "Options",
+                                                tint = appTheme.textMutedColor,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+
+                                        DropdownMenu(
+                                            expanded = showCardMenu,
+                                            onDismissRequest = { showCardMenu = false },
+                                            modifier = Modifier.background(appTheme.surfaceColor)
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text(AppStrings.openInReader(currentLang), color = appTheme.textPrimaryColor) },
+                                                leadingIcon = {
+                                                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = appTheme.primaryColor)
+                                                },
+                                                onClick = {
+                                                    showCardMenu = false
+                                                    if (note.isLocked) {
+                                                        noteToUnlock = note
+                                                    } else {
+                                                        onOpenReader(note.id)
+                                                    }
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(AppStrings.moveToList(currentLang), color = appTheme.textPrimaryColor) },
+                                                onClick = {
+                                                    showCardMenu = false
+                                                    noteToMove = note
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(AppStrings.copyMarkdown(currentLang), color = appTheme.textPrimaryColor) },
+                                                leadingIcon = {
+                                                    Icon(Icons.Default.Share, contentDescription = null, tint = appTheme.textMutedColor)
+                                                },
+                                                onClick = {
+                                                    showCardMenu = false
+                                                    val md = repository.exportNoteAsMarkdown(note, noteList?.name ?: "General")
+                                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                    clipboard.setPrimaryClip(ClipData.newPlainText(note.title, md))
+                                                    Toast.makeText(context, "Copied Markdown to clipboard", Toast.LENGTH_SHORT).show()
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(AppStrings.deleteNote(currentLang), color = DeepCoral) },
+                                                leadingIcon = {
+                                                    Icon(Icons.Default.Delete, contentDescription = null, tint = DeepCoral)
+                                                },
+                                                onClick = {
+                                                    showCardMenu = false
+                                                    scope.launch { repository.deleteNote(note.id) }
+                                                    Toast.makeText(context, "Note deleted", Toast.LENGTH_SHORT).show()
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                // Content preview
+                                Text(
+                                    text = if (note.isLocked) AppStrings.lockedWithPin(currentLang) else note.content,
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 13.5.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    lineHeight = 20.sp
+                                )
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                // Footer: List badge, mood, date
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        val cardWritingType = remember(note.writingType) {
+                                            WritingType.fromId(note.writingType)
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = appTheme.primaryColor.copy(alpha = 0.14f),
+                                            border = androidx.compose.foundation.BorderStroke(0.8.dp, appTheme.primaryColor.copy(alpha = 0.4f))
+                                        ) {
+                                            Text(
+                                                text = if (cardWritingType == WritingType.STORY && note.hasChapters) "Story • Chapters" else cardWritingType.displayName,
+                                                color = appTheme.primaryColor,
+                                                fontSize = 10.5.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        if (noteList != null) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(listColor.copy(alpha = 0.18f))
+                                                    .border(0.8.dp, listColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = ListIconHelper.getIcon(noteList.iconName),
+                                                    contentDescription = null,
+                                                    tint = listColor,
+                                                    modifier = Modifier.size(12.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text(
+                                                    text = noteList.name,
+                                                    color = listColor,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                        }
+
+                                        Text(
+                                            text = note.mood,
+                                            color = appTheme.accentColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+
+                                    Text(
+                                        text = formattedDate,
+                                        color = appTheme.textMutedColor.copy(alpha = 0.8f),
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Writing Type Selector Sheet (Mandatory creation flow)
+    if (showWritingTypeSelector) {
+        WritingTypeSelectorSheet(
+            onDismiss = { showWritingTypeSelector = false },
+            onSelectType = { type, hasChapters ->
+                showWritingTypeSelector = false
+                scope.launch {
+                    val initialList = if (selectedListId != -1L) selectedListId else (lists.firstOrNull()?.id ?: 1L)
+                    val newId = repository.createWriting(
+                        type = type,
+                        hasChapters = hasChapters,
+                        initialListId = initialList
+                    )
+                    onOpenNote(newId, initialList)
+                }
+            }
+        )
+    }
+
+    // Create List Dialog
+    if (showCreateListDialog) {
+        CreateListDialog(
+            onDismiss = { showCreateListDialog = false },
+            onSave = { name, iconName, colorHex ->
+                scope.launch {
+                    val newListId = repository.insertOrUpdateList(
+                        NoteListEntity(name = name, iconName = iconName, colorHex = colorHex)
+                    )
+                    selectedListId = newListId
+                    showCreateListDialog = false
+                    Toast.makeText(context, "List '$name' created", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
+
+    // Move note to list dialog
+    if (noteToMove != null) {
+        AlertDialog(
+            onDismissRequest = { noteToMove = null },
+            containerColor = appTheme.surfaceColor,
+            title = { Text("Move to List", color = appTheme.textPrimaryColor, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    lists.forEach { l ->
+                        val isCurrent = noteToMove!!.listId == l.id
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (isCurrent) appTheme.cardColor else Color.Transparent)
+                                .clickable {
+                                    scope.launch {
+                                        repository.insertOrUpdateNote(noteToMove!!.copy(listId = l.id))
+                                        noteToMove = null
+                                    }
+                                }
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = ListIconHelper.getIcon(l.iconName),
+                                contentDescription = null,
+                                tint = ListIconHelper.parseColor(l.colorHex),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(l.name, color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { noteToMove = null }) {
+                    Text("Cancel", color = appTheme.textMutedColor)
+                }
+            }
+        )
+    }
+
+    // Unlock Note Security Dialog
+    if (noteToUnlock != null) {
+        SecurityVaultDialog(
+            securityManager = securityManager,
+            isSettingNewPin = false,
+            onDismiss = { noteToUnlock = null },
+            onSuccess = {
+                val targetNote = noteToUnlock!!
+                noteToUnlock = null
+                onOpenNote(targetNote.id, targetNote.listId)
+            }
+        )
+    }
+
+    // Language Picker Dialog
+    if (showLanguageDialog) {
+        AlertDialog(
+            onDismissRequest = { showLanguageDialog = false },
+            containerColor = appTheme.surfaceColor,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = null,
+                        tint = appTheme.primaryColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = AppStrings.languagePickerTitle(currentLang),
+                        color = appTheme.textPrimaryColor,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = AppStrings.languagePickerDesc(currentLang),
+                        color = appTheme.textMutedColor,
+                        fontSize = 12.sp
+                    )
+
+                    AppLanguage.values().forEach { lang ->
+                        val isSelected = currentLang == lang
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) appTheme.primaryColor.copy(alpha = 0.15f) else appTheme.cardColor
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) appTheme.primaryColor else appTheme.cardBorderColor,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                .clickable {
+                                    LocaleManager.setLanguage(lang, context)
+                                    showLanguageDialog = false
+                                }
+                                .testTag("btn_select_lang_${lang.code}")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            LocaleManager.setLanguage(lang, context)
+                                            showLanguageDialog = false
+                                        },
+                                        colors = RadioButtonDefaults.colors(selectedColor = appTheme.primaryColor)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = lang.flag,
+                                        fontSize = 20.sp
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = lang.nativeName,
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 15.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = lang.displayName,
+                                            color = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = "Selected",
+                                        tint = appTheme.primaryColor,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showLanguageDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
+                ) {
+                    Text(AppStrings.close(currentLang))
+                }
+            }
+        )
+    }
+
+    // Themes & Animations Dialog
+    if (showThemesDialog) {
+        var selectedTab by remember { mutableStateOf(0) }
+        val activeTheme by ThemeManager.currentTheme.collectAsState()
+        val activeAnim by ThemeManager.currentAnimation.collectAsState()
+
+        AlertDialog(
+            onDismissRequest = { showThemesDialog = false },
+            containerColor = appTheme.surfaceColor,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Palette,
+                        contentDescription = null,
+                        tint = appTheme.accentColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = AppStrings.themesAndAnimationsTitle(currentLang),
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = AppStrings.themesAndAnimationsDesc(currentLang),
+                            color = appTheme.textMutedColor,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Tab Switcher
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(appTheme.cardColor)
+                            .padding(4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selectedTab == 0) appTheme.primaryColor.copy(alpha = 0.25f) else Color.Transparent)
+                                .clickable { selectedTab = 0 }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = AppStrings.themesTab(currentLang),
+                                color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                fontSize = 13.sp,
+                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selectedTab == 1) appTheme.primaryColor.copy(alpha = 0.25f) else Color.Transparent)
+                                .clickable { selectedTab = 1 }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = AppStrings.animationsTab(currentLang),
+                                color = if (selectedTab == 1) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                fontSize = 13.sp,
+                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    if (selectedTab == 0) {
+                        // Themes List
+                        AppTheme.values().forEach { theme ->
+                            val isSelected = theme == activeTheme
+                            val themeTitle = if (currentLang == AppLanguage.ARABIC) theme.titleAr else theme.titleEn
+
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isSelected) theme.primaryColor.copy(alpha = 0.15f) else appTheme.cardColor
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp)
+                                    .border(
+                                        width = if (isSelected) 1.5.dp else 1.dp,
+                                        color = if (isSelected) theme.primaryColor else appTheme.cardBorderColor,
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
+                                    .clickable {
+                                        ThemeManager.setTheme(theme, context)
+                                    }
+                                    .testTag("btn_select_theme_${theme.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        // Swatch preview
+                                        Row(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(20.dp))
+                                                .background(theme.backgroundColor)
+                                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.primaryColor))
+                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.secondaryColor))
+                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.accentColor))
+                                        }
+
+                                        Spacer(modifier = Modifier.width(12.dp))
+
+                                        Text(
+                                            text = themeTitle,
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 14.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    }
+
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Selected",
+                                            tint = theme.primaryColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        // Background Animations List
+                        BgAnimationMode.values().forEach { anim ->
+                            val isSelected = anim == activeAnim
+                            val title = if (currentLang == AppLanguage.ARABIC) anim.titleAr else anim.titleEn
+                            val desc = if (currentLang == AppLanguage.ARABIC) anim.descriptionAr else anim.descriptionEn
+
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isSelected) appTheme.primaryColor.copy(alpha = 0.15f) else appTheme.cardColor
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp)
+                                    .border(
+                                        width = if (isSelected) 1.5.dp else 1.dp,
+                                        color = if (isSelected) appTheme.primaryColor else appTheme.cardBorderColor,
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
+                                    .clickable {
+                                        ThemeManager.setAnimation(anim, context)
+                                    }
+                                    .testTag("btn_select_anim_${anim.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = title,
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 14.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = desc,
+                                            color = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Selected",
+                                            tint = appTheme.primaryColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showThemesDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
+                ) {
+                    Text(AppStrings.close(currentLang))
+                }
+            }
+        )
+    }
+
+    // Sync & Backup Dialog
+    if (showBackupDialog) {
+        BackupExportDialog(
+            repository = repository,
+            onDismiss = { showBackupDialog = false }
+        )
+    }
+
+    // Settings Dialog
+    if (showSettingsDialog) {
+        var showChangePinDialog by remember { mutableStateOf(false) }
+
+        AlertDialog(
+            onDismissRequest = { showSettingsDialog = false },
+            containerColor = appTheme.surfaceColor,
+            title = {
+                Text(
+                    text = AppStrings.settingsTitle(currentLang),
+                    color = appTheme.textPrimaryColor,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Quick Themes & Animations Button
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.accentColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showThemesDialog = true
+                                showSettingsDialog = false
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Palette, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = AppStrings.themesAndAnimationsTitle(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = AppStrings.themesAndAnimationsDesc(currentLang),
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // App Language Button
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showLanguageDialog = true
+                                showSettingsDialog = false
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Language, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = AppStrings.languageSection(currentLang),
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "${currentLang.flag} ${currentLang.nativeName} (${currentLang.displayName})",
+                                        color = appTheme.primaryColor,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // High-contrast Mode
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(AppStrings.highContrast(currentLang), color = appTheme.textPrimaryColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(AppStrings.highContrastDesc(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = highContrast,
+                            onCheckedChange = onToggleHighContrast,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = appTheme.primaryColor,
+                                checkedTrackColor = appTheme.cardColor
+                            )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Low Power / Older Device Mode
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(AppStrings.lowPower(currentLang), color = appTheme.textPrimaryColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(AppStrings.lowPowerDesc(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = lowPowerMode,
+                            onCheckedChange = onToggleLowPowerMode,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = appTheme.accentColor,
+                                checkedTrackColor = appTheme.cardColor
+                            )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Change Vault PIN
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.cardBorderColor, RoundedCornerShape(10.dp))
+                            .clickable { showChangePinDialog = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Lock, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(AppStrings.vaultPin(currentLang), color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(AppStrings.vaultPinDefault(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showSettingsDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
+                ) {
+                    Text(AppStrings.close(currentLang))
+                }
+            }
+        )
+
+        if (showChangePinDialog) {
+            SecurityVaultDialog(
+                securityManager = securityManager,
+                isSettingNewPin = true,
+                onDismiss = { showChangePinDialog = false },
+                onSuccess = {
+                    showChangePinDialog = false
+                    Toast.makeText(context, "New vault PIN saved", Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun MusicPlaylistsView(
+    audioEngine: CosmicAudioEngine,
+    modifier: Modifier = Modifier
+) {
+    val currentTrack by audioEngine.currentTrack.collectAsState()
+    val isPlaying by audioEngine.isPlaying.collectAsState()
+    val allCategories = remember { MusicCategory.values() }
+
+    LazyColumn(
+        contentPadding = PaddingValues(top = 12.dp, bottom = 100.dp, start = 16.dp, end = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+    ) {
+        items(allCategories) { category ->
+            MusicCategoryCard(
+                category = category,
+                audioEngine = audioEngine,
+                currentTrack = currentTrack,
+                isPlaying = isPlaying
+            )
+        }
+    }
+}
+
+@Composable
+fun MusicCategoryCard(
+    category: MusicCategory,
+    audioEngine: CosmicAudioEngine,
+    currentTrack: AmbientTrack,
+    isPlaying: Boolean
+) {
+    val currentLang = LocalAppLanguage.current
+    val appTheme = LocalAppTheme.current
+    var expanded by remember { mutableStateOf(false) }
+    val isCurrentCategoryPlaying = currentTrack.category == category && isPlaying
+    val categoryIcon = remember(category) { getCategoryIcon(category) }
+    val categoryName = if (currentLang == AppLanguage.ARABIC) category.titleAr else category.titleEn
+    val tracks = remember(category) { AmbientTrack.values().filter { it.category == category } }
+    val categoryColor = remember(category) {
+        when (category) {
+            MusicCategory.SPACE -> BioluminescentCyan
+            MusicCategory.DEEP_OCEAN -> OceanTeal
+            MusicCategory.LOFI_CHILL -> SolarGold
+            MusicCategory.MEDITATION_FOCUS -> NebulaViolet
+            MusicCategory.CELESTIAL_NIGHT -> StarWhite
+            MusicCategory.COSMIC_NATURE -> DeepCoral
+        }
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = appTheme.cardColor.copy(alpha = 0.95f)
+        ),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                brush = Brush.horizontalGradient(
+                    colors = if (isCurrentCategoryPlaying) {
+                        listOf(categoryColor.copy(alpha = 0.65f), categoryColor.copy(alpha = 0.25f), appTheme.cardBorderColor)
+                    } else {
+                        listOf(categoryColor.copy(alpha = 0.35f), appTheme.cardBorderColor)
+                    }
+                ),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .testTag("category_card_${category.name.lowercase()}")
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            // Header: Category Icon, Name, Track count, Play/Pause quick button, Expand/collapse toggle
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(categoryColor.copy(alpha = 0.16f))
+                            .border(1.dp, categoryColor.copy(alpha = 0.45f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = categoryIcon,
+                            contentDescription = categoryName,
+                            tint = categoryColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = categoryName,
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (isCurrentCategoryPlaying) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.Default.GraphicEq,
+                                    contentDescription = "Playing",
+                                    tint = categoryColor,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = "${tracks.size} tracks • Ambient Synthesizer",
+                            color = appTheme.textMutedColor,
+                            fontSize = 11.5.sp
+                        )
+                    }
+                }
+
+                // Quick Play/Pause button for first track or current track
+                IconButton(
+                    onClick = {
+                        if (isCurrentCategoryPlaying) {
+                            audioEngine.pause()
+                        } else {
+                            val trackToPlay = if (currentTrack.category == category) currentTrack else (tracks.firstOrNull() ?: currentTrack)
+                            audioEngine.setTrack(trackToPlay)
+                            audioEngine.play()
+                        }
+                    },
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(if (isCurrentCategoryPlaying) categoryColor else appTheme.cardColor)
+                        .border(1.dp, categoryColor.copy(alpha = 0.5f), CircleShape)
+                        .testTag("btn_quick_play_${category.name.lowercase()}")
+                ) {
+                    Icon(
+                        imageVector = if (isCurrentCategoryPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = if (isCurrentCategoryPlaying) "Pause" else "Play",
+                        tint = if (isCurrentCategoryPlaying) appTheme.backgroundColor else categoryColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            // Expanded: List of tracks with their respective individual icons and play triggers
+            if (expanded) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    tracks.forEachIndexed { index, track ->
+                        val isThisTrackPlaying = currentTrack == track && isPlaying
+                        val trackIcon = getTrackIcon(track)
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (isThisTrackPlaying) categoryColor.copy(alpha = 0.2f)
+                                    else appTheme.cardColor.copy(alpha = 0.6f)
+                                )
+                                .border(
+                                    width = 0.8.dp,
+                                    color = if (isThisTrackPlaying) categoryColor.copy(alpha = 0.7f) else appTheme.cardBorderColor.copy(alpha = 0.4f),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable {
+                                    if (isThisTrackPlaying) {
+                                        audioEngine.pause()
+                                    } else {
+                                        audioEngine.setTrack(track)
+                                        audioEngine.play()
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 9.dp)
+                                .testTag("track_item_${track.name.lowercase()}")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (isThisTrackPlaying) categoryColor.copy(alpha = 0.25f)
+                                            else appTheme.cardBorderColor.copy(alpha = 0.3f)
+                                        )
+                                ) {
+                                    Icon(
+                                        imageVector = trackIcon,
+                                        contentDescription = track.title,
+                                        tint = if (isThisTrackPlaying) categoryColor else appTheme.textMutedColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                Column {
+                                    Text(
+                                        text = track.title,
+                                        color = if (isThisTrackPlaying) appTheme.textPrimaryColor else appTheme.textPrimaryColor.copy(alpha = 0.88f),
+                                        fontSize = 13.sp,
+                                        fontWeight = if (isThisTrackPlaying) FontWeight.SemiBold else FontWeight.Normal
+                                    )
+                                    Text(
+                                        text = "$categoryName • #${index + 1}",
+                                        color = appTheme.textMutedColor.copy(alpha = 0.8f),
+                                        fontSize = 10.5.sp
+                                    )
+                                }
+                            }
+
+                            Icon(
+                                imageVector = if (isThisTrackPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                contentDescription = if (isThisTrackPlaying) "Pause" else "Play",
+                                tint = if (isThisTrackPlaying) categoryColor else appTheme.textMutedColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

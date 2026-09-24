@@ -1,0 +1,6 @@
+{
+  "name": "LAMPO Note",
+  "description": "LAMPO Note - A serene book-like journal and writing sanctuary with authentic paper textures, vintage page themes, decorative stickers, 50+ ambient soundscapes, smart writing assistant, and distraction-free reader mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
