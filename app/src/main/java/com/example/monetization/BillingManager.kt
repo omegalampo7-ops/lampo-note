@@ -153,25 +153,34 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
         }
     }
 
-    private fun processPurchases(purchases: List<Purchase>) {
-        var foundPurchased = false
+    private fun processPurchases(purchases: List<Purchase>, onVerifiedComplete: ((Boolean) -> Unit)? = null) {
+        var foundAcknowledgedPurchase = false
+        var pendingAcknowledgement = false
 
         for (purchase in purchases) {
             if (purchase.products.contains(MonetizationConfig.SKU_PERMANENT_REMOVE_ADS)) {
                 if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                    foundPurchased = true
-                    if (!purchase.isAcknowledged) {
-                        acknowledgePurchase(purchase)
+                    if (purchase.isAcknowledged) {
+                        foundAcknowledgedPurchase = true
+                    } else {
+                        pendingAcknowledgement = true
+                        acknowledgePurchase(purchase, onVerifiedComplete)
                     }
                 }
             }
         }
 
-        updateAdFreeState(foundPurchased)
+        if (!pendingAcknowledgement) {
+            updateAdFreeState(foundAcknowledgedPurchase)
+            onVerifiedComplete?.invoke(foundAcknowledgedPurchase)
+        }
     }
 
-    private fun acknowledgePurchase(purchase: Purchase) {
-        val client = billingClient ?: return
+    private fun acknowledgePurchase(purchase: Purchase, onVerifiedComplete: ((Boolean) -> Unit)? = null) {
+        val client = billingClient ?: run {
+            onVerifiedComplete?.invoke(false)
+            return
+        }
         val params = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
@@ -179,6 +188,10 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
         client.acknowledgePurchase(params) { result ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 updateAdFreeState(true)
+                onVerifiedComplete?.invoke(true)
+            } else {
+                _billingState.value = BillingState.Error(result.debugMessage)
+                onVerifiedComplete?.invoke(false)
             }
         }
     }
@@ -194,8 +207,15 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
      * Launches the native Google Play purchase flow for "remove_ads_permanently".
      */
     fun launchPurchaseFlow(activity: Activity): Boolean {
-        val client = billingClient ?: return false
-        val details = permanentProductDetails ?: return false
+        val client = billingClient
+        if (client == null || !client.isReady) {
+            startConnection()
+            return false
+        }
+        val details = permanentProductDetails ?: run {
+            queryProductDetails()
+            return false
+        }
 
         val productDetailsParamsList = listOf(
             BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -209,16 +229,36 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
 
         _billingState.value = BillingState.Purchasing
         val result = client.launchBillingFlow(activity, flowParams)
-        return result.responseCode == BillingClient.BillingResponseCode.OK
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            _billingState.value = BillingState.Error(result.debugMessage)
+            return false
+        }
+        return true
     }
 
     /**
-     * Restores purchases on-demand from Settings.
+     * Restores real purchases directly from Google Play Billing (never grants local fallbacks).
      */
-    fun restorePurchases(onResult: (Boolean) -> Unit) {
-        queryPurchases()
-        mainHandler.postDelayed({
-            onResult(_isPermanentlyAdFree.value)
-        }, 1000L)
+    fun restorePurchases(onResult: (restored: Boolean, billingUnavailable: Boolean) -> Unit) {
+        val client = billingClient
+        if (client == null || !client.isReady) {
+            startConnection()
+            mainHandler.post { onResult(false, true) }
+            return
+        }
+
+        val params = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+
+        client.queryPurchasesAsync(params) { billingResult, purchasesList ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                processPurchases(purchasesList) { verified ->
+                    mainHandler.post { onResult(verified, false) }
+                }
+            } else {
+                mainHandler.post { onResult(false, true) }
+            }
+        }
     }
 }

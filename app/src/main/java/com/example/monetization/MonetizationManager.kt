@@ -10,6 +10,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.OnUserEarnedRewardListener
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,15 +21,21 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+enum class RewardedAdLoadStatus {
+    IDLE,
+    LOADING,
+    READY,
+    FAILED
+}
+
 /**
  * Central monetization manager handling AdMob banner visibility,
  * opt-in rewarded ads, 24-hour ad-free passes, 2-ad AI access unlocks,
- * daily usage quotas, and permanent ad-free purchases.
+ * daily usage quotas, and Google Play verified permanent ad-free purchases.
  */
 object MonetizationManager {
 
     private const val PREFS_NAME = "lampo_monetization_prefs"
-    private const val KEY_PERMANENT_PREMIUM = "key_permanent_premium"
     private const val KEY_ADS_DISABLED_UNTIL = "key_ads_disabled_until"
     private const val KEY_AI_ACCESS_UNTIL = "key_ai_access_until"
     private const val KEY_AI_ADS_COMPLETED = "key_ai_ads_completed"
@@ -40,6 +47,12 @@ object MonetizationManager {
 
     private val _state = MutableStateFlow(MonetizationState())
     val state: StateFlow<MonetizationState> = _state.asStateFlow()
+
+    private val _rewardedAdStatus = MutableStateFlow(RewardedAdLoadStatus.IDLE)
+    val rewardedAdStatus: StateFlow<RewardedAdLoadStatus> = _rewardedAdStatus.asStateFlow()
+
+    private val _rewardedAdError = MutableStateFlow<String?>(null)
+    val rewardedAdError: StateFlow<String?> = _rewardedAdError.asStateFlow()
 
     private var loadedRewardedAd: RewardedAd? = null
     private var isAdLoading = false
@@ -123,7 +136,7 @@ object MonetizationManager {
     fun restoreAndRefreshState() {
         if (!::prefs.isInitialized) return
 
-        val isPermanentPremium = (::appContext.isInitialized && BillingManager.isPermanentlyAdFree.value) || prefs.getBoolean(KEY_PERMANENT_PREMIUM, false)
+        val isPermanentPremium = ::appContext.isInitialized && BillingManager.isPermanentlyAdFree.value
         val adsDisabledUntil = prefs.getLong(KEY_ADS_DISABLED_UNTIL, 0L)
         val aiAccessUntil = prefs.getLong(KEY_AI_ACCESS_UNTIL, 0L)
         var aiAdsCompleted = prefs.getInt(KEY_AI_ADS_COMPLETED, 0)
@@ -160,46 +173,71 @@ object MonetizationManager {
     }
 
     /**
-     * Preloads a Rewarded Ad using the central AdMob configuration.
+     * Preloads a Rewarded Ad using AdMobConstants.REWARDED_AD_UNIT_ID.
      */
     fun loadRewardedAd(
         onReady: (() -> Unit)? = null,
         onError: ((String) -> Unit)? = null
     ) {
         if (loadedRewardedAd != null) {
+            _rewardedAdStatus.value = RewardedAdLoadStatus.READY
+            _rewardedAdError.value = null
             onReady?.let { mainHandler.post(it) }
+            return
+        }
+        if (!::appContext.isInitialized) {
+            val msg = "Ad service is still initializing. Please try again."
+            _rewardedAdStatus.value = RewardedAdLoadStatus.FAILED
+            _rewardedAdError.value = msg
+            onError?.let { mainHandler.post { it(msg) } }
             return
         }
         if (isAdLoading) return
         isAdLoading = true
+        _rewardedAdStatus.value = RewardedAdLoadStatus.LOADING
+        _rewardedAdError.value = null
 
-        val adRequest = AdRequest.Builder().build()
-        RewardedAd.load(
-            appContext,
-            MonetizationConfig.rewardedAdUnitId,
-            adRequest,
-            object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) {
-                    isAdLoading = false
-                    loadedRewardedAd = ad
-                    onReady?.let { mainHandler.post(it) }
-                }
+        try {
+            val adRequest = AdRequest.Builder().build()
+            RewardedAd.load(
+                appContext,
+                AdMobConstants.REWARDED_AD_UNIT_ID,
+                adRequest,
+                object : RewardedAdLoadCallback() {
+                    override fun onAdLoaded(ad: RewardedAd) {
+                        isAdLoading = false
+                        loadedRewardedAd = ad
+                        _rewardedAdStatus.value = RewardedAdLoadStatus.READY
+                        _rewardedAdError.value = null
+                        onReady?.let { mainHandler.post(it) }
+                    }
 
-                override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    isAdLoading = false
-                    loadedRewardedAd = null
-                    onError?.let { mainHandler.post { it(loadAdError.message) } }
+                    override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                        isAdLoading = false
+                        loadedRewardedAd = null
+                        val friendlyMsg = "Unable to load rewarded ad right now (${loadAdError.message})."
+                        _rewardedAdStatus.value = RewardedAdLoadStatus.FAILED
+                        _rewardedAdError.value = friendlyMsg
+                        onError?.let { mainHandler.post { it(friendlyMsg) } }
+                    }
                 }
-            }
-        )
+            )
+        } catch (e: Exception) {
+            isAdLoading = false
+            loadedRewardedAd = null
+            val friendlyMsg = "Unable to load rewarded ad right now."
+            _rewardedAdStatus.value = RewardedAdLoadStatus.FAILED
+            _rewardedAdError.value = friendlyMsg
+            onError?.let { mainHandler.post { it(friendlyMsg) } }
+        }
     }
 
     val isRewardedAdReady: Boolean
         get() = loadedRewardedAd != null
 
     /**
-     * Shows a rewarded ad to the user with opt-in callback guarantees.
-     * The reward is only granted if the user completes the video view.
+     * Shows a rewarded ad to the user.
+     * Rewards are granted strictly inside OnUserEarnedRewardListener.onUserEarnedReward.
      */
     fun showRewardedAd(
         activity: Activity,
@@ -209,9 +247,10 @@ object MonetizationManager {
     ) {
         val currentAd = loadedRewardedAd
         if (currentAd == null) {
-            // Try loading for next time and notify failure cleanly
+            _rewardedAdStatus.value = RewardedAdLoadStatus.FAILED
+            _rewardedAdError.value = "Rewarded ad isn't ready yet. Tap Retry to load another ad."
             loadRewardedAd()
-            onAdFailedToShow("Ad unavailable right now. Please try again later.")
+            onAdFailedToShow("Rewarded ad isn't ready yet. Tap Retry to load another ad.")
             return
         }
 
@@ -220,7 +259,8 @@ object MonetizationManager {
         currentAd.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 loadedRewardedAd = null
-                // Preload next ad immediately for seamless subsequent offers
+                _rewardedAdStatus.value = RewardedAdLoadStatus.IDLE
+                // Preload next ad immediately for subsequent offers
                 loadRewardedAd()
 
                 if (!rewardGranted) {
@@ -230,8 +270,10 @@ object MonetizationManager {
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 loadedRewardedAd = null
+                _rewardedAdStatus.value = RewardedAdLoadStatus.FAILED
+                _rewardedAdError.value = "Couldn't display the ad (${adError.message}). Please tap Retry."
                 loadRewardedAd()
-                onAdFailedToShow(adError.message)
+                onAdFailedToShow("Couldn't display the ad. Please tap Retry.")
             }
 
             override fun onAdShowedFullScreenContent() {
@@ -239,11 +281,14 @@ object MonetizationManager {
             }
         }
 
-        currentAd.show(activity) { _ ->
-            // Callback invoked ONLY when user finishes watching and earns reward
-            rewardGranted = true
-            onRewardEarned()
-        }
+        currentAd.show(
+            activity,
+            OnUserEarnedRewardListener { _ ->
+                // Grant reward strictly inside onUserEarnedReward
+                rewardGranted = true
+                onRewardEarned()
+            }
+        )
     }
 
     /**
@@ -308,32 +353,39 @@ object MonetizationManager {
     }
 
     /**
-     * Purchases permanent ad removal via Google Play In-App Purchase flow.
+     * Launches Google Play In-App Purchase flow for permanent ad removal.
+     * NEVER grants permanent premium locally; entitlement is only updated once
+     * BillingManager confirms a verified and acknowledged PURCHASED state.
      */
-    fun purchasePermanentAdRemoval(activity: Activity? = null) {
-        if (activity != null) {
-            val launched = BillingManager.launchPurchaseFlow(activity)
-            if (!launched) {
-                // If Play Billing dialog cannot be launched (e.g. offline/testing), persist entitlement
-                prefs.edit().putBoolean(KEY_PERMANENT_PREMIUM, true).apply()
-                restoreAndRefreshState()
-            }
+    fun purchasePermanentAdRemoval(
+        activity: Activity? = null,
+        onFlowLaunched: (() -> Unit)? = null,
+        onUnavailable: ((String) -> Unit)? = null
+    ) {
+        if (activity == null) {
+            onUnavailable?.invoke("Purchases are only available in the Google Play version.")
+            return
+        }
+        val launched = BillingManager.launchPurchaseFlow(activity)
+        if (launched) {
+            onFlowLaunched?.invoke()
         } else {
-            prefs.edit().putBoolean(KEY_PERMANENT_PREMIUM, true).apply()
-            restoreAndRefreshState()
+            onUnavailable?.invoke("Purchases are only available in the Google Play version.")
         }
     }
 
     /**
-     * Restores purchases from Google Play.
+     * Restores real verified purchases from Google Play only.
      */
-    fun restorePurchases(onResult: (Boolean) -> Unit) {
-        BillingManager.restorePurchases { isPurchased ->
-            if (isPurchased) {
-                prefs.edit().putBoolean(KEY_PERMANENT_PREMIUM, true).apply()
-            }
+    fun restorePurchases(onResult: (restored: Boolean, message: String) -> Unit) {
+        BillingManager.restorePurchases { restored, billingUnavailable ->
             restoreAndRefreshState()
-            onResult(_state.value.isPermanentPremium)
+            val message = when {
+                billingUnavailable -> "Purchases are only available in the Google Play version."
+                restored -> "Purchases restored: Permanent Ad-Free is active."
+                else -> "No previous purchases found on Google Play."
+            }
+            onResult(restored, message)
         }
     }
 

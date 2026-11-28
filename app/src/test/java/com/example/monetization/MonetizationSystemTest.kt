@@ -124,19 +124,24 @@ class MonetizationSystemTest {
     }
 
     @Test
-    fun `test G - permanent premium purchase removes normal ads permanently`() {
+    fun `test G - permanent premium purchase never unlocks locally without Play Billing`() {
         assertFalse(MonetizationManager.state.value.isPermanentPremium)
         assertFalse(MonetizationManager.state.value.isAdFree)
 
-        MonetizationManager.purchasePermanentAdRemoval()
+        var unavailableMessage: String? = null
+        MonetizationManager.purchasePermanentAdRemoval(
+            activity = null,
+            onUnavailable = { unavailableMessage = it }
+        )
 
-        assertTrue("Permanent premium must be true", MonetizationManager.state.value.isPermanentPremium)
-        assertTrue("isAdFree must be true", MonetizationManager.state.value.isAdFree)
+        assertEquals("Purchases are only available in the Google Play version.", unavailableMessage)
+        assertFalse("Permanent premium must NOT unlock without verified Play purchase", MonetizationManager.state.value.isPermanentPremium)
+        assertFalse("isAdFree must remain false", MonetizationManager.state.value.isAdFree)
 
         // Restart app
         MonetizationManager.init(context)
-        assertTrue("Permanent premium must persist across restart", MonetizationManager.state.value.isPermanentPremium)
-        assertTrue("isAdFree must persist across restart", MonetizationManager.state.value.isAdFree)
+        assertFalse("Permanent premium must remain false across restart", MonetizationManager.state.value.isPermanentPremium)
+        assertFalse("isAdFree must remain false across restart", MonetizationManager.state.value.isAdFree)
     }
 
     @Test
@@ -156,8 +161,9 @@ class MonetizationSystemTest {
     fun `test configuration - verified AdMob test IDs are centralized in AdMobConstants`() {
         assertEquals("ca-app-pub-3940256099942544~3347511713", AdMobConstants.ADMOB_APP_ID)
         assertEquals("ca-app-pub-3940256099942544/6300978111", AdMobConstants.BANNER_AD_UNIT_ID)
+        assertEquals("ca-app-pub-3940256099942544/5224354917", AdMobConstants.REWARDED_AD_UNIT_ID)
         assertEquals(AdMobConstants.BANNER_AD_UNIT_ID, MonetizationConfig.bannerAdUnitId)
-        assertEquals("ca-app-pub-9364958832360252/3357396233", MonetizationConfig.rewardedAdUnitId)
+        assertEquals(AdMobConstants.REWARDED_AD_UNIT_ID, MonetizationConfig.rewardedAdUnitId)
 
         // Independent systems check: AI access does not modify ad-free status
         MonetizationManager.recordAiRewardedAdStep({}, { _, _ -> })

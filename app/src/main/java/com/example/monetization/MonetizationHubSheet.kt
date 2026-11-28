@@ -36,6 +36,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,9 +77,24 @@ fun MonetizationHubSheet(
     val currentLang = LocalAppLanguage.current
     val appTheme = LocalAppTheme.current
     val monetizationState by MonetizationManager.state.collectAsState()
+    val rewardedAdStatus by MonetizationManager.rewardedAdStatus.collectAsState()
+    val rewardedAdError by MonetizationManager.rewardedAdError.collectAsState()
+    val billingState by BillingManager.billingState.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    var adStatusMessage by remember { mutableStateOf<String?>(null) }
+    var purchaseStatusMessage by remember { mutableStateOf<String?>(null) }
+
     val activity = context as? Activity
+
+    LaunchedEffect(Unit) {
+        if (!monetizationState.isAdFree &&
+            !MonetizationManager.isRewardedAdReady &&
+            rewardedAdStatus != RewardedAdLoadStatus.LOADING
+        ) {
+            MonetizationManager.loadRewardedAd()
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -335,9 +352,10 @@ fun MonetizationHubSheet(
                         Button(
                             onClick = {
                                 if (activity == null) {
-                                    Toast.makeText(context, "Cannot display ad in current context", Toast.LENGTH_SHORT).show()
+                                    adStatusMessage = "Cannot display ad in current context."
                                     return@Button
                                 }
+                                adStatusMessage = null
                                 MonetizationManager.showRewardedAd(
                                     activity = activity,
                                     onRewardEarned = {
@@ -345,10 +363,10 @@ fun MonetizationHubSheet(
                                         Toast.makeText(context, AppStrings.adsDisabledToast(currentLang), Toast.LENGTH_LONG).show()
                                     },
                                     onDismissedWithoutReward = {
-                                        Toast.makeText(context, "Ad dismissed early. Finish watching to earn 24h ad-free.", Toast.LENGTH_SHORT).show()
+                                        adStatusMessage = "Ad dismissed early. Finish watching to earn 24h ad-free."
                                     },
-                                    onAdFailedToShow = {
-                                        Toast.makeText(context, AppStrings.adUnavailableToast(currentLang), Toast.LENGTH_SHORT).show()
+                                    onAdFailedToShow = { msg ->
+                                        adStatusMessage = msg
                                     }
                                 )
                             },
@@ -372,10 +390,37 @@ fun MonetizationHubSheet(
                                 fontWeight = FontWeight.Bold
                             )
                         }
+
+                        if (rewardedAdStatus == RewardedAdLoadStatus.FAILED || adStatusMessage != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = adStatusMessage ?: rewardedAdError ?: "Rewarded ad failed to load.",
+                                    fontSize = 11.sp,
+                                    color = appTheme.textMutedColor,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = {
+                                        adStatusMessage = null
+                                        MonetizationManager.loadRewardedAd(
+                                            onReady = { adStatusMessage = null },
+                                            onError = { err -> adStatusMessage = err }
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("btn_retry_rewarded_ad_24h")
+                                ) {
+                                    Text("Retry", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = appTheme.primaryColor)
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Option 1B: Permanent Ad Removal
+                // Option 1B: Permanent Ad Removal (Google Play Billing Only)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -413,8 +458,17 @@ fun MonetizationHubSheet(
 
                         OutlinedButton(
                             onClick = {
-                                MonetizationManager.purchasePermanentAdRemoval()
-                                Toast.makeText(context, "Permanent Ad-Free unlocked! Thank you for supporting LAMPO.", Toast.LENGTH_LONG).show()
+                                purchaseStatusMessage = null
+                                MonetizationManager.purchasePermanentAdRemoval(
+                                    activity = activity,
+                                    onFlowLaunched = {
+                                        purchaseStatusMessage = "Connecting to Google Play Billing..."
+                                    },
+                                    onUnavailable = { message ->
+                                        purchaseStatusMessage = message
+                                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                    }
+                                )
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -434,6 +488,20 @@ fun MonetizationHubSheet(
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = appTheme.accentColor
+                            )
+                        }
+
+                        val activeBillingMsg = purchaseStatusMessage ?: when (val state = billingState) {
+                            is BillingState.Purchasing -> "Waiting for Google Play confirmation..."
+                            is BillingState.Error -> "Purchases are only available in the Google Play version."
+                            else -> null
+                        }
+                        if (activeBillingMsg != null) {
+                            Text(
+                                text = activeBillingMsg,
+                                fontSize = 11.sp,
+                                color = appTheme.textMutedColor,
+                                lineHeight = 15.sp
                             )
                         }
                     }
@@ -555,9 +623,10 @@ fun MonetizationHubSheet(
                     Button(
                         onClick = {
                             if (activity == null) {
-                                Toast.makeText(context, "Cannot display ad in current context", Toast.LENGTH_SHORT).show()
+                                adStatusMessage = "Cannot display ad in current context."
                                 return@Button
                             }
+                            adStatusMessage = null
                             MonetizationManager.showRewardedAd(
                                 activity = activity,
                                 onRewardEarned = {
@@ -571,10 +640,10 @@ fun MonetizationHubSheet(
                                     )
                                 },
                                 onDismissedWithoutReward = {
-                                    Toast.makeText(context, "Ad dismissed early. Complete the video to earn reward.", Toast.LENGTH_SHORT).show()
+                                    adStatusMessage = "Ad dismissed early. Complete the video to earn reward."
                                 },
-                                onAdFailedToShow = {
-                                    Toast.makeText(context, AppStrings.adUnavailableToast(currentLang), Toast.LENGTH_SHORT).show()
+                                onAdFailedToShow = { msg ->
+                                    adStatusMessage = msg
                                 }
                             )
                         },
@@ -602,6 +671,49 @@ fun MonetizationHubSheet(
                             color = Color.Black
                         )
                     }
+
+                    if (rewardedAdStatus == RewardedAdLoadStatus.LOADING) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                                color = appTheme.accentColor
+                            )
+                            Text(
+                                text = "Loading rewarded video ad...",
+                                fontSize = 11.sp,
+                                color = appTheme.textMutedColor
+                            )
+                        }
+                    } else if (rewardedAdStatus == RewardedAdLoadStatus.FAILED || adStatusMessage != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = adStatusMessage ?: rewardedAdError ?: "Rewarded ad couldn't load right now.",
+                                fontSize = 11.sp,
+                                color = appTheme.textMutedColor,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = {
+                                    adStatusMessage = null
+                                    MonetizationManager.loadRewardedAd(
+                                        onReady = { adStatusMessage = null },
+                                        onError = { err -> adStatusMessage = err }
+                                    )
+                                },
+                                modifier = Modifier.testTag("btn_retry_rewarded_ad_ai")
+                            ) {
+                                Text("Retry", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = appTheme.accentColor)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -613,12 +725,10 @@ fun MonetizationHubSheet(
             ) {
                 TextButton(
                     onClick = {
-                        MonetizationManager.restorePurchases { hasPremium ->
-                            if (hasPremium) {
-                                Toast.makeText(context, "Purchases restored: Permanent Premium active.", Toast.LENGTH_SHORT).show()
-                            } else {
-                                Toast.makeText(context, "No previous purchases found.", Toast.LENGTH_SHORT).show()
-                            }
+                        purchaseStatusMessage = null
+                        MonetizationManager.restorePurchases { _, message ->
+                            purchaseStatusMessage = message
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         }
                     },
                     modifier = Modifier.testTag("btn_restore_purchases")

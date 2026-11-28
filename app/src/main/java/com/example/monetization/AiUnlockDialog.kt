@@ -21,18 +21,25 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +56,7 @@ import com.example.ui.theme.LocalAppTheme
 /**
  * Opt-in Rewarded Ad unlock dialog for AI features.
  * Clearly explains the 2-ad requirement, daily quota cost protection,
+ * handles ad load failures with a friendly message + retry,
  * and allows users to decline gracefully without disturbing their writing.
  */
 @Composable
@@ -60,7 +68,18 @@ fun AiUnlockDialog(
     val currentLang = LocalAppLanguage.current
     val appTheme = LocalAppTheme.current
     val monetizationState by MonetizationManager.state.collectAsState()
+    val rewardedAdStatus by MonetizationManager.rewardedAdStatus.collectAsState()
+    val rewardedAdError by MonetizationManager.rewardedAdError.collectAsState()
+    var localAdMessage by remember { mutableStateOf<String?>(null) }
     val activity = context as? Activity
+
+    LaunchedEffect(Unit) {
+        if (!MonetizationManager.isRewardedAdReady &&
+            rewardedAdStatus != RewardedAdLoadStatus.LOADING
+        ) {
+            MonetizationManager.loadRewardedAd()
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -193,6 +212,75 @@ fun AiUnlockDialog(
                     fontWeight = FontWeight.SemiBold,
                     color = appTheme.textPrimaryColor
                 )
+
+                // Friendly loading / failure + Retry status
+                when {
+                    rewardedAdStatus == RewardedAdLoadStatus.LOADING -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                                color = appTheme.accentColor
+                            )
+                            Text(
+                                text = "Loading rewarded video ad...",
+                                fontSize = 11.5.sp,
+                                color = appTheme.textMutedColor
+                            )
+                        }
+                    }
+                    rewardedAdStatus == RewardedAdLoadStatus.FAILED || localAdMessage != null -> {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.backgroundColor.copy(alpha = 0.65f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, appTheme.accentColor.copy(alpha = 0.35f))
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = localAdMessage
+                                        ?: rewardedAdError
+                                        ?: "Rewarded ad couldn't load right now. Please check your connection and retry.",
+                                    fontSize = 11.5.sp,
+                                    color = appTheme.textPrimaryColor.copy(alpha = 0.9f),
+                                    lineHeight = 15.sp
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        localAdMessage = null
+                                        MonetizationManager.loadRewardedAd(
+                                            onReady = { localAdMessage = null },
+                                            onError = { err -> localAdMessage = err }
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("btn_retry_ai_rewarded_ad"),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = null,
+                                        tint = appTheme.accentColor,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Retry",
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = appTheme.accentColor
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
@@ -200,9 +288,10 @@ fun AiUnlockDialog(
             Button(
                 onClick = {
                     if (activity == null) {
-                        Toast.makeText(context, "Cannot display ad in current context", Toast.LENGTH_SHORT).show()
+                        localAdMessage = "Cannot display ad in current context."
                         return@Button
                     }
+                    localAdMessage = null
                     MonetizationManager.showRewardedAd(
                         activity = activity,
                         onRewardEarned = {
@@ -217,10 +306,10 @@ fun AiUnlockDialog(
                             )
                         },
                         onDismissedWithoutReward = {
-                            Toast.makeText(context, "Ad was not finished. Watch full video to earn reward.", Toast.LENGTH_SHORT).show()
+                            localAdMessage = "Video wasn't finished. Watch the full ad to earn this unlock step."
                         },
-                        onAdFailedToShow = {
-                            Toast.makeText(context, AppStrings.adUnavailableToast(currentLang), Toast.LENGTH_SHORT).show()
+                        onAdFailedToShow = { msg ->
+                            localAdMessage = msg
                         }
                     )
                 },
