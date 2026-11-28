@@ -84,6 +84,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -257,6 +258,8 @@ fun ReaderScreen(
                             )
                         }
 
+                        Spacer(modifier = Modifier.width(8.dp))
+
                         // Read Aloud Primary Pill Toggle
                         Surface(
                             onClick = {
@@ -275,7 +278,9 @@ fun ReaderScreen(
                                 1.dp,
                                 if (isSpeaking) currentTheme.primaryColor else currentTheme.cardBorderColor.copy(alpha = 0.6f)
                             ),
-                            modifier = Modifier.testTag("btn_read_aloud_toggle")
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .testTag("btn_read_aloud_toggle")
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -296,10 +301,14 @@ fun ReaderScreen(
                                     },
                                     color = currentTheme.textPrimaryColor,
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         // Annotations icon
                         IconButton(
@@ -522,6 +531,7 @@ fun ReaderScreen(
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
 

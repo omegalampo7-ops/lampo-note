@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.AmbientTrack
@@ -231,14 +232,16 @@ fun AmbientMusicPlayerBar(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = currentTrack.title,
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (isPlaying) {
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -254,7 +257,8 @@ fun AmbientMusicPlayerBar(
                             text = if (isPlaying) AppStrings.playingNow(currentLang) else AppStrings.tapToPlay(currentLang),
                             color = if (isPlaying) appTheme.primaryColor.copy(alpha = 0.85f) else appTheme.textMutedColor,
                             fontSize = 11.sp,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -424,20 +428,26 @@ fun AmbientMusicPlayerBar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = AppStrings.ambientSoundscapes(currentLang),
                             color = appTheme.textPrimaryColor,
                             fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = AppStrings.ambientDesc(currentLang),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     IconButton(
                         onClick = { audioEngine.togglePlayPause() },
@@ -587,13 +597,18 @@ fun AmbientMusicPlayerBar(
                                     text = track.title,
                                     color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                     fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "• ${if (currentLang == AppLanguage.ARABIC) track.category.titleAr else track.category.titleEn}",
                                     color = appTheme.textMutedColor.copy(alpha = 0.6f),
-                                    fontSize = 10.sp
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             Text(

@@ -24,6 +24,7 @@ sealed class BillingState {
     object Idle : BillingState()
     object Loading : BillingState()
     object Available : BillingState()
+    object Unavailable : BillingState()
     object Purchasing : BillingState()
     object Purchased : BillingState()
     data class Error(val message: String) : BillingState()
@@ -74,7 +75,17 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
     }
 
     fun startConnection() {
-        billingClient?.startConnection(this)
+        val client = billingClient
+        if (client == null) {
+            _billingState.value = BillingState.Unavailable
+            return
+        }
+        try {
+            _billingState.value = BillingState.Loading
+            client.startConnection(this)
+        } catch (_: Exception) {
+            _billingState.value = BillingState.Unavailable
+        }
     }
 
     override fun onBillingSetupFinished(billingResult: BillingResult) {
@@ -83,7 +94,10 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
             queryPurchases()
             queryProductDetails()
         } else {
-            _billingState.value = BillingState.Error(billingResult.debugMessage)
+            permanentProductDetails = null
+            if (!_isPermanentlyAdFree.value) {
+                _billingState.value = BillingState.Unavailable
+            }
         }
     }
 
@@ -91,6 +105,11 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
         if (retryCount < 3) {
             retryCount++
             mainHandler.postDelayed({ startConnection() }, 2000L * retryCount)
+        } else {
+            permanentProductDetails = null
+            if (!_isPermanentlyAdFree.value) {
+                _billingState.value = BillingState.Unavailable
+            }
         }
     }
 
@@ -130,9 +149,16 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
         client.queryProductDetailsAsync(params) { billingResult, queryProductDetailsList ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 permanentProductDetails = queryProductDetailsList.firstOrNull()
-                if (_billingState.value !is BillingState.Purchased) {
-                    _billingState.value = BillingState.Available
+                if (_billingState.value !is BillingState.Purchased && !_isPermanentlyAdFree.value) {
+                    _billingState.value = if (permanentProductDetails != null) {
+                        BillingState.Available
+                    } else {
+                        BillingState.Unavailable
+                    }
                 }
+            } else if (_billingState.value !is BillingState.Purchased && !_isPermanentlyAdFree.value) {
+                permanentProductDetails = null
+                _billingState.value = BillingState.Unavailable
             }
         }
     }
@@ -145,10 +171,16 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
-                _billingState.value = BillingState.Available
+                _billingState.value = if (permanentProductDetails != null) BillingState.Available else BillingState.Unavailable
             }
             else -> {
-                _billingState.value = BillingState.Error(billingResult.debugMessage)
+                _billingState.value = if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE ||
+                    billingResult.responseCode == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE
+                ) {
+                    BillingState.Unavailable
+                } else {
+                    BillingState.Error(billingResult.debugMessage)
+                }
             }
         }
     }
@@ -199,7 +231,11 @@ object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
     private fun updateAdFreeState(isPurchased: Boolean) {
         _isPermanentlyAdFree.value = isPurchased
         prefs.edit().putBoolean(KEY_CACHED_PERMANENT_AD_FREE, isPurchased).apply()
-        _billingState.value = if (isPurchased) BillingState.Purchased else BillingState.Available
+        _billingState.value = when {
+            isPurchased -> BillingState.Purchased
+            permanentProductDetails != null && billingClient?.isReady == true -> BillingState.Available
+            else -> BillingState.Unavailable
+        }
         MonetizationManager.restoreAndRefreshState()
     }
 

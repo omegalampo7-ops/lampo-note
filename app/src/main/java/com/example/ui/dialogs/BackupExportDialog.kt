@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.repository.NoteRepository
@@ -164,7 +165,9 @@ fun BackupExportDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "تصدير الكل (نسخ نسخة JSON الاحتياطية)" else "Export All (Copy JSON Backup)",
-                            fontSize = 13.sp
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -230,7 +233,9 @@ fun BackupExportDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "استعادة من النسخة الملصوقة" else "Restore from Pasted Backup",
-                            fontSize = 13.sp
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

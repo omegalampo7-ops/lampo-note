@@ -163,7 +163,10 @@ fun PomodoroFocusSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -179,20 +182,26 @@ fun PomodoroFocusSheet(
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "جلسات التركيز بومودورو" else "Pomodoro Focus Sanctuary",
                             color = appTheme.textPrimaryColor,
                             fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "اكتب بتركيز مع الأجواء الصوتية الهادئة" else "Deep writing flow with ambient soundscapes",
                             color = appTheme.textMutedColor,
-                            fontSize = 11.5.sp
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 IconButton(
                     onClick = onDismiss,
@@ -279,7 +288,7 @@ fun PomodoroFocusSheet(
                             .testTag("tab_focus_mode_${mode.name}")
                     ) {
                         Row(
-                            modifier = Modifier.padding(vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -291,14 +300,16 @@ fun PomodoroFocusSheet(
                                 },
                                 contentDescription = null,
                                 tint = if (isSelected) modeColor else appTheme.textMutedColor,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(14.dp)
                             )
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (currentLang == AppLanguage.ARABIC) mode.titleAr else mode.titleEn,
                                 color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                fontSize = 11.5.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                fontSize = 11.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -320,8 +331,13 @@ fun PomodoroFocusSheet(
                     else
                         "Sprint ${cycleInRound + 1} of 4 before Long Recharge",
                     color = appTheme.textMutedColor,
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (i in 0 until 4) {
@@ -439,10 +455,11 @@ fun PomodoroFocusSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Duration Presets Row
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Duration Presets Row (wraps cleanly on narrow screens)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val presets = when (focusMode) {
                     FocusMode.WORK -> listOf(15, 20, 25, 45, 60)
@@ -475,7 +492,9 @@ fun PomodoroFocusSheet(
                             color = if (isCurrentDuration) modeColor else appTheme.textPrimaryColor,
                             fontSize = 12.sp,
                             fontWeight = if (isCurrentDuration) FontWeight.Bold else FontWeight.Normal,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                 }
@@ -489,7 +508,7 @@ fun PomodoroFocusSheet(
                     modifier = Modifier.testTag("btn_add_5m")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -503,7 +522,9 @@ fun PomodoroFocusSheet(
                             text = "5m",
                             color = appTheme.primaryColor,
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -630,7 +651,10 @@ fun PomodoroFocusSheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
                                 contentDescription = null,
@@ -642,9 +666,13 @@ fun PomodoroFocusSheet(
                                 text = if (currentLang == AppLanguage.ARABIC) "مزامنة الأجواء الصوتية" else "Ambient Soundscape Sync",
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Switch(
                             checked = autoPlaySoundscape,
@@ -696,7 +724,7 @@ fun PomodoroFocusSheet(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = selectedTrack.title,
                                         color = appTheme.textPrimaryColor,
@@ -714,6 +742,8 @@ fun PomodoroFocusSheet(
                                     )
                                 }
                             }
+
+                            Spacer(modifier = Modifier.width(8.dp))
 
                             IconButton(
                                 onClick = { audioEngine.togglePlayPause() },

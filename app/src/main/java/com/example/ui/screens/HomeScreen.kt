@@ -234,7 +234,7 @@ fun HomeScreen(
                         .statusBarsPadding()
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    // Header row
+                    // Header row (App Title + Primary Language & Settings)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -242,8 +242,8 @@ fun HomeScreen(
                     ) {
                         Column(
                             modifier = Modifier
-                                .weight(1f, fill = false)
-                                .padding(end = 4.dp)
+                                .weight(1f)
+                                .padding(end = 8.dp)
                         ) {
                             Text(
                                 text = AppStrings.appName(currentLang),
@@ -265,38 +265,8 @@ fun HomeScreen(
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            // Pomodoro Focus Sanctuary Trigger
-                            IconButton(
-                                onClick = { showPomodoroSheet = true },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_home_pomodoro")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Timer,
-                                    contentDescription = "Pomodoro Focus Timer",
-                                    tint = appTheme.primaryColor,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            // Themes & Animations Dialog Trigger
-                            IconButton(
-                                onClick = { showThemesDialog = true },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_themes_animations")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Palette,
-                                    contentDescription = "Themes & Animations",
-                                    tint = appTheme.accentColor,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
                             // Polished Modern Language Capsule
                             Surface(
                                 onClick = { showLanguageDialog = true },
@@ -307,11 +277,11 @@ fun HomeScreen(
                                     appTheme.primaryColor.copy(alpha = 0.5f)
                                 ),
                                 modifier = Modifier
-                                    .height(30.dp)
+                                    .height(34.dp)
                                     .testTag("btn_toggle_language")
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
@@ -319,54 +289,98 @@ fun HomeScreen(
                                         imageVector = Icons.Default.Translate,
                                         contentDescription = "Language",
                                         tint = appTheme.primaryColor,
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(15.dp)
                                     )
                                     Text(
                                         text = currentLang.code.uppercase(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        letterSpacing = 0.4.sp
+                                        letterSpacing = 0.4.sp,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
 
                             IconButton(
-                                onClick = { showBackupDialog = true },
+                                onClick = { showSettingsDialog = true },
                                 modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_sync_backup")
+                                    .size(38.dp)
+                                    .testTag("btn_settings")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.CloudSync,
-                                    contentDescription = "Sync & Data Backup",
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = "Settings & Accessibility",
+                                    tint = StardustMuted,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Secondary Quick Studio Tools Strip (Prevents cramping on 360dp phones)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Pomodoro Focus Sanctuary Trigger
+                        Surface(
+                            onClick = { showPomodoroSheet = true },
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.cardColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("btn_home_pomodoro")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Timer,
+                                    contentDescription = "Pomodoro Focus Timer",
                                     tint = appTheme.primaryColor,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
+                        }
 
-                            // Monetization / Premium & AI Access Hub
-                            IconButton(
-                                onClick = { showMonetizationSheet = true },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_monetization_hub")
-                            ) {
+                        // Themes & Animations Dialog Trigger
+                        Surface(
+                            onClick = { showThemesDialog = true },
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.cardColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("btn_themes_animations")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.WorkspacePremium,
-                                    contentDescription = "LAMPO Premium & Access",
+                                    imageVector = Icons.Default.Palette,
+                                    contentDescription = "Themes & Animations",
                                     tint = appTheme.accentColor,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
+                        }
 
-                            // Offline Translator (English <-> Arabic)
-                            IconButton(
-                                onClick = { showTranslatorSheet = true },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_offline_translator")
-                            ) {
+                        // Offline Translator (English <-> Arabic)
+                        Surface(
+                            onClick = { showTranslatorSheet = true },
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.cardColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("btn_offline_translator")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.GTranslate,
                                     contentDescription = "Offline Translator",
@@ -374,17 +388,45 @@ fun HomeScreen(
                                     modifier = Modifier.size(19.dp)
                                 )
                             }
+                        }
 
-                            IconButton(
-                                onClick = { showSettingsDialog = true },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .testTag("btn_settings")
-                            ) {
+                        // Sync & Backup
+                        Surface(
+                            onClick = { showBackupDialog = true },
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.cardColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("btn_sync_backup")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.Settings,
-                                    contentDescription = "Settings & Accessibility",
-                                    tint = StardustMuted,
+                                    imageVector = Icons.Default.CloudSync,
+                                    contentDescription = "Sync & Data Backup",
+                                    tint = appTheme.primaryColor,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                        }
+
+                        // Monetization / Premium & AI Access Hub
+                        Surface(
+                            onClick = { showMonetizationSheet = true },
+                            shape = RoundedCornerShape(10.dp),
+                            color = appTheme.cardColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.accentColor.copy(alpha = 0.45f)),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("btn_monetization_hub")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.WorkspacePremium,
+                                    contentDescription = "LAMPO Premium & Access",
+                                    tint = appTheme.accentColor,
                                     modifier = Modifier.size(19.dp)
                                 )
                             }
@@ -414,7 +456,7 @@ fun HomeScreen(
                                     else Color.Transparent
                                 )
                                 .clickable { selectedTab = 0 }
-                                .padding(vertical = 7.dp)
+                                .padding(horizontal = 6.dp, vertical = 7.dp)
                                 .testTag("tab_notes_and_lists")
                         ) {
                             Icon(
@@ -427,8 +469,10 @@ fun HomeScreen(
                             Text(
                                 text = AppStrings.notesTab(currentLang),
                                 color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                fontSize = 12.5.sp,
-                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -444,7 +488,7 @@ fun HomeScreen(
                                     else Color.Transparent
                                 )
                                 .clickable { selectedTab = 1 }
-                                .padding(vertical = 7.dp)
+                                .padding(horizontal = 6.dp, vertical = 7.dp)
                                 .testTag("tab_music_playlists")
                         ) {
                             Icon(
@@ -457,8 +501,10 @@ fun HomeScreen(
                             Text(
                                 text = AppStrings.musicPlaylistsTab(currentLang),
                                 color = if (selectedTab == 1) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                fontSize = 12.5.sp,
-                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
+                                fontSize = 12.sp,
+                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -922,35 +968,38 @@ fun HomeScreen(
                                             Spacer(modifier = Modifier.width(6.dp))
                                         }
 
-                                        Text(
-                                            text = if (note.isLocked) {
-                                                AppStrings.lockedWithPin(currentLang)
-                                            } else if (note.title.isBlank()) {
-                                                if (currentLang == AppLanguage.ARABIC) "ملاحظة كتاب غير معنونة" else "Untitled Book Note"
-                                            } else if (currentLang == AppLanguage.ARABIC && note.title == "The Deep Ocean of Stars") {
-                                                "محيط النجوم العميق"
-                                            } else if (currentLang == AppLanguage.ARABIC && note.title == "Cosmic Vision & Ideas") {
-                                                "رؤية وأفكار كونية"
-                                            } else {
-                                                note.title
-                                            },
-                                            color = appTheme.textPrimaryColor,
-                                            fontSize = 17.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                         Text(
+                                             text = if (note.isLocked) {
+                                                 AppStrings.lockedWithPin(currentLang)
+                                             } else if (note.title.isBlank()) {
+                                                 if (currentLang == AppLanguage.ARABIC) "ملاحظة كتاب غير معنونة" else "Untitled Book Note"
+                                             } else if (currentLang == AppLanguage.ARABIC && note.title == "The Deep Ocean of Stars") {
+                                                 "محيط النجوم العميق"
+                                             } else if (currentLang == AppLanguage.ARABIC && note.title == "Cosmic Vision & Ideas") {
+                                                 "رؤية وأفكار كونية"
+                                             } else {
+                                                 note.title
+                                             },
+                                             color = appTheme.textPrimaryColor,
+                                             fontSize = 17.sp,
+                                             fontWeight = FontWeight.SemiBold,
+                                             maxLines = 1,
+                                             overflow = TextOverflow.Ellipsis,
+                                             modifier = Modifier.weight(1f, fill = false)
+                                         )
 
-                                        if (cardStickers.isNotEmpty() && !note.isLocked) {
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = cardStickers.take(3).mapNotNull { s ->
-                                                    StickerLibrary.findDefinition(s.stickerId).glyph
-                                                }.joinToString(""),
-                                                fontSize = 13.sp
-                                            )
-                                        }
-                                    }
+                                         if (cardStickers.isNotEmpty() && !note.isLocked) {
+                                             Spacer(modifier = Modifier.width(6.dp))
+                                             Text(
+                                                 text = cardStickers.take(3).mapNotNull { s ->
+                                                     StickerLibrary.findDefinition(s.stickerId).glyph
+                                                 }.joinToString(""),
+                                                 fontSize = 13.sp,
+                                                 maxLines = 1,
+                                                 softWrap = false
+                                             )
+                                         }
+                                     }
 
                                     Box {
                                         IconButton(
@@ -1085,13 +1134,17 @@ fun HomeScreen(
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
-                                // Footer: List badge, mood, date
+                                // Footer: List badge, mood, date (wraps cleanly on 360dp phones)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    FlowRow(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
                                         val cardWritingType = remember(note.writingType) {
                                             WritingType.fromId(note.writingType)
                                         }
@@ -1105,10 +1158,11 @@ fun HomeScreen(
                                                 color = appTheme.primaryColor,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
                                             )
                                         }
-                                        Spacer(modifier = Modifier.width(8.dp))
 
                                         if (noteList != null) {
                                             Row(
@@ -1130,10 +1184,11 @@ fun HomeScreen(
                                                     text = ListIconHelper.getLocalizedListName(noteList.name, currentLang),
                                                     color = listColor,
                                                     fontSize = 11.sp,
-                                                    fontWeight = FontWeight.SemiBold
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            Spacer(modifier = Modifier.width(8.dp))
                                         }
 
                                         val localizedMood = if (currentLang == AppLanguage.ARABIC) {
@@ -1151,14 +1206,20 @@ fun HomeScreen(
                                             text = localizedMood,
                                             color = appTheme.accentColor,
                                             fontSize = 11.sp,
-                                            fontWeight = FontWeight.Medium
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
+
+                                    Spacer(modifier = Modifier.width(8.dp))
 
                                     Text(
                                         text = formattedDate,
                                         color = appTheme.textMutedColor.copy(alpha = 0.8f),
-                                        fontSize = 11.sp
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1328,7 +1389,10 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     RadioButton(
                                         selected = isSelected,
                                         onClick = {
@@ -1343,20 +1407,26 @@ fun HomeScreen(
                                         fontSize = 20.sp
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = lang.nativeName,
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 15.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = lang.displayName,
                                             color = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
-                                            fontSize = 12.sp
+                                            fontSize = 12.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
+
+                                Spacer(modifier = Modifier.width(8.dp))
 
                                 if (isSelected) {
                                     Icon(
@@ -1401,7 +1471,10 @@ fun HomeScreen(
             onDismissRequest = { showThemesDialog = false },
             containerColor = appTheme.surfaceColor,
             title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Icon(
                         imageVector = Icons.Default.Palette,
                         contentDescription = null,
@@ -1409,12 +1482,14 @@ fun HomeScreen(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "الأجواء والثيمات الكرتونية 2D" else "2D Cartoon Themes & Vibes",
                             color = appTheme.textPrimaryColor,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC)
@@ -1447,14 +1522,16 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (selectedTab == 0) appTheme.primaryColor.copy(alpha = 0.25f) else Color.Transparent)
                                 .clickable { selectedTab = 0 }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 6.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (currentLang == AppLanguage.ARABIC) "الأجواء (${AppTheme.values().size})" else "Vibes (${AppTheme.values().size})",
                                 color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 13.sp,
-                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -1464,14 +1541,16 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (selectedTab == 1) appTheme.primaryColor.copy(alpha = 0.25f) else Color.Transparent)
                                 .clickable { selectedTab = 1 }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 6.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = AppStrings.animationsTab(currentLang),
                                 color = if (selectedTab == 1) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 13.sp,
-                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1720,18 +1799,24 @@ fun HomeScreen(
             onDismissRequest = { showSettingsDialog = false },
             containerColor = appTheme.surfaceColor,
             title = {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = AppStrings.settingsTitle(currentLang),
                         color = appTheme.textPrimaryColor,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Surface(
+                        onClick = {
+                            showThemesDialog = true
+                            showSettingsDialog = false
+                        },
                         shape = RoundedCornerShape(12.dp),
                         color = activeTheme.primaryColor.copy(alpha = 0.18f),
                         border = BorderStroke(1.dp, activeTheme.primaryColor.copy(alpha = 0.6f))
@@ -1739,9 +1824,12 @@ fun HomeScreen(
                         Text(
                             text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
                             color = appTheme.textPrimaryColor,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                 }
@@ -1779,7 +1867,7 @@ fun HomeScreen(
                                         modifier = Modifier.size(22.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = if (currentLang == AppLanguage.ARABIC)
                                                 "قائمة الأجواء والثيمات 2D (${AppTheme.values().size} جو)"
@@ -1800,6 +1888,8 @@ fun HomeScreen(
                                     }
                                 }
 
+                                Spacer(modifier = Modifier.width(8.dp))
+
                                 TextButton(
                                     onClick = {
                                         showThemesDialog = true
@@ -1810,7 +1900,9 @@ fun HomeScreen(
                                         text = if (currentLang == AppLanguage.ARABIC) "الاستوديو" else "Full View",
                                         color = appTheme.accentColor,
                                         fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -2091,26 +2183,25 @@ fun HomeScreen(
                             }
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Language, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = AppStrings.languageSection(currentLang),
-                                        color = appTheme.textPrimaryColor,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "${currentLang.flag} ${currentLang.nativeName} (${currentLang.displayName})",
-                                        color = appTheme.primaryColor,
-                                        fontSize = 12.sp
-                                    )
-                                }
+                            Icon(Icons.Default.Language, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = AppStrings.languageSection(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "${currentLang.flag} ${currentLang.nativeName} (${currentLang.displayName})",
+                                    color = appTheme.primaryColor,
+                                    fontSize = 12.sp
+                                )
                             }
                         }
                     }
@@ -2131,12 +2222,14 @@ fun HomeScreen(
                             .testTag("btn_settings_monetization")
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(12.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = AppStrings.monetizationTitle(currentLang),
                                     color = appTheme.textPrimaryColor,
@@ -2152,7 +2245,7 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Offline Translator Card in Settings
                     Card(
@@ -2168,12 +2261,14 @@ fun HomeScreen(
                             .testTag("btn_settings_offline_translator")
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.GTranslate, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(12.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (currentLang == AppLanguage.ARABIC) "المترجم الفوري (بدون إنترنت)" else "Offline Translator",
                                     color = appTheme.textPrimaryColor,
@@ -2213,6 +2308,7 @@ fun HomeScreen(
                                 fontSize = 11.sp
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
                             checked = wordSuggestionsEnabled,
                             onCheckedChange = { WordSuggestionEngine.setSuggestionsEnabled(it) },
@@ -2238,6 +2334,7 @@ fun HomeScreen(
                             Text(AppStrings.highContrast(currentLang), color = appTheme.textPrimaryColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             Text(AppStrings.highContrastDesc(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
                             checked = highContrast,
                             onCheckedChange = onToggleHighContrast,
@@ -2262,6 +2359,7 @@ fun HomeScreen(
                             Text(AppStrings.lowPower(currentLang), color = appTheme.textPrimaryColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             Text(AppStrings.lowPowerDesc(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
                             checked = lowPowerMode,
                             onCheckedChange = onToggleLowPowerMode,
@@ -2284,12 +2382,14 @@ fun HomeScreen(
                             .clickable { showChangePinDialog = true }
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.Lock, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(AppStrings.vaultPin(currentLang), color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Text(AppStrings.vaultPinDefault(currentLang), color = appTheme.textMutedColor, fontSize = 11.sp)
                             }
@@ -2602,13 +2702,16 @@ fun MusicCategoryCard(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = categoryName,
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (isCurrentCategoryPlaying) {
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -2623,10 +2726,14 @@ fun MusicCategoryCard(
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "${tracks.size} مسارات • سنثسايزر تأملي" else "${tracks.size} tracks • Ambient Synthesizer",
                             color = appTheme.textMutedColor,
-                            fontSize = 11.5.sp
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 // Quick Play/Pause button for first track or current track
                 IconButton(
@@ -2716,20 +2823,26 @@ fun MusicCategoryCard(
 
                                 Spacer(modifier = Modifier.width(10.dp))
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = track.title,
                                         color = if (isThisTrackPlaying) appTheme.textPrimaryColor else appTheme.textPrimaryColor.copy(alpha = 0.88f),
                                         fontSize = 13.sp,
-                                        fontWeight = if (isThisTrackPlaying) FontWeight.SemiBold else FontWeight.Normal
+                                        fontWeight = if (isThisTrackPlaying) FontWeight.SemiBold else FontWeight.Normal,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = "$categoryName • #${index + 1}",
                                         color = appTheme.textMutedColor.copy(alpha = 0.8f),
-                                        fontSize = 10.5.sp
+                                        fontSize = 10.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
+
+                            Spacer(modifier = Modifier.width(8.dp))
 
                             Icon(
                                 imageVector = if (isThisTrackPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,

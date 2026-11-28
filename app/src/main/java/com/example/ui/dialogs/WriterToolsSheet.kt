@@ -249,7 +249,10 @@ fun WriterToolsSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = null,
@@ -261,9 +264,13 @@ fun WriterToolsSheet(
                         text = if (currentLang == AppLanguage.ARABIC) "أدوات الكاتب" else "Writer Tools",
                         color = appTheme.textPrimaryColor,
                         fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 IconButton(
                     onClick = onDismiss,
@@ -326,19 +333,25 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (currentLang == AppLanguage.ARABIC) "فصول القصة" else "Story Chapters",
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = if (currentLang == AppLanguage.ARABIC) "${chapters.size} فصول في هذه المخطوطة" else "${chapters.size} chapters in this manuscript",
                                     color = appTheme.textMutedColor,
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
+
+                            Spacer(modifier = Modifier.width(8.dp))
 
                             Surface(
                                 onClick = {
@@ -365,7 +378,9 @@ fun WriterToolsSheet(
                                         text = if (currentLang == AppLanguage.ARABIC) "إضافة فصل" else "Add Chapter",
                                         color = appTheme.primaryColor,
                                         fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -409,7 +424,10 @@ fun WriterToolsSheet(
                                                     text = "$chPrefix ${chapter.number}: ${chapter.title}",
                                                     color = appTheme.textPrimaryColor,
                                                     fontSize = 13.5.sp,
-                                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
                                                 )
                                                 if (isCurrent) {
                                                     Spacer(modifier = Modifier.width(6.dp))
@@ -422,6 +440,8 @@ fun WriterToolsSheet(
                                                             color = Color.White,
                                                             fontSize = 9.sp,
                                                             fontWeight = FontWeight.Bold,
+                                                            maxLines = 1,
+                                                            softWrap = false,
                                                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                                                         )
                                                     }
@@ -635,7 +655,8 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Font Size", color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text("Font Size", color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text("${customAppearance.fontSizeSp.toInt()} sp", color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
@@ -656,7 +677,8 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(AppStrings.lineSpacingLabel(), color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(AppStrings.lineSpacingLabel(), color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(String.format(java.util.Locale.US, "%.1fx", customAppearance.lineSpacingMultiplier), color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
@@ -677,7 +699,8 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Page Margin", color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text("Page Margin", color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text("${customAppearance.marginPaddingDp} dp", color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
@@ -700,7 +723,15 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Ruled Notebook Lines", color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(
+                                "Ruled Notebook Lines",
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
                             Switch(
                                 checked = customAppearance.showRuledLines,
                                 onCheckedChange = { onUpdateAppearance(customAppearance.copy(showRuledLines = it)) },
@@ -713,7 +744,15 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Decorative Page Border", color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(
+                                "Decorative Page Border",
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
                             Switch(
                                 checked = customAppearance.showBorders,
                                 onCheckedChange = { onUpdateAppearance(customAppearance.copy(showBorders = it)) },
@@ -726,7 +765,15 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Show Page Number", color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(
+                                "Show Page Number",
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
                             Switch(
                                 checked = customAppearance.showPageNumber,
                                 onCheckedChange = { onUpdateAppearance(customAppearance.copy(showPageNumber = it)) },
@@ -1013,21 +1060,26 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Book Stickers Library",
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "Tap to place a sticker on your page ($activeStickersCount active)",
                                     color = appTheme.textMutedColor,
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
 
                             if (activeStickersCount > 0) {
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Surface(
                                     onClick = onClearAllStickers,
                                     shape = RoundedCornerShape(8.dp),
@@ -1038,6 +1090,8 @@ fun WriterToolsSheet(
                                         text = "Clear All",
                                         color = Color(0xFFFF6B6B),
                                         fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -1327,7 +1381,10 @@ fun WriterToolsSheet(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         IconButton(
                                             onClick = { audioEngine.togglePlayPause() },
                                             modifier = Modifier
@@ -1345,20 +1402,26 @@ fun WriterToolsSheet(
 
                                         Spacer(modifier = Modifier.width(12.dp))
 
-                                        Column {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = currentTrack.title,
                                                 color = appTheme.textPrimaryColor,
                                                 fontSize = 13.5.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = if (isPlaying) "Playing soothing synthesizer" else "Paused",
                                                 color = if (isPlaying) appTheme.primaryColor else appTheme.textMutedColor,
-                                                fontSize = 11.sp
+                                                fontSize = 11.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
+
+                                    Spacer(modifier = Modifier.width(8.dp))
 
                                     // Cosmic Bass Boost
                                     Surface(
@@ -1372,6 +1435,8 @@ fun WriterToolsSheet(
                                             color = if (boost) appTheme.accentColor else appTheme.textMutedColor,
                                             fontSize = 11.sp,
                                             fontWeight = if (boost) FontWeight.Bold else FontWeight.Normal,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
@@ -1458,14 +1523,17 @@ fun WriterToolsSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Icon(
                                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
                                         contentDescription = null,
                                         tint = if (isLocked) appTheme.accentColor else appTheme.textMutedColor
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = if (isLocked) {
                                                 if (currentLang == AppLanguage.ARABIC) "خزينة خاصة مقفلة" else "Private Vault Locked"
@@ -1474,7 +1542,9 @@ fun WriterToolsSheet(
                                             },
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.Medium
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = if (isLocked) {
@@ -1483,10 +1553,14 @@ fun WriterToolsSheet(
                                                 if (currentLang == AppLanguage.ARABIC) "مفتوحة" else "Unlocked"
                                             },
                                             color = appTheme.textMutedColor,
-                                            fontSize = 11.sp
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
+
+                                Spacer(modifier = Modifier.width(12.dp))
 
                                 Switch(
                                     checked = isLocked,
@@ -1505,11 +1579,12 @@ fun WriterToolsSheet(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )
-                        Row(
+                        FlowRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf("Deep Calm", "Inspired", "Cosmic Wonder", "Flow", "Night Zen").forEach { m ->
                                 val isSelected = currentMood == m
@@ -1528,15 +1603,15 @@ fun WriterToolsSheet(
                                     onClick = { onSelectMood(m) },
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (isSelected) appTheme.primaryColor.copy(alpha = 0.2f) else appTheme.cardColor,
-                                    border = BorderStroke(1.dp, if (isSelected) appTheme.primaryColor else appTheme.cardBorderColor),
-                                    modifier = Modifier.weight(1f)
+                                    border = BorderStroke(1.dp, if (isSelected) appTheme.primaryColor else appTheme.cardBorderColor)
                                 ) {
                                     Text(
                                         text = moodLabel,
                                         color = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
-                                        fontSize = 10.sp,
-                                        modifier = Modifier.padding(vertical = 6.dp),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
                             }
@@ -1596,7 +1671,10 @@ fun WriterToolsSheet(
                                 text = if (currentLang == AppLanguage.ARABIC) "وسوم الملاحظة" else "Note Tags",
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
 
                             if (onOpenTagPicker != null) {
@@ -1608,7 +1686,9 @@ fun WriterToolsSheet(
                                         text = if (currentLang == AppLanguage.ARABIC) "تعديل الوسوم" else "Edit Tags",
                                         color = appTheme.primaryColor,
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1898,7 +1978,10 @@ fun WriterToolsSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Box(
                                             modifier = Modifier
                                                 .size(42.dp)
@@ -1914,17 +1997,21 @@ fun WriterToolsSheet(
                                             )
                                         }
                                         Spacer(modifier = Modifier.width(10.dp))
-                                        Column {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = if (currentLang == AppLanguage.ARABIC) "استوديو توليد الفيديو المتحرك" else "Animated Story Video Studio",
                                                 color = Color.White,
                                                 fontSize = 14.5.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = if (currentLang == AppLanguage.ARABIC) "عرض ما كتبته كلمة بكلمة مع مؤثرات سينمائية" else "Animates your written words with cinematic motion",
                                                 color = Color.White.copy(alpha = 0.65f),
-                                                fontSize = 11.sp
+                                                fontSize = 11.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }

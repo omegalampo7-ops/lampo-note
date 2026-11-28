@@ -108,6 +108,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -559,327 +560,375 @@ fun NoteEditorScreen(
             containerColor = Color.Transparent,
             topBar = {
                 // Calm top bar with Reader Mode toggle, listen option, and tools
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    IconButton(
-                        onClick = {
-                            if (isReaderMode) {
-                                isReaderMode = false
-                            } else {
-                                saveNote(immediate = true)
-                                onBack()
-                            }
-                        },
-                        modifier = Modifier
-                            .size(38.dp)
-                            .testTag("btn_editor_back")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = if (currentLang == AppLanguage.ARABIC) "حفظ ورجوع" else "Save and go back",
-                            tint = appTheme.textPrimaryColor
-                        )
-                    }
-
-                    if (isReaderMode) {
-                        // Serene distraction-free badge
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = appTheme.primaryColor.copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.4f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                    contentDescription = null,
-                                    tint = appTheme.primaryColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "وضع القراءة والتركيز" else "Reader Mode",
-                                    color = appTheme.primaryColor,
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
-                                    color = appTheme.textMutedColor,
-                                    fontSize = 10.5.sp
-                                )
-                            }
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            // Listen Audio button
-                            Surface(
-                                onClick = {
+                        IconButton(
+                            onClick = {
+                                if (isReaderMode) {
+                                    isReaderMode = false
+                                } else {
                                     saveNote(immediate = true)
-                                    if (currentNoteId > 0L) {
-                                        onNavigateToReader(currentNoteId)
-                                    } else {
-                                        scope.launch {
-                                            val savedId = repository.insertOrUpdateNote(
-                                                NoteEntity(
-                                                    title = noteTitle,
-                                                    content = noteContent,
-                                                    listId = selectedListId,
-                                                    isLocked = isLocked,
-                                                    mood = noteMood,
-                                                    pageThemeId = pageThemeId,
-                                                    stickersJson = BookSticker.serializeList(stickers),
-                                                    pageAppearanceJson = pageAppearance.toJson(),
-                                                    writingType = writingType.id,
-                                                    hasChapters = hasChapters,
-                                                    chaptersJson = BookChapter.serializeList(chapters),
-                                                    writingMetadataJson = writingMetadata.toJson().toString(),
-                                                    tagsJson = TagHelper.serializeTags(noteTags)
-                                                )
-                                            )
-                                            currentNoteId = savedId
-                                            onNavigateToReader(savedId)
-                                        }
-                                    }
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                color = appTheme.cardColor,
-                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
-                                modifier = Modifier.testTag("btn_writer_reader")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "استماع" else "Listen",
-                                        color = appTheme.primaryColor,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    onBack()
                                 }
-                            }
-
-                            // Exit Reader Mode Toggle Button
-                            Surface(
-                                onClick = { isReaderMode = false },
-                                shape = RoundedCornerShape(16.dp),
-                                color = appTheme.primaryColor,
-                                border = BorderStroke(1.dp, appTheme.primaryColor),
-                                modifier = Modifier.testTag("btn_toggle_reader_mode")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "خروج" else "Exit",
-                                        color = Color.White,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        // Standard Mode Top Bar
-                        Surface(
-                            onClick = { saveNote(immediate = true) },
-                            shape = RoundedCornerShape(12.dp),
-                            color = appTheme.surfaceColor.copy(alpha = 0.85f),
-                            border = BorderStroke(1.dp, appTheme.cardBorderColor.copy(alpha = 0.4f)),
-                            modifier = Modifier.testTag("badge_auto_save_status")
+                            },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .testTag("btn_editor_back")
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = if (hasChapters && activeChapter != null) {
-                                        val chLabel = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
-                                        "$chLabel ${activeChapter.number}/${chapters.size}"
-                                    } else {
-                                        writingType.getLocalizedDisplayName(currentLang)
-                                    },
-                                    color = appTheme.primaryColor,
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
-                                    color = appTheme.textMutedColor,
-                                    fontSize = 11.sp
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                val statusColor = when (autoSaveStatus) {
-                                    AutoSaveStatus.PENDING, AutoSaveStatus.SAVING -> appTheme.accentColor
-                                    AutoSaveStatus.SAVED -> appTheme.primaryColor
-                                    AutoSaveStatus.ERROR -> Color(0xFFFF5252)
-                                    AutoSaveStatus.IDLE -> appTheme.textMutedColor
-                                }
-                                val statusLabel = when (autoSaveStatus) {
-                                    AutoSaveStatus.PENDING, AutoSaveStatus.SAVING ->
-                                        if (currentLang == AppLanguage.ARABIC) "جاري الحفظ..." else "Saving..."
-                                    AutoSaveStatus.SAVED ->
-                                        if (currentLang == AppLanguage.ARABIC) "محفوظ ✓" else "Saved ✓"
-                                    AutoSaveStatus.ERROR ->
-                                        if (currentLang == AppLanguage.ARABIC) "إعادة الحفظ" else "Retry Save"
-                                    AutoSaveStatus.IDLE ->
-                                        if (currentLang == AppLanguage.ARABIC) "تلقائي" else "Auto"
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(statusColor)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = statusLabel,
-                                    color = statusColor,
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = if (currentLang == AppLanguage.ARABIC) "حفظ ورجوع" else "Save and go back",
+                                tint = appTheme.textPrimaryColor
+                            )
                         }
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            // READER MODE TOGGLE BUTTON (Simplifies UI, hides tools & menus)
+                        Spacer(modifier = Modifier.width(6.dp))
+
+                        if (isReaderMode) {
+                            // Serene distraction-free badge
                             Surface(
-                                onClick = {
-                                    isReaderMode = true
-                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تفعيل وضع القراءة بدون مشتتات" else "Reader Mode enabled", Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                color = appTheme.primaryColor.copy(alpha = 0.22f),
-                                border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.6f)),
-                                modifier = Modifier.testTag("btn_toggle_reader_mode")
+                                shape = RoundedCornerShape(14.dp),
+                                color = appTheme.primaryColor.copy(alpha = 0.15f),
+                                border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.4f)),
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                        contentDescription = "Reader Mode",
+                                        contentDescription = null,
                                         tint = appTheme.primaryColor,
-                                        modifier = Modifier.size(15.dp)
+                                        modifier = Modifier.size(14.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "قراءة" else "Read",
+                                        text = if (currentLang == AppLanguage.ARABIC) "القراءة" else "Reader",
                                         color = appTheme.primaryColor,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            // Offline Translator Action Button
-                            Surface(
-                                onClick = { showTranslatorSheet = true },
-                                shape = RoundedCornerShape(16.dp),
-                                color = appTheme.cardColor,
-                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
-                                modifier = Modifier.testTag("btn_writer_translator")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.GTranslate,
-                                        contentDescription = "Offline Translator",
-                                        tint = appTheme.accentColor,
-                                        modifier = Modifier.size(15.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "ترجمة" else "Translate",
-                                        color = appTheme.accentColor,
                                         fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
-                                }
-                            }
-
-                            // Pomodoro Focus Timer Action Button
-                            val focusTimerState by FocusTimerManager.timerState.collectAsState()
-                            val focusSecRemaining by FocusTimerManager.secondsRemaining.collectAsState()
-                            val isFocusActive = focusTimerState != TimerState.IDLE
-                            val fMins = focusSecRemaining / 60
-                            val fSecs = focusSecRemaining % 60
-                            val formattedFocus = "%02d:%02d".format(fMins, fSecs)
-
-                            Surface(
-                                onClick = { showPomodoroSheet = true },
-                                shape = RoundedCornerShape(16.dp),
-                                color = if (isFocusActive) Color(0xFFFF5252).copy(alpha = 0.22f) else appTheme.cardColor,
-                                border = BorderStroke(1.dp, if (isFocusActive) Color(0xFFFF5252) else appTheme.cardBorderColor),
-                                modifier = Modifier.testTag("btn_writer_pomodoro")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Timer,
-                                        contentDescription = "Pomodoro Focus Timer",
-                                        tint = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
-                                        modifier = Modifier.size(15.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(3.dp))
                                     Text(
-                                        text = if (isFocusActive) formattedFocus else (if (currentLang == AppLanguage.ARABIC) "تركيز" else "Focus"),
-                                        color = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = if (isFocusActive) FontWeight.Bold else FontWeight.SemiBold,
-                                        fontFamily = if (isFocusActive) FontFamily.Monospace else null
+                                        text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                        color = appTheme.textMutedColor,
+                                        fontSize = 10.5.sp,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
 
-                            // Tools studio action button
+                            Spacer(modifier = Modifier.width(6.dp))
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                // Listen Audio button
+                                Surface(
+                                    onClick = {
+                                        saveNote(immediate = true)
+                                        if (currentNoteId > 0L) {
+                                            onNavigateToReader(currentNoteId)
+                                        } else {
+                                            scope.launch {
+                                                val savedId = repository.insertOrUpdateNote(
+                                                    NoteEntity(
+                                                        title = noteTitle,
+                                                        content = noteContent,
+                                                        listId = selectedListId,
+                                                        isLocked = isLocked,
+                                                        mood = noteMood,
+                                                        pageThemeId = pageThemeId,
+                                                        stickersJson = BookSticker.serializeList(stickers),
+                                                        pageAppearanceJson = pageAppearance.toJson(),
+                                                        writingType = writingType.id,
+                                                        hasChapters = hasChapters,
+                                                        chaptersJson = BookChapter.serializeList(chapters),
+                                                        writingMetadataJson = writingMetadata.toJson().toString(),
+                                                        tagsJson = TagHelper.serializeTags(noteTags)
+                                                    )
+                                                )
+                                                currentNoteId = savedId
+                                                onNavigateToReader(savedId)
+                                            }
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = appTheme.cardColor,
+                                    border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                    modifier = Modifier.testTag("btn_writer_reader")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(14.dp))
+                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "استماع" else "Listen",
+                                            color = appTheme.primaryColor,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+
+                                // Exit Reader Mode Toggle Button
+                                Surface(
+                                    onClick = { isReaderMode = false },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = appTheme.primaryColor,
+                                    border = BorderStroke(1.dp, appTheme.primaryColor),
+                                    modifier = Modifier.testTag("btn_toggle_reader_mode")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "خروج" else "Exit",
+                                            color = Color.White,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            // Standard Mode Top Status Badge (Full remaining width on Row 1)
                             Surface(
-                                onClick = { showToolsSheet = true },
-                                shape = RoundedCornerShape(16.dp),
-                                color = appTheme.cardColor,
-                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
-                                modifier = Modifier.testTag("btn_writer_tools")
+                                onClick = { saveNote(immediate = true) },
+                                shape = RoundedCornerShape(12.dp),
+                                color = appTheme.surfaceColor.copy(alpha = 0.85f),
+                                border = BorderStroke(1.dp, appTheme.cardBorderColor.copy(alpha = 0.4f)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("badge_auto_save_status")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Tune,
-                                        contentDescription = "Writer Studio Tools",
-                                        tint = appTheme.textPrimaryColor,
-                                        modifier = Modifier.size(15.dp)
+                                    Text(
+                                        text = if (hasChapters && activeChapter != null) {
+                                            val chLabel = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
+                                            "$chLabel ${activeChapter.number}/${chapters.size}"
+                                        } else {
+                                            writingType.getLocalizedDisplayName(currentLang)
+                                        },
+                                        color = appTheme.primaryColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                        color = appTheme.textMutedColor,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    val statusColor = when (autoSaveStatus) {
+                                        AutoSaveStatus.PENDING, AutoSaveStatus.SAVING -> appTheme.accentColor
+                                        AutoSaveStatus.SAVED -> appTheme.primaryColor
+                                        AutoSaveStatus.ERROR -> Color(0xFFFF5252)
+                                        AutoSaveStatus.IDLE -> appTheme.textMutedColor
+                                    }
+                                    val statusLabel = when (autoSaveStatus) {
+                                        AutoSaveStatus.PENDING, AutoSaveStatus.SAVING ->
+                                            if (currentLang == AppLanguage.ARABIC) "جاري الحفظ..." else "Saving..."
+                                        AutoSaveStatus.SAVED ->
+                                            if (currentLang == AppLanguage.ARABIC) "محفوظ ✓" else "Saved ✓"
+                                        AutoSaveStatus.ERROR ->
+                                            if (currentLang == AppLanguage.ARABIC) "إعادة الحفظ" else "Retry Save"
+                                        AutoSaveStatus.IDLE ->
+                                            if (currentLang == AppLanguage.ARABIC) "تلقائي" else "Auto"
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(statusColor)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "أدوات" else "Tools",
-                                        color = appTheme.textPrimaryColor,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
+                                        text = statusLabel,
+                                        color = statusColor,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
+                                }
+                            }
+                        }
+                    }
+
+                    // Row 2 in Standard Mode: Scrollable action pills so 360dp phones never overflow or squish
+                    if (!isReaderMode) {
+                        val focusTimerState by FocusTimerManager.timerState.collectAsState()
+                        val focusSecRemaining by FocusTimerManager.secondsRemaining.collectAsState()
+                        val isFocusActive = focusTimerState != TimerState.IDLE
+                        val fMins = focusSecRemaining / 60
+                        val fSecs = focusSecRemaining % 60
+                        val formattedFocus = "%02d:%02d".format(fMins, fSecs)
+
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            item {
+                                // READER MODE TOGGLE BUTTON
+                                Surface(
+                                    onClick = {
+                                        isReaderMode = true
+                                        Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تفعيل وضع القراءة بدون مشتتات" else "Reader Mode enabled", Toast.LENGTH_SHORT).show()
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = appTheme.primaryColor.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.6f)),
+                                    modifier = Modifier.testTag("btn_toggle_reader_mode")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                            contentDescription = "Reader Mode",
+                                            tint = appTheme.primaryColor,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "قراءة" else "Read",
+                                            color = appTheme.primaryColor,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+
+                            item {
+                                // Offline Translator Action Button
+                                Surface(
+                                    onClick = { showTranslatorSheet = true },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = appTheme.cardColor,
+                                    border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                    modifier = Modifier.testTag("btn_writer_translator")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.GTranslate,
+                                            contentDescription = "Offline Translator",
+                                            tint = appTheme.accentColor,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "ترجمة" else "Translate",
+                                            color = appTheme.accentColor,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+
+                            item {
+                                // Pomodoro Focus Timer Action Button
+                                Surface(
+                                    onClick = { showPomodoroSheet = true },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (isFocusActive) Color(0xFFFF5252).copy(alpha = 0.22f) else appTheme.cardColor,
+                                    border = BorderStroke(1.dp, if (isFocusActive) Color(0xFFFF5252) else appTheme.cardBorderColor),
+                                    modifier = Modifier.testTag("btn_writer_pomodoro")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Timer,
+                                            contentDescription = "Pomodoro Focus Timer",
+                                            tint = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (isFocusActive) formattedFocus else (if (currentLang == AppLanguage.ARABIC) "تركيز" else "Focus"),
+                                            color = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = if (isFocusActive) FontWeight.Bold else FontWeight.SemiBold,
+                                            fontFamily = if (isFocusActive) FontFamily.Monospace else null,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+
+                            item {
+                                // Tools studio action button
+                                Surface(
+                                    onClick = { showToolsSheet = true },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = appTheme.cardColor,
+                                    border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                    modifier = Modifier.testTag("btn_writer_tools")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Tune,
+                                            contentDescription = "Writer Studio Tools",
+                                            tint = appTheme.textPrimaryColor,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "أدوات" else "Tools",
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1151,11 +1200,16 @@ fun NoteEditorScreen(
                                         }
                                     }
 
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = if (currentLang == AppLanguage.ARABIC) "أبيات شعرية محفوظة" else "Poetic Stanzas Preserved",
                                         color = currentBookTheme.textColor.copy(alpha = 0.5f),
                                         fontSize = 11.sp,
-                                        fontStyle = FontStyle.Italic
+                                        fontStyle = FontStyle.Italic,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
                             }
@@ -1338,16 +1392,23 @@ fun NoteEditorScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = if (currentLang == AppLanguage.ARABIC) "شرارة إبداعية" else "Creative Spark",
                                             color = currentBookTheme.accentColor,
                                             fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
+
+                                    Spacer(modifier = Modifier.width(8.dp))
 
                                     Surface(
                                         onClick = {
@@ -1368,7 +1429,9 @@ fun NoteEditorScreen(
                                                 text = if (currentLang == AppLanguage.ARABIC) "تحويل لقصة" else "Convert to Story",
                                                 color = currentBookTheme.accentColor,
                                                 fontSize = 10.5.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
                                             )
                                         }
                                     }
@@ -1424,17 +1487,26 @@ fun NoteEditorScreen(
                                     }
 
                                     // Chapter title & info
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 6.dp)
+                                    ) {
                                         Text(
                                             text = "${if (currentLang == AppLanguage.ARABIC) "فصل" else "Chapter"} ${activeChapter.number}: ${activeChapter.title}",
                                             color = currentBookTheme.titleColor,
                                             fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "${countWordsFast(activeChapter.content)} ${if (currentLang == AppLanguage.ARABIC) "كلمة" else "words"} • ${if (activeChapter.isCompleted) (if (currentLang == AppLanguage.ARABIC) "مكتمل" else "Completed") else (if (currentLang == AppLanguage.ARABIC) "قيد الكتابة" else "Writing")}",
                                             color = currentBookTheme.textColor.copy(alpha = 0.55f),
-                                            fontSize = 10.sp
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
 

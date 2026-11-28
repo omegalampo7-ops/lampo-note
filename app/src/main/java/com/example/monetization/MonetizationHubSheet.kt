@@ -62,8 +62,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
 import com.example.ui.theme.LocalAppTheme
@@ -127,6 +129,7 @@ fun MonetizationHubSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -144,20 +147,26 @@ fun MonetizationHubSheet(
                             modifier = Modifier.size(22.dp)
                         )
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = AppStrings.monetizationTitle(currentLang),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = appTheme.textPrimaryColor
+                            color = appTheme.textPrimaryColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "LAMPO • Calm Writing Experience",
                             fontSize = 11.sp,
-                            color = appTheme.textMutedColor
+                            color = appTheme.textMutedColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 IconButton(
                     onClick = onDismiss,
@@ -233,15 +242,17 @@ fun MonetizationHubSheet(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Ad-Free Status",
+                                text = AppStrings.adFreeStatus(currentLang),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = appTheme.textPrimaryColor
+                                color = appTheme.textPrimaryColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         Text(
                             text = when {
-                                monetizationState.isPermanentPremium -> "Permanent Ad-Free ✓"
+                                monetizationState.isPermanentPremium -> AppStrings.permanentAdFreeActive(currentLang)
                                 monetizationState.isAdFree -> "${monetizationState.formatRemainingTime(monetizationState.remainingAdFreeMillis)} left"
                                 else -> "Standard Free"
                             },
@@ -278,7 +289,9 @@ fun MonetizationHubSheet(
                                 text = "AI Co-Writer",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = appTheme.textPrimaryColor
+                                color = appTheme.textPrimaryColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         Text(
@@ -403,6 +416,7 @@ fun MonetizationHubSheet(
                                     color = appTheme.textMutedColor,
                                     modifier = Modifier.weight(1f)
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 TextButton(
                                     onClick = {
                                         adStatusMessage = null
@@ -413,7 +427,14 @@ fun MonetizationHubSheet(
                                     },
                                     modifier = Modifier.testTag("btn_retry_rewarded_ad_24h")
                                 ) {
-                                    Text("Retry", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = appTheme.primaryColor)
+                                    Text(
+                                        text = AppStrings.retry(currentLang),
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = appTheme.primaryColor,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
                                 }
                             }
                         }
@@ -456,30 +477,43 @@ fun MonetizationHubSheet(
                             lineHeight = 16.sp
                         )
 
+                        val isPlayBillingAvailable = billingState is BillingState.Available && activity != null
+                        val isPurchasing = billingState is BillingState.Purchasing
+                        val disabledContentColor = appTheme.textMutedColor.copy(alpha = 0.55f)
+                        val disabledBorderColor = appTheme.textMutedColor.copy(alpha = 0.28f)
+
                         OutlinedButton(
                             onClick = {
                                 purchaseStatusMessage = null
                                 MonetizationManager.purchasePermanentAdRemoval(
                                     activity = activity,
                                     onFlowLaunched = {
-                                        purchaseStatusMessage = "Connecting to Google Play Billing..."
+                                        purchaseStatusMessage = AppStrings.billingPurchasing(currentLang)
                                     },
                                     onUnavailable = { message ->
                                         purchaseStatusMessage = message
-                                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                     }
                                 )
                             },
+                            enabled = isPlayBillingAvailable && !isPurchasing,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("btn_buy_permanent_premium"),
                             shape = RoundedCornerShape(10.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, appTheme.accentColor)
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = appTheme.accentColor,
+                                disabledContentColor = disabledContentColor,
+                                disabledContainerColor = appTheme.surfaceColor.copy(alpha = 0.35f)
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (isPlayBillingAvailable) appTheme.accentColor else disabledBorderColor
+                            )
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = appTheme.accentColor,
+                                tint = if (isPlayBillingAvailable) appTheme.accentColor else disabledContentColor,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -487,13 +521,21 @@ fun MonetizationHubSheet(
                                 text = AppStrings.buyPermanentBtn(currentLang, MonetizationConfig.PERMANENT_PREMIUM_PRICE),
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = appTheme.accentColor
+                                color = if (isPlayBillingAvailable) appTheme.accentColor else disabledContentColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
-                        val activeBillingMsg = purchaseStatusMessage ?: when (val state = billingState) {
-                            is BillingState.Purchasing -> "Waiting for Google Play confirmation..."
-                            is BillingState.Error -> "Purchases are only available in the Google Play version."
+                        val activeBillingMsg = when {
+                            isPurchasing -> AppStrings.billingPurchasing(currentLang)
+                            !isPlayBillingAvailable -> if (currentLang == AppLanguage.ARABIC) {
+                                "متاح في نسخة Google Play"
+                            } else {
+                                "Available in the Google Play version"
+                            }
+                            purchaseStatusMessage != null -> purchaseStatusMessage
+                            billingState is BillingState.Error -> (billingState as BillingState.Error).message.takeIf { it.isNotBlank() }
                             else -> null
                         }
                         if (activeBillingMsg != null) {
@@ -501,7 +543,8 @@ fun MonetizationHubSheet(
                                 text = activeBillingMsg,
                                 fontSize = 11.sp,
                                 color = appTheme.textMutedColor,
-                                lineHeight = 15.sp
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(top = 2.dp)
                             )
                         }
                     }
@@ -580,8 +623,13 @@ fun MonetizationHubSheet(
                             text = AppStrings.aiAdProgress(currentLang, monetizationState.aiAdsCompleted, monetizationState.aiAdsRequired),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = appTheme.textPrimaryColor
+                            color = appTheme.textPrimaryColor,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
+
+                        Spacer(modifier = Modifier.width(10.dp))
 
                         // Visual step badges
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -610,7 +658,9 @@ fun MonetizationHubSheet(
                                             text = "Ad $stepIndex",
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isCompleted) Color.Black else appTheme.textMutedColor
+                                            color = if (isCompleted) Color.Black else appTheme.textMutedColor,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
@@ -700,6 +750,7 @@ fun MonetizationHubSheet(
                                 color = appTheme.textMutedColor,
                                 modifier = Modifier.weight(1f)
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
                             TextButton(
                                 onClick = {
                                     adStatusMessage = null
@@ -710,7 +761,14 @@ fun MonetizationHubSheet(
                                 },
                                 modifier = Modifier.testTag("btn_retry_rewarded_ad_ai")
                             ) {
-                                Text("Retry", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = appTheme.accentColor)
+                                Text(
+                                    text = AppStrings.retry(currentLang),
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = appTheme.accentColor,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -731,7 +789,9 @@ fun MonetizationHubSheet(
                             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         }
                     },
-                    modifier = Modifier.testTag("btn_restore_purchases")
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .testTag("btn_restore_purchases")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
@@ -740,16 +800,22 @@ fun MonetizationHubSheet(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Restore Purchases",
+                        text = if (currentLang == AppLanguage.ARABIC) "استعادة المشتريات" else "Restore Purchases",
                         fontSize = 11.5.sp,
-                        color = appTheme.textMutedColor
+                        color = appTheme.textMutedColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
                     text = "Google AdMob",
                     fontSize = 10.sp,
-                    color = appTheme.textMutedColor.copy(alpha = 0.5f)
+                    color = appTheme.textMutedColor.copy(alpha = 0.5f),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
