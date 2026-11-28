@@ -29,7 +29,13 @@ enum class BookPageThemeId(val key: String, val displayName: String, val categor
     MINIMAL("minimal", "Pure Minimal", "Standard"),
     PARCHMENT("parchment", "Ancient Parchment", "Atmospheric"),
     MANUSCRIPT("manuscript", "Typeset Manuscript", "Historical"),
-    VINTAGE_LINEN("vintage", "Vintage Linen", "Historical");
+    VINTAGE_LINEN("vintage", "Vintage Linen", "Historical"),
+    CARTOON_2D("cartoon_2d", "2D Cartoon Paper", "2D Cartoon & Vibes"),
+    DARK_WOOD("dark_wood", "DarkWood Forest", "2D Cartoon & Vibes"),
+    FIGHTING("fighting", "Fighting Arena", "2D Cartoon & Vibes"),
+    CINEMATIC("cinematic", "Cinematic Script", "2D Cartoon & Vibes"),
+    GIRL_KAWAII("girl", "Girl Magic & Sparkle", "2D Cartoon & Vibes"),
+    COMIC_POP("comic_pop", "2D Comic Book Pop", "2D Cartoon & Vibes");
 
     companion object {
         fun fromKey(key: String): BookPageThemeId {
@@ -310,6 +316,98 @@ object BookPageThemeRegistry {
             fontFamily = FontFamily.Serif,
             borderStyle = PageBorderStyle.SUBTLE_BORDER,
             borderColor = Color(0x25000000)
+        ),
+
+        // 17. 2D Cartoon Paper
+        BookPageThemeData(
+            id = BookPageThemeId.CARTOON_2D,
+            name = "2D Cartoon World",
+            description = "Playful 2D cel-shaded sky-tint paper with bold cartoon outline frame",
+            paperColor = Color(0xFFF4FAFF),
+            paperGradientEnd = Color(0xFFE6F4FF),
+            textColor = Color(0xFF14213D),
+            titleColor = Color(0xFF0077B6),
+            accentColor = Color(0xFFFF9F1C),
+            fontFamily = FontFamily.SansSerif,
+            borderStyle = PageBorderStyle.VINTAGE_DOUBLE_BORDER,
+            borderColor = Color(0x550096FF)
+        ),
+
+        // 18. DarkWood Forest
+        BookPageThemeData(
+            id = BookPageThemeId.DARK_WOOD,
+            name = "DarkWood Forest",
+            description = "Deep mystic woodland bark page with glowing amber lantern ink",
+            paperColor = Color(0xFF1C130C),
+            paperGradientEnd = Color(0xFF120C07),
+            textColor = Color(0xFFFEF3C7),
+            titleColor = Color(0xFFFBBF24),
+            accentColor = Color(0xFF4ADE80),
+            fontFamily = FontFamily.Serif,
+            borderStyle = PageBorderStyle.DECORATIVE_CORNERS,
+            borderColor = Color(0x55D97706)
+        ),
+
+        // 19. Fighting Arena
+        BookPageThemeData(
+            id = BookPageThemeId.FIGHTING,
+            name = "Fighting Arena",
+            description = "High-energy crimson & ember battle manuscript for action writing",
+            paperColor = Color(0xFF21090C),
+            paperGradientEnd = Color(0xFF140406),
+            textColor = Color(0xFFFFF5F5),
+            titleColor = Color(0xFFFFB703),
+            accentColor = Color(0xFFFF2A2A),
+            fontFamily = FontFamily.SansSerif,
+            borderStyle = PageBorderStyle.ROYAL_FRAME,
+            borderColor = Color(0x66FF2A2A)
+        ),
+
+        // 20. Cinematic Director
+        BookPageThemeData(
+            id = BookPageThemeId.CINEMATIC,
+            name = "Cinematic Script",
+            description = "Hollywood widescreen teal-and-amber director's screenplay page",
+            paperColor = Color(0xFF0F1722),
+            paperGradientEnd = Color(0xFF090E16),
+            textColor = Color(0xFFF8FAFC),
+            titleColor = Color(0xFFF59E0B),
+            accentColor = Color(0xFF38BDF8),
+            fontFamily = FontFamily.Monospace,
+            borderStyle = PageBorderStyle.SUBTLE_BORDER,
+            borderColor = Color(0x4538BDF8)
+        ),
+
+        // 21. Girl Magic & Sparkle
+        BookPageThemeData(
+            id = BookPageThemeId.GIRL_KAWAII,
+            name = "Girl Magic & Sparkle",
+            description = "Sweet pastel strawberry-blush diary page with cute ribbon borders",
+            paperColor = Color(0xFFFFF5FA),
+            paperGradientEnd = Color(0xFFFFE8F3),
+            textColor = Color(0xFF4A1030),
+            titleColor = Color(0xFFFF2E93),
+            accentColor = Color(0xFFC026D3),
+            fontFamily = FontFamily.Serif,
+            borderStyle = PageBorderStyle.ROMANTIC_VINE,
+            borderColor = Color(0x55FF2E93),
+            showRuledLinesDefault = true,
+            ruledLineColor = Color(0x22FF2E93)
+        ),
+
+        // 22. 2D Comic Book Pop
+        BookPageThemeData(
+            id = BookPageThemeId.COMIC_POP,
+            name = "2D Comic Book Pop",
+            description = "Vibrant comic-strip cream panel with pop-art ink contrast",
+            paperColor = Color(0xFFFFFBE6),
+            paperGradientEnd = Color(0xFFFFF3BF),
+            textColor = Color(0xFF111111),
+            titleColor = Color(0xFFFF0055),
+            accentColor = Color(0xFF00BBF9),
+            fontFamily = FontFamily.SansSerif,
+            borderStyle = PageBorderStyle.VINTAGE_DOUBLE_BORDER,
+            borderColor = Color(0x661D3557)
         )
     )
 

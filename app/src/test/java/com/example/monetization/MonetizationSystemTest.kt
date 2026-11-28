@@ -1,0 +1,168 @@
+package com.example.monetization
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class MonetizationSystemTest {
+
+    private lateinit var context: Context
+
+    @Before
+    fun setup() {
+        context = ApplicationProvider.getApplicationContext()
+        MonetizationManager.init(context)
+        MonetizationManager.debugResetAll()
+    }
+
+    @Test
+    fun `test A - normal free user state has ads enabled and AI inactive`() {
+        val state = MonetizationManager.state.value
+        assertFalse("Ad-free must be false for default free user", state.isAdFree)
+        assertFalse("Permanent premium must be false initially", state.isPermanentPremium)
+        assertFalse("AI access must be false initially", state.isAiAccessActive)
+        assertFalse("User cannot use AI before unlocking", state.canUseAi)
+        assertEquals(0, state.aiAdsCompleted)
+        assertEquals(MonetizationConfig.AI_REWARDED_ADS_REQUIRED, state.aiAdsRequired)
+        assertEquals(MonetizationConfig.AI_DAILY_USAGE_LIMIT, state.aiDailyLimit)
+    }
+
+    @Test
+    fun `test D - remove ads for 24 hours only granted on completion and restored on reopen`() {
+        // Initially ads are not disabled
+        assertFalse(MonetizationManager.state.value.isAdFree)
+
+        // User finishes watching 1 rewarded ad
+        MonetizationManager.rewardAdsDisabled24Hours()
+
+        val stateAfterAd = MonetizationManager.state.value
+        assertTrue("Ads must be disabled after earning reward", stateAfterAd.isAdFree)
+        assertTrue("Remaining time must be greater than 0", stateAfterAd.remainingAdFreeMillis > 0)
+        assertTrue(
+            "Expiration must be around 24 hours from now",
+            stateAfterAd.adsDisabledUntil > System.currentTimeMillis() + TimeUnit.HOURS.toMillis(23)
+        )
+
+        // Simulate app kill & reopen by re-initializing from SharedPreferences
+        MonetizationManager.init(context)
+        val stateAfterReopen = MonetizationManager.state.value
+        assertTrue("Ads must remain disabled after app reopen until expiration", stateAfterReopen.isAdFree)
+    }
+
+    @Test
+    fun `test E - AI access two rewarded ads unlock flow with intermediate progress tracking`() {
+        assertEquals(0, MonetizationManager.state.value.aiAdsCompleted)
+        assertFalse(MonetizationManager.state.value.isAiAccessActive)
+
+        var unlockedCalled = false
+        var stepCompletedIndex = 0
+
+        // Step 1: User watches Ad #1
+        MonetizationManager.recordAiRewardedAdStep(
+            onAiFullyUnlocked = { unlockedCalled = true },
+            onStepCompleted = { completed, _ -> stepCompletedIndex = completed }
+        )
+
+        assertEquals("First ad completed must update completed count to 1", 1, stepCompletedIndex)
+        assertEquals(1, MonetizationManager.state.value.aiAdsCompleted)
+        assertFalse("AI must NOT be unlocked after only 1 ad", MonetizationManager.state.value.isAiAccessActive)
+        assertFalse("Unlock callback must not have fired yet", unlockedCalled)
+
+        // Verify intermediate progress is saved across restart
+        MonetizationManager.restoreAndRefreshState()
+        assertEquals("Progress of 1 ad must be retained after refresh", 1, MonetizationManager.state.value.aiAdsCompleted)
+
+        // Step 2: User watches Ad #2
+        MonetizationManager.recordAiRewardedAdStep(
+            onAiFullyUnlocked = { unlockedCalled = true },
+            onStepCompleted = { completed, _ -> stepCompletedIndex = completed }
+        )
+
+        assertTrue("Unlock callback must be invoked after 2nd ad", unlockedCalled)
+        assertTrue("AI access must be active now", MonetizationManager.state.value.isAiAccessActive)
+        assertTrue("User can now use AI", MonetizationManager.state.value.canUseAi)
+        assertTrue("AI access until must be in the future", MonetizationManager.state.value.aiAccessUntil > System.currentTimeMillis())
+
+        // Verify state is restored on app restart
+        MonetizationManager.init(context)
+        assertTrue("AI access must remain active across app restart until expiration", MonetizationManager.state.value.isAiAccessActive)
+    }
+
+    @Test
+    fun `test AI cost protection - daily usage allowance capped and decremented`() {
+        // Unlock AI first
+        MonetizationManager.recordAiRewardedAdStep({}, { _, _ -> })
+        MonetizationManager.recordAiRewardedAdStep({}, { _, _ -> })
+        assertTrue(MonetizationManager.state.value.isAiAccessActive)
+
+        val dailyLimit = MonetizationConfig.AI_DAILY_USAGE_LIMIT
+        assertEquals(dailyLimit, MonetizationManager.state.value.remainingAiRequestsToday)
+
+        // Consume all daily requests
+        for (i in 1..dailyLimit) {
+            val consumed = MonetizationManager.consumeAiUsage()
+            assertTrue("Request $i must be successfully consumed", consumed)
+            assertEquals(dailyLimit - i, MonetizationManager.state.value.remainingAiRequestsToday)
+        }
+
+        assertEquals(0, MonetizationManager.state.value.remainingAiRequestsToday)
+        assertFalse("canUseAi must be false once daily limit is exhausted", MonetizationManager.state.value.canUseAi)
+
+        // Attempting another request must be rejected to protect developer API costs
+        val extraRequest = MonetizationManager.consumeAiUsage()
+        assertFalse("Request beyond daily limit must be rejected", extraRequest)
+    }
+
+    @Test
+    fun `test G - permanent premium purchase removes normal ads permanently`() {
+        assertFalse(MonetizationManager.state.value.isPermanentPremium)
+        assertFalse(MonetizationManager.state.value.isAdFree)
+
+        MonetizationManager.purchasePermanentAdRemoval()
+
+        assertTrue("Permanent premium must be true", MonetizationManager.state.value.isPermanentPremium)
+        assertTrue("isAdFree must be true", MonetizationManager.state.value.isAdFree)
+
+        // Restart app
+        MonetizationManager.init(context)
+        assertTrue("Permanent premium must persist across restart", MonetizationManager.state.value.isPermanentPremium)
+        assertTrue("isAdFree must persist across restart", MonetizationManager.state.value.isAdFree)
+    }
+
+    @Test
+    fun `test H - expired temporary access automatically returns to normal free state`() {
+        // Set an expired timestamp for ad-free pass (10 seconds in the past)
+        val pastTimestamp = System.currentTimeMillis() - 10000L
+        val prefs = context.getSharedPreferences("lampo_monetization_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putLong("key_ads_disabled_until", pastTimestamp).apply()
+
+        MonetizationManager.restoreAndRefreshState()
+
+        assertFalse("Expired 24h pass must result in isAdFree = false", MonetizationManager.state.value.isAdFree)
+        assertEquals(0L, MonetizationManager.state.value.remainingAdFreeMillis)
+    }
+
+    @Test
+    fun `test configuration - verified AdMob test IDs are centralized in AdMobConstants`() {
+        assertEquals("ca-app-pub-3940256099942544~3347511713", AdMobConstants.ADMOB_APP_ID)
+        assertEquals("ca-app-pub-3940256099942544/6300978111", AdMobConstants.BANNER_AD_UNIT_ID)
+        assertEquals(AdMobConstants.BANNER_AD_UNIT_ID, MonetizationConfig.bannerAdUnitId)
+        assertEquals("ca-app-pub-9364958832360252/3357396233", MonetizationConfig.rewardedAdUnitId)
+
+        // Independent systems check: AI access does not modify ad-free status
+        MonetizationManager.recordAiRewardedAdStep({}, { _, _ -> })
+        MonetizationManager.recordAiRewardedAdStep({}, { _, _ -> })
+        assertTrue(MonetizationManager.state.value.isAiAccessActive)
+        assertFalse("Ad-free must remain independent of AI access status", MonetizationManager.state.value.isAdFree)
+    }
+}

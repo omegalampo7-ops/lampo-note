@@ -64,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.WritingType
+import com.example.ui.AppLanguage
+import com.example.ui.AppStrings
+import com.example.ui.LocalAppLanguage
 import com.example.ui.theme.LocalAppTheme
 
 /**
@@ -77,6 +80,7 @@ fun WritingTypeSelectorSheet(
     onSelectType: (type: WritingType, hasChapters: Boolean) -> Unit
 ) {
     val appTheme = LocalAppTheme.current
+    val currentLang = LocalAppLanguage.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     // Sub-flow state for types requiring additional configuration (e.g. Story -> Chapters)
@@ -103,6 +107,7 @@ fun WritingTypeSelectorSheet(
                 if (configuredType == null) {
                     // STEP 1: CHOOSE WRITING TYPE
                     WritingTypePickerContent(
+                        currentLang = currentLang,
                         onSelect = { type ->
                             if (type == WritingType.STORY) {
                                 selectedTypeForConfig = type
@@ -115,6 +120,7 @@ fun WritingTypeSelectorSheet(
                 } else if (configuredType == WritingType.STORY) {
                     // STEP 2: CONFIGURE STORY STRUCTURE (Chapters vs No Chapters)
                     StoryStructureConfigContent(
+                        currentLang = currentLang,
                         onBack = { selectedTypeForConfig = null },
                         onSelectStructure = { hasChapters ->
                             onSelectType(WritingType.STORY, hasChapters)
@@ -128,6 +134,7 @@ fun WritingTypeSelectorSheet(
 
 @Composable
 private fun WritingTypePickerContent(
+    currentLang: AppLanguage,
     onSelect: (WritingType) -> Unit,
     onClose: () -> Unit
 ) {
@@ -155,13 +162,13 @@ private fun WritingTypePickerContent(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "What do you want to write?",
+                    text = if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن تكتب؟" else "What do you want to write?",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = appTheme.textPrimaryColor
                 )
                 Text(
-                    text = "Select a format to tailor layout, typography, and tools",
+                    text = if (currentLang == AppLanguage.ARABIC) "اختر تنسيقاً لتخصيص التخطيط، والخط، والأدوات المناسبة" else "Select a format to tailor layout, typography, and tools",
                     fontSize = 12.5.sp,
                     color = appTheme.textMutedColor
                 )
@@ -174,7 +181,7 @@ private fun WritingTypePickerContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
+                    contentDescription = AppStrings.close(currentLang),
                     tint = appTheme.textMutedColor
                 )
             }
@@ -192,10 +199,11 @@ private fun WritingTypePickerContent(
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             categories.forEach { (catTitle, types) ->
+                val localizedCat = WritingType.getLocalizedCategory(catTitle, currentLang)
                 item(key = catTitle) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = catTitle.uppercase(),
+                            text = localizedCat.uppercase(),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = appTheme.primaryColor,
@@ -210,6 +218,7 @@ private fun WritingTypePickerContent(
                             types.forEach { type ->
                                 WritingTypeItemRow(
                                     type = type,
+                                    currentLang = currentLang,
                                     onClick = { onSelect(type) }
                                 )
                             }
@@ -224,9 +233,12 @@ private fun WritingTypePickerContent(
 @Composable
 private fun WritingTypeItemRow(
     type: WritingType,
+    currentLang: AppLanguage,
     onClick: () -> Unit
 ) {
     val appTheme = LocalAppTheme.current
+    val localizedName = type.getLocalizedDisplayName(currentLang)
+    val localizedSubtitle = type.getLocalizedSubtitle(currentLang)
 
     Surface(
         onClick = onClick,
@@ -249,7 +261,7 @@ private fun WritingTypeItemRow(
             ) {
                 Icon(
                     imageVector = getIconForWritingType(type.iconName),
-                    contentDescription = type.displayName,
+                    contentDescription = localizedName,
                     tint = appTheme.primaryColor,
                     modifier = Modifier.size(22.dp)
                 )
@@ -259,13 +271,13 @@ private fun WritingTypeItemRow(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = type.displayName,
+                    text = localizedName,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = appTheme.textPrimaryColor
                 )
                 Text(
-                    text = type.subtitle,
+                    text = localizedSubtitle,
                     fontSize = 12.sp,
                     color = appTheme.textMutedColor,
                     lineHeight = 16.sp
@@ -277,6 +289,7 @@ private fun WritingTypeItemRow(
 
 @Composable
 private fun StoryStructureConfigContent(
+    currentLang: AppLanguage,
     onBack: () -> Unit,
     onSelectStructure: (hasChapters: Boolean) -> Unit
 ) {
@@ -298,20 +311,20 @@ private fun StoryStructureConfigContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to writing types",
+                    contentDescription = if (currentLang == AppLanguage.ARABIC) "الرجوع لأنواع الكتابة" else "Back to writing types",
                     tint = appTheme.textPrimaryColor
                 )
             }
             Spacer(modifier = Modifier.width(6.dp))
             Column {
                 Text(
-                    text = "Story Structure",
+                    text = if (currentLang == AppLanguage.ARABIC) "هيكل القصة" else "Story Structure",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = appTheme.textPrimaryColor
                 )
                 Text(
-                    text = "How do you want to structure your story?",
+                    text = if (currentLang == AppLanguage.ARABIC) "كيف تريد هيكلة وتنظيم قصتك؟" else "How do you want to structure your story?",
                     fontSize = 12.sp,
                     color = appTheme.textMutedColor
                 )
@@ -342,7 +355,7 @@ private fun StoryStructureConfigContent(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescription = "Chapters",
+                        contentDescription = if (currentLang == AppLanguage.ARABIC) "فصول" else "Chapters",
                         tint = Color.White,
                         modifier = Modifier.size(26.dp)
                     )
@@ -353,7 +366,7 @@ private fun StoryStructureConfigContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Chapters",
+                            text = if (currentLang == AppLanguage.ARABIC) "فصول" else "Chapters",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = appTheme.textPrimaryColor
@@ -364,7 +377,7 @@ private fun StoryStructureConfigContent(
                             color = appTheme.primaryColor.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                text = "RECOMMENDED FOR NOVELS",
+                                text = if (currentLang == AppLanguage.ARABIC) "موصى به للروايات" else "RECOMMENDED FOR NOVELS",
                                 fontSize = 9.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = appTheme.primaryColor,
@@ -374,7 +387,7 @@ private fun StoryStructureConfigContent(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Divide your story into titled chapters with 'Finish Chapter', sequential numbering, and chapter management tools.",
+                        text = if (currentLang == AppLanguage.ARABIC) "قسم قصتك إلى فصول معنونة مع خيار 'إنهاء الفصل' وترقيم متسلسل وأدوات إدارة الفصول." else "Divide your story into titled chapters with 'Finish Chapter', sequential numbering, and chapter management tools.",
                         fontSize = 12.5.sp,
                         color = appTheme.textMutedColor,
                         lineHeight = 17.sp
@@ -407,7 +420,7 @@ private fun StoryStructureConfigContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoStories,
-                        contentDescription = "No Chapters",
+                        contentDescription = if (currentLang == AppLanguage.ARABIC) "بدون فصول" else "No Chapters",
                         tint = appTheme.textPrimaryColor,
                         modifier = Modifier.size(24.dp)
                     )
@@ -417,14 +430,14 @@ private fun StoryStructureConfigContent(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "No Chapters",
+                        text = if (currentLang == AppLanguage.ARABIC) "بدون فصول" else "No Chapters",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = appTheme.textPrimaryColor
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "One continuous flowing narrative for short stories, essays, and standalone fiction.",
+                        text = if (currentLang == AppLanguage.ARABIC) "سرد مستمر متصل للقصص القصيرة والمقالات والخيال المستقل بدون تجزئة." else "One continuous flowing narrative for short stories, essays, and standalone fiction.",
                         fontSize = 12.5.sp,
                         color = appTheme.textMutedColor,
                         lineHeight = 17.sp

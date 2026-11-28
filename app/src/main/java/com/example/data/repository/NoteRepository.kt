@@ -4,6 +4,9 @@ import com.example.data.db.NoteDao
 import com.example.data.model.HighlightEntity
 import com.example.data.model.NoteEntity
 import com.example.data.model.NoteListEntity
+import com.example.data.model.TagEntity
+import com.example.data.model.FocusSessionEntity
+import com.example.data.model.AppSettingEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -14,6 +17,35 @@ class NoteRepository(private val noteDao: NoteDao) {
 
     val allNotes: Flow<List<NoteEntity>> = noteDao.getAllNotes()
     val allLists: Flow<List<NoteListEntity>> = noteDao.getAllLists()
+    val allTags: Flow<List<TagEntity>> = noteDao.getAllTags()
+    val allFocusSessions: Flow<List<FocusSessionEntity>> = noteDao.getAllFocusSessions()
+    val totalFocusMinutes: Flow<Int?> = noteDao.getTotalFocusMinutes()
+    val completedSessionsCount: Flow<Int> = noteDao.getCompletedSessionsCount()
+
+    fun searchNotes(query: String): Flow<List<NoteEntity>> = noteDao.searchNotes(query)
+
+    suspend fun updateNoteTags(noteId: Long, tagsJson: String) = withContext(Dispatchers.IO) {
+        noteDao.updateNoteTags(noteId, tagsJson)
+    }
+
+    suspend fun updateNoteFolder(noteId: Long, listId: Long) = withContext(Dispatchers.IO) {
+        noteDao.updateNoteFolder(noteId, listId)
+    }
+
+    suspend fun saveSetting(key: String, value: String) = withContext(Dispatchers.IO) {
+        noteDao.insertSetting(AppSettingEntity(key = key, value = value))
+    }
+
+    suspend fun getSetting(key: String): String? = withContext(Dispatchers.IO) {
+        noteDao.getSetting(key)?.value
+    }
+
+    fun getFocusSessionsForNote(noteId: Long): Flow<List<FocusSessionEntity>> =
+        noteDao.getFocusSessionsForNote(noteId)
+
+    suspend fun recordFocusSession(session: FocusSessionEntity): Long = withContext(Dispatchers.IO) {
+        noteDao.insertFocusSession(session)
+    }
 
     fun getNotesByList(listId: Long): Flow<List<NoteEntity>> = noteDao.getNotesByList(listId)
 
@@ -47,6 +79,37 @@ class NoteRepository(private val noteDao: NoteDao) {
 
     suspend fun deleteList(list: NoteListEntity) = withContext(Dispatchers.IO) {
         noteDao.deleteList(list)
+    }
+
+    suspend fun deleteListAndReassignNotes(listIdToDelete: Long, targetListId: Long) = withContext(Dispatchers.IO) {
+        noteDao.reassignNotesList(listIdToDelete, targetListId)
+        noteDao.deleteListById(listIdToDelete)
+    }
+
+    // Tag Operations
+    suspend fun insertOrUpdateTag(tag: TagEntity): Long = withContext(Dispatchers.IO) {
+        val cleanName = tag.name.trim().removePrefix("#").trim()
+        if (cleanName.isBlank()) return@withContext 0L
+
+        if (tag.id == 0L) {
+            val existing = noteDao.getTagByName(cleanName)
+            if (existing != null) {
+                existing.id
+            } else {
+                noteDao.insertTag(tag.copy(name = cleanName))
+            }
+        } else {
+            noteDao.updateTag(tag.copy(name = cleanName))
+            tag.id
+        }
+    }
+
+    suspend fun deleteTag(tagId: Long) = withContext(Dispatchers.IO) {
+        noteDao.deleteTagById(tagId)
+    }
+
+    suspend fun getTagByName(name: String): TagEntity? = withContext(Dispatchers.IO) {
+        noteDao.getTagByName(name.trim().removePrefix("#").trim())
     }
 
     fun getHighlightsForNote(noteId: Long): Flow<List<HighlightEntity>> =
@@ -115,6 +178,7 @@ class NoteRepository(private val noteDao: NoteDao) {
 
         val notes = noteDao.getAllNotesSync()
         val lists = noteDao.getAllListsSync()
+        val tags = noteDao.getAllTagsSync()
         val highlights = noteDao.getAllHighlightsSync()
 
         val listsArray = JSONArray()
@@ -127,6 +191,17 @@ class NoteRepository(private val noteDao: NoteDao) {
             listsArray.put(obj)
         }
         root.put("lists", listsArray)
+
+        val tagsArray = JSONArray()
+        for (t in tags) {
+            val obj = JSONObject()
+            obj.put("id", t.id)
+            obj.put("name", t.name)
+            obj.put("colorHex", t.colorHex)
+            obj.put("iconName", t.iconName)
+            tagsArray.put(obj)
+        }
+        root.put("tags", tagsArray)
 
         val notesArray = JSONArray()
         for (n in notes) {
@@ -143,6 +218,11 @@ class NoteRepository(private val noteDao: NoteDao) {
             obj.put("pageThemeId", n.pageThemeId)
             obj.put("stickersJson", n.stickersJson)
             obj.put("pageAppearanceJson", n.pageAppearanceJson)
+            obj.put("writingType", n.writingType)
+            obj.put("hasChapters", n.hasChapters)
+            obj.put("chaptersJson", n.chaptersJson)
+            obj.put("writingMetadataJson", n.writingMetadataJson)
+            obj.put("tagsJson", n.tagsJson)
             notesArray.put(obj)
         }
         root.put("notes", notesArray)
@@ -182,6 +262,21 @@ class NoteRepository(private val noteDao: NoteDao) {
                 }
             }
 
+            val tagsArray = root.optJSONArray("tags")
+            if (tagsArray != null) {
+                for (i in 0 until tagsArray.length()) {
+                    val obj = tagsArray.getJSONObject(i)
+                    noteDao.insertTag(
+                        TagEntity(
+                            id = obj.optLong("id", 0L),
+                            name = obj.getString("name"),
+                            colorHex = obj.optString("colorHex", "#00F2FE"),
+                            iconName = obj.optString("iconName", "Tag")
+                        )
+                    )
+                }
+            }
+
             val notesArray = root.optJSONArray("notes")
             if (notesArray != null) {
                 for (i in 0 until notesArray.length()) {
@@ -199,7 +294,12 @@ class NoteRepository(private val noteDao: NoteDao) {
                             mood = obj.optString("mood", "Deep Calm"),
                             pageThemeId = obj.optString("pageThemeId", "classic"),
                             stickersJson = obj.optString("stickersJson", "[]"),
-                            pageAppearanceJson = obj.optString("pageAppearanceJson", "{}")
+                            pageAppearanceJson = obj.optString("pageAppearanceJson", "{}"),
+                            writingType = obj.optString("writingType", "NOTE"),
+                            hasChapters = obj.optBoolean("hasChapters", false),
+                            chaptersJson = obj.optString("chaptersJson", "[]"),
+                            writingMetadataJson = obj.optString("writingMetadataJson", "{}"),
+                            tagsJson = obj.optString("tagsJson", "[]")
                         )
                     )
                 }

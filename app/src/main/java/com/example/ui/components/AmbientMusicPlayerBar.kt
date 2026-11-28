@@ -25,7 +25,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeMute
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -79,6 +86,7 @@ import com.example.audio.MusicCategory
 import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
+import com.example.ui.strings
 import com.example.ui.theme.LocalAppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +103,7 @@ fun AmbientMusicPlayerBar(
     val boostEnabled by audioEngine.boostEnabled.collectAsState()
 
     var showTrackSheet by remember { mutableStateOf(false) }
+    var showInlineVolume by remember { mutableStateOf(false) }
     var selectedCategoryFilter by remember { mutableStateOf<MusicCategory?>(null) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse_eq")
@@ -148,144 +157,247 @@ fun AmbientMusicPlayerBar(
                 ),
                 shape = RoundedCornerShape(22.dp)
             )
-            .clickable { showTrackSheet = true }
             .padding(horizontal = 14.dp, vertical = 9.dp)
             .testTag("ambient_music_player_bar")
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier.fillMaxWidth()
         ) {
-            // Track Info & Equalizer Icon
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
+                // Track Info & Equalizer Icon (clickable to open full library sheet)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isPlaying) appTheme.primaryColor.copy(alpha = 0.22f)
-                            else appTheme.cardColor
-                        )
-                        .border(
-                            width = 1.2.dp,
-                            color = if (isPlaying) appTheme.primaryColor else appTheme.cardBorderColor,
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showTrackSheet = true }
+                        .padding(vertical = 2.dp)
                 ) {
-                    if (isPlaying) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(3.dp)
-                                    .height(bar1Height.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(appTheme.primaryColor)
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isPlaying) appTheme.primaryColor.copy(alpha = 0.22f)
+                                else appTheme.cardColor
                             )
-                            Box(
-                                modifier = Modifier
-                                    .width(3.dp)
-                                    .height(bar2Height.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(appTheme.accentColor)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .width(3.dp)
-                                    .height(bar3Height.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(appTheme.secondaryColor)
+                            .border(
+                                width = 1.2.dp,
+                                color = if (isPlaying) appTheme.primaryColor else appTheme.cardBorderColor,
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isPlaying) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(3.dp)
+                                        .height(bar1Height.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(appTheme.primaryColor)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(3.dp)
+                                        .height(bar2Height.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(appTheme.accentColor)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(3.dp)
+                                        .height(bar3Height.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(appTheme.secondaryColor)
+                                )
+                            }
+                        } else {
+                            Icon(
+                                imageVector = getTrackIcon(currentTrack),
+                                contentDescription = currentLang.strings().cdAmbientMusicStatus(),
+                                tint = appTheme.primaryColor,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
-                    } else {
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = currentTrack.title,
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                            if (isPlaying) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(appTheme.primaryColor)
+                                )
+                            }
+                        }
+                        Text(
+                            text = if (isPlaying) AppStrings.playingNow(currentLang) else AppStrings.tapToPlay(currentLang),
+                            color = if (isPlaying) appTheme.primaryColor.copy(alpha = 0.85f) else appTheme.textMutedColor,
+                            fontSize = 11.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                // Quick Play / Volume / Next Controls
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { showInlineVolume = !showInlineVolume },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .testTag("btn_toggle_ambient_volume")
+                    ) {
                         Icon(
-                            imageVector = getTrackIcon(currentTrack),
-                            contentDescription = "Ambient Music Status",
-                            tint = appTheme.primaryColor,
+                            imageVector = when {
+                                volume <= 0.01f -> Icons.AutoMirrored.Filled.VolumeMute
+                                volume < 0.5f -> Icons.AutoMirrored.Filled.VolumeDown
+                                else -> Icons.AutoMirrored.Filled.VolumeUp
+                            },
+                            contentDescription = currentLang.strings().cdVolume(),
+                            tint = if (showInlineVolume) appTheme.primaryColor else appTheme.textMutedColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val tracks = AmbientTrack.values()
+                            val nextIndex = (tracks.indexOf(currentTrack) + 1) % tracks.size
+                            audioEngine.setTrack(tracks[nextIndex])
+                        },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .testTag("btn_next_ambient_track")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SkipNext,
+                            contentDescription = currentLang.strings().cdNextTrack(),
+                            tint = appTheme.textMutedColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isPlaying) appTheme.primaryColor
+                                else appTheme.cardColor
+                            )
+                            .border(
+                                1.dp,
+                                if (isPlaying) appTheme.primaryColor else appTheme.primaryColor.copy(alpha = 0.6f),
+                                CircleShape
+                            )
+                            .clickable { audioEngine.togglePlayPause() }
+                            .testTag("btn_toggle_play_ambient"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isPlaying) currentLang.strings().actionPause() else currentLang.strings().actionPlay(),
+                            tint = if (isPlaying) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = currentTrack.title,
-                            color = appTheme.textPrimaryColor,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                        if (isPlaying) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(appTheme.primaryColor)
-                            )
-                        }
-                    }
-                    Text(
-                        text = if (isPlaying) AppStrings.playingNow(currentLang) else AppStrings.tapToPlay(currentLang),
-                        color = if (isPlaying) appTheme.primaryColor.copy(alpha = 0.85f) else appTheme.textMutedColor,
-                        fontSize = 11.sp,
-                        maxLines = 1
-                    )
-                }
             }
 
-            // Quick Play / Pause / Next Controls
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = {
-                        val tracks = AmbientTrack.values()
-                        val nextIndex = (tracks.indexOf(currentTrack) + 1) % tracks.size
-                        audioEngine.setTrack(tracks[nextIndex])
-                    },
+            // Integrated Inline Volume Slider Row directly inside main interface bar
+            AnimatedVisibility(
+                visible = showInlineVolume,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Row(
                     modifier = Modifier
-                        .size(42.dp)
-                        .testTag("btn_next_ambient_track")
+                        .fillMaxWidth()
+                        .padding(top = 8.dp, start = 4.dp, end = 4.dp)
+                        .testTag("row_inline_volume_controls"),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Next Track",
-                        tint = appTheme.textMutedColor
-                    )
-                }
+                    IconButton(
+                        onClick = {
+                            if (volume > 0.05f) {
+                                audioEngine.setVolume(0f)
+                            } else {
+                                audioEngine.setVolume(0.85f)
+                            }
+                        },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .testTag("btn_inline_mute_unmute")
+                    ) {
+                        Icon(
+                            imageVector = if (volume <= 0.01f) Icons.AutoMirrored.Filled.VolumeMute else Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = currentLang.strings().cdVolume(),
+                            tint = appTheme.primaryColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isPlaying) appTheme.primaryColor
-                            else appTheme.cardColor
-                        )
-                        .border(
-                            1.dp,
-                            if (isPlaying) appTheme.primaryColor else appTheme.primaryColor.copy(alpha = 0.6f),
-                            CircleShape
-                        )
-                        .clickable { audioEngine.togglePlayPause() }
-                        .testTag("btn_toggle_play_ambient"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = if (isPlaying) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor,
-                        modifier = Modifier.size(22.dp)
+                    Slider(
+                        value = volume,
+                        onValueChange = { audioEngine.setVolume(it) },
+                        valueRange = 0f..1f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = appTheme.primaryColor,
+                            activeTrackColor = appTheme.primaryColor,
+                            inactiveTrackColor = appTheme.cardBorderColor
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("slider_inline_ambient_volume")
                     )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text(
+                        text = currentLang.strings().volumePercent((volume * 100).toInt()),
+                        color = appTheme.textPrimaryColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (boostEnabled) appTheme.accentColor.copy(alpha = 0.25f) else appTheme.cardColor)
+                            .border(1.dp, if (boostEnabled) appTheme.accentColor else appTheme.cardBorderColor, RoundedCornerShape(8.dp))
+                            .clickable { audioEngine.toggleBoost() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .testTag("btn_inline_speaker_boost")
+                    ) {
+                        Text(
+                            text = if (boostEnabled) "+6dB" else "Boost",
+                            color = if (boostEnabled) appTheme.accentColor else appTheme.textMutedColor,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

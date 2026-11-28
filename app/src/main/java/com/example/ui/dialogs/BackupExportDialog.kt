@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.WifiOff
@@ -50,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.repository.NoteRepository
+import com.example.ui.AppLanguage
+import com.example.ui.LocalAppLanguage
 import com.example.ui.theme.BioluminescentCyan
 import com.example.ui.theme.CosmicCardBorder
 import com.example.ui.theme.CosmicCardSurface
@@ -65,6 +66,7 @@ fun BackupExportDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val currentLang = LocalAppLanguage.current
     val scope = rememberCoroutineScope()
 
     var importJsonText by remember { mutableStateOf("") }
@@ -75,7 +77,7 @@ fun BackupExportDialog(
         containerColor = OceanTrenchSurface,
         title = {
             Text(
-                text = "Sync & Data Backup",
+                text = if (currentLang == AppLanguage.ARABIC) "المزامنة والنسخ الاحتياطي" else "Sync & Data Backup",
                 color = StarWhite,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -105,7 +107,7 @@ fun BackupExportDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Real-time Local Sync Active",
+                                text = if (currentLang == AppLanguage.ARABIC) "المزامنة المحلية اللحظية نشطة" else "Real-time Local Sync Active",
                                 color = OceanTeal,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -121,7 +123,7 @@ fun BackupExportDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "100% Offline Access Guaranteed",
+                                text = if (currentLang == AppLanguage.ARABIC) "مضمونة الوصول بدون إنترنت بنسبة 100%" else "100% Offline Access Guaranteed",
                                 color = StardustMuted,
                                 fontSize = 11.sp
                             )
@@ -130,7 +132,7 @@ fun BackupExportDialog(
                 }
 
                 Text(
-                    text = "Export Options",
+                    text = if (currentLang == AppLanguage.ARABIC) "خيارات التصدير" else "Export Options",
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -144,8 +146,8 @@ fun BackupExportDialog(
                             val json = repository.exportAllAsBackupJson()
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("SpaceOceanBackup", json))
-                            statusMessage = "Full JSON backup copied to clipboard!"
-                            Toast.makeText(context, "Backup copied to clipboard", Toast.LENGTH_SHORT).show()
+                            statusMessage = if (currentLang == AppLanguage.ARABIC) "تم نسخ النسخة الاحتياطية الكاملة للحافظة!" else "Full JSON backup copied to clipboard!"
+                            Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم نسخ النسخة الاحتياطية" else "Backup copied to clipboard", Toast.LENGTH_SHORT).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -160,14 +162,17 @@ fun BackupExportDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Download, contentDescription = "Export JSON")
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Export All (Copy JSON Backup)", fontSize = 13.sp)
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "تصدير الكل (نسخ نسخة JSON الاحتياطية)" else "Export All (Copy JSON Backup)",
+                            fontSize = 13.sp
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Import Backup",
+                    text = if (currentLang == AppLanguage.ARABIC) "استيراد النسخة الاحتياطية" else "Import Backup",
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -177,7 +182,13 @@ fun BackupExportDialog(
                 OutlinedTextField(
                     value = importJsonText,
                     onValueChange = { importJsonText = it },
-                    placeholder = { Text("Paste JSON backup content here...", color = StardustMuted, fontSize = 12.sp) },
+                    placeholder = {
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "الصق محتوى النسخة الاحتياطية بتنسيق JSON هنا..." else "Paste JSON backup content here...",
+                            color = StardustMuted,
+                            fontSize = 12.sp
+                        )
+                    },
                     maxLines = 4,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = StarWhite,
@@ -200,11 +211,11 @@ fun BackupExportDialog(
                             scope.launch {
                                 val success = repository.importBackupJson(importJsonText.trim())
                                 if (success) {
-                                    statusMessage = "Backup imported successfully!"
+                                    statusMessage = if (currentLang == AppLanguage.ARABIC) "تم استيراد النسخة الاحتياطية بنجاح!" else "Backup imported successfully!"
                                     importJsonText = ""
-                                    Toast.makeText(context, "Data imported successfully", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم استيراد البيانات بنجاح" else "Data imported successfully", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    statusMessage = "Failed to parse JSON backup."
+                                    statusMessage = if (currentLang == AppLanguage.ARABIC) "فشل تحليل ملف النسخة الاحتياطية." else "Failed to parse JSON backup."
                                 }
                             }
                         }
@@ -217,7 +228,10 @@ fun BackupExportDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Upload, contentDescription = "Import JSON")
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Restore from Pasted Backup", fontSize = 13.sp)
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "استعادة من النسخة الملصوقة" else "Restore from Pasted Backup",
+                            fontSize = 13.sp
+                        )
                     }
                 }
 
@@ -237,7 +251,7 @@ fun BackupExportDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = BioluminescentCyan)
             ) {
-                Text("Done")
+                Text(if (currentLang == AppLanguage.ARABIC) "تم" else "Done")
             }
         }
     )

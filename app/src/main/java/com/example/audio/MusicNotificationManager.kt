@@ -48,10 +48,10 @@ object MusicNotificationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                com.example.ui.AppStrings.musicChannelName(),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Playback controls for LAMPO Note ambient music"
+                description = com.example.ui.AppStrings.musicChannelDesc()
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
@@ -130,20 +130,20 @@ object MusicNotificationManager {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(currentTrack.title)
-            .setContentText("LAMPO Note • ${currentTrack.category.titleEn}")
-            .setSubText("Ambient Synthesizer")
+            .setContentText(com.example.ui.AppStrings.nowPlayingTitle(category = currentTrack.category.titleEn))
+            .setSubText(com.example.ui.AppStrings.ambientSynthesizer())
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(android.R.drawable.ic_media_previous, "Previous", prevPending)
+            .addAction(android.R.drawable.ic_media_previous, com.example.ui.AppStrings.actionPrevious(), prevPending)
             .addAction(
                 if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-                if (isPlaying) "Pause" else "Play",
+                if (isPlaying) com.example.ui.AppStrings.actionPause() else com.example.ui.AppStrings.actionPlay(),
                 playPausePending
             )
-            .addAction(android.R.drawable.ic_media_next, "Next", nextPending)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPending)
+            .addAction(android.R.drawable.ic_media_next, com.example.ui.AppStrings.actionNext(), nextPending)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, com.example.ui.AppStrings.actionStop(), stopPending)
             .build()
 
         try {

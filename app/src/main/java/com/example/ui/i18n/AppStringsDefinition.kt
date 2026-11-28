@@ -1,0 +1,328 @@
+package com.example.ui.i18n
+
+/**
+ * Strict contract defining all user-visible strings in LAMPO Note.
+ * Every supported language (en, ar, ja, de) MUST implement 100% of these methods.
+ * No missing keys or English fallbacks permitted.
+ */
+interface AppStringsDefinition {
+    // App identity
+    fun appName(): String
+    fun appSubtitle(): String
+    fun searchPlaceholder(): String
+    fun allNotes(): String
+    fun newList(): String
+    fun noNotesYet(): String
+    fun noNotesHint(): String
+
+    // Settings
+    fun settingsTitle(): String
+    fun languageSection(): String
+    fun languageSubtitle(): String
+    fun highContrast(): String
+    fun highContrastDesc(): String
+    fun lowPower(): String
+    fun lowPowerDesc(): String
+    fun vaultPin(): String
+    fun vaultPinDefault(): String
+    fun close(): String
+
+    // Themes & Animations
+    fun themesAndAnimationsTitle(): String
+    fun themesAndAnimationsDesc(): String
+    fun themesTab(): String
+    fun animationsTab(): String
+
+    // Card menu & Actions
+    fun openInReader(): String
+    fun lockNote(): String
+    fun unlockNote(): String
+    fun moveToList(): String
+    fun copyMarkdown(): String
+    fun deleteNote(): String
+    fun lockedWithPin(): String
+
+    // Editor
+    fun titlePlaceholder(): String
+    fun contentPlaceholder(): String
+    fun words(count: Int): String
+    fun inspireButton(): String
+    fun readerMode(): String
+    fun moodLabel(): String
+    fun assignList(): String
+
+    // Cosmic Muse
+    fun museTitle(): String
+    fun museSubtitle(): String
+    fun inspiringWordsTitle(): String
+    fun useStarterSentence(): String
+    fun inspireFromWriting(): String
+    fun inspireNextLine(): String
+    fun appendToNote(): String
+    fun nextSuggestion(): String
+    fun appendedSuccess(): String
+
+    // Gemini AI Suggestion Sheet
+    fun aiSheetTitle(): String
+    fun aiSheetSubtitle(): String
+    fun aiActionFinish(): String
+    fun aiActionExpand(): String
+    fun aiActionIdeas(): String
+    fun aiActionCustom(): String
+    fun aiToneLabel(): String
+    fun aiGenerateBtn(): String
+    fun aiGenerating(): String
+    fun aiAppendBtn(): String
+    fun aiReplaceBtn(): String
+    fun aiCopyBtn(): String
+    fun aiCopiedToast(): String
+    fun aiCustomPlaceholder(): String
+
+    // Music Player Bar
+    fun playingNow(): String
+    fun tapToPlay(): String
+    fun ambientSoundscapes(): String
+    fun ambientDesc(): String
+    fun speakerBoost(): String
+    fun speakerBoostDesc(): String
+    fun chooseLanguage(): String
+    fun languagePickerTitle(): String
+    fun languagePickerDesc(): String
+    fun emptyTitle(): String
+    fun emptySubtitle(): String
+    fun volumePercent(pct: Int): String
+    fun spaceMusicCategory(): String
+    fun trackCount(count: Int): String
+    fun notesTab(): String
+    fun musicPlaylistsTab(): String
+    fun playListTitle(): String
+    fun tracksInList(count: Int): String
+    fun quickPlay(): String
+
+    // Monetization & Access
+    fun monetizationTitle(): String
+    fun monetizationSubtitle(): String
+    fun adFreeStatus(): String
+    fun permanentAdFreeActive(): String
+    fun adFreeActiveUntil(time: String): String
+    fun standardFreeMode(): String
+    fun aiAccessStatus(): String
+    fun aiAccessActiveUntil(time: String, remaining: Int, limit: Int): String
+    fun aiAccessInactive(): String
+    fun removeAdsHeader(): String
+    fun watchOneAd24h(): String
+    fun watchOneAdDesc(): String
+    fun watchAdBtn(): String
+    fun buyPermanentHeader(): String
+    fun buyPermanentDesc(): String
+    fun buyPermanentBtn(price: String): String
+    fun aiAccessHeader(): String
+    fun aiAccessExplanation(limit: Int): String
+    fun aiAdProgress(completed: Int, required: Int): String
+    fun watchAiAdBtn(step: Int, total: Int): String
+    fun aiUnlockedToast(): String
+    fun adsDisabledToast(): String
+    fun adUnavailableToast(): String
+    fun dailyAiLimitReached(): String
+    fun unlockAiFor24h(): String
+    fun maybeLater(): String
+
+    // Common Buttons & Dialog Actions
+    fun save(): String
+    fun cancel(): String
+    fun done(): String
+    fun edit(): String
+    fun back(): String
+    fun delete(): String
+    fun share(): String
+    fun copied(): String
+    fun confirm(): String
+    fun retry(): String
+    fun ok(): String
+    fun remove(): String
+
+    // List Creation Dialog
+    fun createListTitle(): String
+    fun listNamePlaceholder(): String
+    fun chooseIcon(): String
+
+    // Backup & Export Dialog
+    fun backupTitle(): String
+    fun backupSubtitle(): String
+    fun exportAllJson(): String
+    fun importJsonPlaceholder(): String
+    fun restoreBackupBtn(): String
+    fun backupExportSuccess(): String
+    fun backupRestoreSuccess(): String
+
+    // Writer Tools
+    fun fontSizeLabel(sp: Int): String
+    fun lineSpacingLabel(): String
+    fun writerToolsTitle(): String
+    fun paperTextureLabel(): String
+
+    // Voice & Pronunciation
+    fun pronunciationRuleTitle(): String
+    fun wordToReplaceLabel(): String
+    fun pronounceAsLabel(): String
+    fun previewVoice(): String
+
+    // Notifications
+    fun musicChannelName(): String
+    fun musicChannelDesc(): String
+    fun playbackChannelName(): String
+    fun playbackChannelDesc(): String
+    fun nowPlayingTitle(category: String): String
+    fun ambientSynthesizer(): String
+    fun actionPlay(): String
+    fun actionPause(): String
+    fun actionNext(): String
+    fun actionPrevious(): String
+    fun actionStop(): String
+    fun statusPlaying(): String
+    fun statusPaused(): String
+
+    // Google Play Billing
+    fun billingPurchasing(): String
+    fun billingPurchasedSuccess(): String
+    fun billingPurchaseCancelled(): String
+    fun billingPurchasePending(): String
+    fun billingRestoreSuccess(): String
+    fun billingRestoreNoneFound(): String
+    fun billingError(error: String): String
+    fun billingNotAvailable(): String
+
+    // Privacy Policy & Terms
+    fun privacyPolicyTitle(): String
+    fun termsOfServiceTitle(): String
+    fun privacyIntro(): String
+    fun privacyDataCollected(): String
+    fun privacyAdMobSection(): String
+    fun privacyBillingSection(): String
+    fun privacyGeminiAiSection(): String
+    fun privacyLocalStorageSection(): String
+    fun privacyRetentionSection(): String
+    fun privacyRightsSection(): String
+    fun privacyChildrenSection(): String
+    fun privacyContactSection(): String
+    fun privacyLastUpdated(): String
+    fun termsUsage(): String
+    fun termsAiDisclaimer(): String
+    fun termsPurchases(): String
+    fun termsRefunds(): String
+    fun termsLiability(): String
+    fun termsContact(): String
+    fun viewPrivacyPolicy(): String
+    fun viewTermsOfService(): String
+    fun consentPrivacyOptions(): String
+
+    // Content Descriptions
+    fun cdSelected(): String
+    fun cdPreviewVoice(): String
+    fun cdRemoveRule(): String
+    fun cdSyncStatus(): String
+    fun cdOfflineReady(): String
+    fun cdBack(): String
+    fun cdChapters(): String
+    fun cdNoChapters(): String
+    fun cdMoreOptions(): String
+    fun cdAddNote(): String
+    fun cdSettings(): String
+
+    // Additional UI Strings
+    fun wordInTextLabel(): String
+    fun pronounceAsExampleLabel(): String
+    fun createListPlaceholder(): String
+    fun saveList(): String
+    fun exportAllCopyJson(): String
+    fun fontSizeTitle(): String
+    fun pageMarginTitle(): String
+    fun ruledLinesOption(): String
+    fun decorativeBorderOption(): String
+    fun showPageNumberOption(): String
+    fun notebookCollectionTitle(): String
+    fun shareTextOption(): String
+    fun pageImageOption(): String
+    fun exportPdfOption(): String
+    fun markdownOption(): String
+    fun renameChapterTitle(): String
+    fun chapterTitleLabel(): String
+    fun addChecklistItem(): String
+    fun creativeSpark(): String
+    fun convertToStory(): String
+    fun addSpeakerTitle(): String
+    fun speakerNameLabel(): String
+    fun add(): String
+    fun addReflectionLabel(): String
+
+    // Policy & Terms Section Titles
+    fun policySectionDataCollection(): String
+    fun policySectionAdMob(): String
+    fun policySectionBilling(): String
+    fun policySectionGeminiAi(): String
+    fun policySectionLocalStorage(): String
+    fun policySectionDataRetention(): String
+    fun policySectionYourRights(): String
+    fun policySectionChildren(): String
+    fun policySectionContactDeletion(): String
+    fun termsSectionUsageLicense(): String
+    fun termsSectionAiDisclaimer(): String
+    fun termsSectionPurchases(): String
+    fun termsSectionRefundPolicy(): String
+    fun termsSectionLiability(): String
+    fun termsSectionContact(): String
+
+    // Additional Content Descriptions
+    fun cdExportJson(): String
+    fun cdImportJson(): String
+    fun cdCloseTools(): String
+    fun cdRenameChapter(): String
+    fun cdDeleteChapter(): String
+    fun cdVaultSecurity(): String
+    fun cdDeleteDigit(): String
+    fun cdBiometricVerify(): String
+    fun cdCosmicMuse(): String
+    fun cdNewSuggestion(): String
+    fun cdQuote(): String
+    fun cdSuggestAnother(): String
+    fun cdGeminiAi(): String
+    fun cdClose(): String
+    fun cdCopySuggestion(): String
+    fun cdRegenerateSuggestion(): String
+    fun cdStopReading(): String
+    fun cdAmbientMusicStatus(): String
+    fun cdNextTrack(): String
+    fun cdPlayPause(): String
+    fun cdActiveTrack(): String
+    fun cdSpeakerBoost(): String
+    fun cdVolume(): String
+    fun cdRotateSticker(): String
+    fun cdEnlargeSticker(): String
+    fun cdShrinkSticker(): String
+    fun cdDuplicateSticker(): String
+    fun cdDeleteSticker(): String
+    fun cdDoneEditingSticker(): String
+    fun cdThemesAndAnimations(): String
+    fun cdLanguage(): String
+    fun cdSyncBackup(): String
+    fun cdPremiumAccess(): String
+    fun cdSettingsAccessibility(): String
+    fun cdSearch(): String
+    fun cdAllNotes(): String
+    fun cdCreateNewList(): String
+    fun cdCreateNewWriting(): String
+    fun cdLockedEntry(): String
+    fun cdPlaying(): String
+    fun cdExitReader(): String
+    fun cdReadAloud(): String
+    fun cdAnnotations(): String
+    fun cdPreviousSegment(): String
+    fun cdNextSegment(): String
+    fun cdStop(): String
+    fun cdDeleteHighlight(): String
+    fun cdSaveAndGoBack(): String
+    fun cdReadMode(): String
+    fun cdWriterTools(): String
+    fun cdPreviousChapter(): String
+    fun cdNextChapter(): String
+}

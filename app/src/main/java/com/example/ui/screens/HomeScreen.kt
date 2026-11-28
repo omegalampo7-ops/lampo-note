@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,12 +48,32 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeMute
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.GTranslate
+import androidx.compose.material.icons.filled.WorkspacePremium
+import com.example.engine.WordSuggestionEngine
+import com.example.monetization.LampoBannerAd
+import com.example.monetization.MonetizationHubSheet
+import com.example.ui.dialogs.OfflineTranslatorSheet
+import com.example.ui.dialogs.ManageFoldersDialog
+import com.example.ui.dialogs.TagPickerDialog
+import com.example.data.model.TagEntity
+import com.example.data.model.TagHelper
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Tag
+import kotlinx.coroutines.launch
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Surface
 import com.example.ui.theme.LocalAppTheme
@@ -98,6 +119,7 @@ import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
 import com.example.ui.LocaleManager
+import com.example.ui.strings
 import com.example.reader.ReaderSpeakerEngine
 import com.example.ui.components.AmbientMusicPlayerBar
 import com.example.ui.components.VoiceReaderMiniPlayer
@@ -116,9 +138,13 @@ import com.example.ui.theme.CosmicCardSurface
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Timer
 import com.example.ui.theme.AppTheme
 import com.example.ui.theme.BgAnimationMode
 import com.example.ui.theme.ThemeManager
+import com.example.ui.theme.VibeCategory
+import com.example.ui.components.FocusRibbonBar
+import com.example.ui.dialogs.PomodoroFocusSheet
 import com.example.ui.theme.DeepAbyssDark
 import com.example.ui.theme.DeepCoral
 import com.example.ui.theme.NebulaViolet
@@ -135,7 +161,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     repository: NoteRepository,
@@ -157,8 +183,11 @@ fun HomeScreen(
 
     val notes by repository.allNotes.collectAsState(initial = emptyList())
     val lists by repository.allLists.collectAsState(initial = emptyList())
+    val tags by repository.allTags.collectAsState(initial = emptyList())
+    val focusSessions by repository.allFocusSessions.collectAsState(initial = emptyList())
 
     var selectedListId by remember { mutableLongStateOf(-1L) } // -1 for All
+    var selectedTagName by remember { mutableStateOf<String?>(null) } // null for All Tags
     var searchQuery by remember { mutableStateOf("") }
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Notes & Lists, 1: Music Playlists
 
@@ -167,19 +196,31 @@ fun HomeScreen(
     var showThemesDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCreateListDialog by remember { mutableStateOf(false) }
+    var showManageFoldersDialog by remember { mutableStateOf(false) }
+    var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showTranslatorSheet by remember { mutableStateOf(false) }
+    var showMonetizationSheet by remember { mutableStateOf(false) }
+    var showPomodoroSheet by remember { mutableStateOf(false) }
     var noteToUnlock by remember { mutableStateOf<NoteEntity?>(null) }
     var noteToMove by remember { mutableStateOf<NoteEntity?>(null) }
+    var noteToEditTags by remember { mutableStateOf<NoteEntity?>(null) }
 
-    // Filter notes
+    // Filter notes with multi-criteria: Folder/List, Tag, and Text/Tag Search
     val filteredNotes = notes.filter { note ->
         val matchesList = if (selectedListId == -1L) true else note.listId == selectedListId
-        val matchesSearch = if (searchQuery.isBlank()) true else {
-            note.title.contains(searchQuery, ignoreCase = true) ||
-            note.content.contains(searchQuery, ignoreCase = true)
+        val noteTagsList = TagHelper.parseTags(note.tagsJson)
+        val matchesTag = if (selectedTagName == null) true else {
+            noteTagsList.any { it.equals(selectedTagName, ignoreCase = true) }
         }
-        matchesList && matchesSearch
+        val cleanSearch = searchQuery.trim().removePrefix("#")
+        val matchesSearch = if (cleanSearch.isBlank()) true else {
+            note.title.contains(cleanSearch, ignoreCase = true) ||
+            note.content.contains(cleanSearch, ignoreCase = true) ||
+            noteTagsList.any { it.contains(cleanSearch, ignoreCase = true) }
+        }
+        matchesList && matchesTag && matchesSearch
     }
 
     DeepSpaceOceanBackground(lowPowerMode = lowPowerMode) {
@@ -226,6 +267,21 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            // Pomodoro Focus Sanctuary Trigger
+                            IconButton(
+                                onClick = { showPomodoroSheet = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_home_pomodoro")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Timer,
+                                    contentDescription = "Pomodoro Focus Timer",
+                                    tint = appTheme.primaryColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
                             // Themes & Animations Dialog Trigger
                             IconButton(
                                 onClick = { showThemesDialog = true },
@@ -286,6 +342,36 @@ fun HomeScreen(
                                     contentDescription = "Sync & Data Backup",
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            // Monetization / Premium & AI Access Hub
+                            IconButton(
+                                onClick = { showMonetizationSheet = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_monetization_hub")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.WorkspacePremium,
+                                    contentDescription = "LAMPO Premium & Access",
+                                    tint = appTheme.accentColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            // Offline Translator (English <-> Arabic)
+                            IconButton(
+                                onClick = { showTranslatorSheet = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("btn_offline_translator")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.GTranslate,
+                                    contentDescription = "Offline Translator",
+                                    tint = appTheme.primaryColor,
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
 
@@ -483,7 +569,7 @@ fun HomeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "${list.name} ($noteCountInList)",
+                                        text = "${ListIconHelper.getLocalizedListName(list.name, currentLang)} ($noteCountInList)",
                                         color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                         fontSize = 12.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -499,7 +585,10 @@ fun HomeScreen(
                                         .clip(RoundedCornerShape(20.dp))
                                         .background(appTheme.cardColor)
                                         .border(1.dp, appTheme.accentColor.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                                        .clickable { showCreateListDialog = true }
+                                        .clickable { 
+                                            editingFolder = null
+                                            showCreateListDialog = true 
+                                        }
                                         .padding(horizontal = 12.dp, vertical = 7.dp)
                                         .testTag("btn_add_new_list")
                                 ) {
@@ -518,8 +607,130 @@ fun HomeScreen(
                                     )
                                 }
                             }
+
+                            // "Manage Folders" button
+                            item {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(appTheme.cardColor)
+                                        .border(1.dp, appTheme.cardBorderColor, RoundedCornerShape(20.dp))
+                                        .clickable { showManageFoldersDialog = true }
+                                        .padding(horizontal = 11.dp, vertical = 7.dp)
+                                        .testTag("btn_manage_folders")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Folder,
+                                        contentDescription = "Manage Folders",
+                                        tint = appTheme.textMutedColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "المجلدات" else "Folders",
+                                        color = appTheme.textMutedColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Interactive Tags Filter Row
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            // "All Tags" pill
+                            item {
+                                val isAllSelected = selectedTagName == null
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(
+                                            if (isAllSelected) appTheme.accentColor.copy(alpha = 0.22f)
+                                            else appTheme.cardColor
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (isAllSelected) appTheme.accentColor else appTheme.cardBorderColor,
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
+                                        .clickable { selectedTagName = null }
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                        .testTag("chip_tag_all")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Tag,
+                                        contentDescription = null,
+                                        tint = if (isAllSelected) appTheme.accentColor else appTheme.textMutedColor,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "جميع الوسوم" else "All Tags",
+                                        color = if (isAllSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+
+                            // Dynamic tags from Room database
+                            items(tags) { tagEntity ->
+                                val isTagSelected = selectedTagName?.equals(tagEntity.name, ignoreCase = true) == true
+                                val tagColor = ListIconHelper.parseColor(tagEntity.colorHex)
+                                val noteCountWithTag = notes.count {
+                                    TagHelper.parseTags(it.tagsJson).any { t -> t.equals(tagEntity.name, ignoreCase = true) }
+                                }
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(
+                                            if (isTagSelected) tagColor.copy(alpha = 0.26f)
+                                            else appTheme.cardColor
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (isTagSelected) tagColor else appTheme.cardBorderColor,
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
+                                        .clickable {
+                                            selectedTagName = if (isTagSelected) null else tagEntity.name
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 5.dp)
+                                        .testTag("chip_tag_${tagEntity.name}")
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(tagColor)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = "#${tagEntity.name} ($noteCountWithTag)",
+                                        color = if (isTagSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isTagSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
                         }
                     }
+
+                    // Active Pomodoro Focus Ribbon Bar
+                    FocusRibbonBar(
+                        audioEngine = audioEngine,
+                        onExpandFocusSheet = { showPomodoroSheet = true }
+                    )
                 }
             },
             bottomBar = {
@@ -527,7 +738,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (readerSpeaker != null) {
@@ -537,6 +748,7 @@ fun HomeScreen(
                         )
                     }
                     AmbientMusicPlayerBar(audioEngine = audioEngine)
+                    LampoBannerAd()
                 }
             },
             floatingActionButton = {
@@ -618,7 +830,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Start Writing",
+                                    text = if (currentLang == AppLanguage.ARABIC) "ابدأ الكتابة" else "Start Writing",
                                     color = Color.White,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
@@ -711,7 +923,17 @@ fun HomeScreen(
                                         }
 
                                         Text(
-                                            text = if (note.isLocked) AppStrings.lockedWithPin(currentLang) else if (note.title.isBlank()) "Untitled Book Note" else note.title,
+                                            text = if (note.isLocked) {
+                                                AppStrings.lockedWithPin(currentLang)
+                                            } else if (note.title.isBlank()) {
+                                                if (currentLang == AppLanguage.ARABIC) "ملاحظة كتاب غير معنونة" else "Untitled Book Note"
+                                            } else if (currentLang == AppLanguage.ARABIC && note.title == "The Deep Ocean of Stars") {
+                                                "محيط النجوم العميق"
+                                            } else if (currentLang == AppLanguage.ARABIC && note.title == "Cosmic Vision & Ideas") {
+                                                "رؤية وأفكار كونية"
+                                            } else {
+                                                note.title
+                                            },
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -763,7 +985,20 @@ fun HomeScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text(AppStrings.moveToList(currentLang), color = appTheme.textPrimaryColor) },
+                                                text = { Text(if (currentLang == AppLanguage.ARABIC) "تعديل الوسوم" else "Edit Tags", color = appTheme.textPrimaryColor) },
+                                                leadingIcon = {
+                                                    Icon(Icons.Default.Tag, contentDescription = null, tint = appTheme.primaryColor)
+                                                },
+                                                onClick = {
+                                                    showCardMenu = false
+                                                    noteToEditTags = note
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(if (currentLang == AppLanguage.ARABIC) "نقل إلى مجلد" else "Move to Folder", color = appTheme.textPrimaryColor) },
+                                                leadingIcon = {
+                                                    Icon(Icons.Default.Folder, contentDescription = null, tint = appTheme.accentColor)
+                                                },
                                                 onClick = {
                                                     showCardMenu = false
                                                     noteToMove = note
@@ -779,7 +1014,7 @@ fun HomeScreen(
                                                     val md = repository.exportNoteAsMarkdown(note, noteList?.name ?: "General")
                                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                     clipboard.setPrimaryClip(ClipData.newPlainText(note.title, md))
-                                                    Toast.makeText(context, "Copied Markdown to clipboard", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم نسخ Markdown إلى الحافظة" else "Copied Markdown to clipboard", Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             DropdownMenuItem(
@@ -790,7 +1025,7 @@ fun HomeScreen(
                                                 onClick = {
                                                     showCardMenu = false
                                                     scope.launch { repository.deleteNote(note.id) }
-                                                    Toast.makeText(context, "Note deleted", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم حذف الملاحظة" else "Note deleted", Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                         }
@@ -808,6 +1043,45 @@ fun HomeScreen(
                                     overflow = TextOverflow.Ellipsis,
                                     lineHeight = 20.sp
                                 )
+
+                                // Note Card Tags
+                                val cardTags = remember(note.tagsJson) { TagHelper.parseTags(note.tagsJson) }
+                                if (cardTags.isNotEmpty() && !note.isLocked) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        cardTags.forEach { t ->
+                                            val matchingTag = tags.find { it.name.equals(t, ignoreCase = true) }
+                                            val tColor = matchingTag?.let { ListIconHelper.parseColor(it.colorHex) } ?: appTheme.primaryColor
+                                            val isTagFilterActive = selectedTagName?.equals(t, ignoreCase = true) == true
+
+                                            Surface(
+                                                onClick = {
+                                                    selectedTagName = if (isTagFilterActive) null else t
+                                                },
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = if (isTagFilterActive) tColor.copy(alpha = 0.28f) else tColor.copy(alpha = 0.12f),
+                                                border = BorderStroke(0.8.dp, if (isTagFilterActive) tColor else tColor.copy(alpha = 0.45f)),
+                                                modifier = Modifier.testTag("note_tag_chip_${note.id}_$t")
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "#$t",
+                                                        color = if (isTagFilterActive) appTheme.textPrimaryColor else tColor,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (isTagFilterActive) FontWeight.Bold else FontWeight.Medium
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
 
                                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -827,7 +1101,7 @@ fun HomeScreen(
                                             border = androidx.compose.foundation.BorderStroke(0.8.dp, appTheme.primaryColor.copy(alpha = 0.4f))
                                         ) {
                                             Text(
-                                                text = if (cardWritingType == WritingType.STORY && note.hasChapters) "Story • Chapters" else cardWritingType.displayName,
+                                                text = if (cardWritingType == WritingType.STORY && note.hasChapters) (if (currentLang == AppLanguage.ARABIC) "قصة • فصول" else "Story • Chapters") else cardWritingType.getLocalizedDisplayName(currentLang),
                                                 color = appTheme.primaryColor,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.SemiBold,
@@ -853,7 +1127,7 @@ fun HomeScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
-                                                    text = noteList.name,
+                                                    text = ListIconHelper.getLocalizedListName(noteList.name, currentLang),
                                                     color = listColor,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.SemiBold
@@ -862,8 +1136,19 @@ fun HomeScreen(
                                             Spacer(modifier = Modifier.width(8.dp))
                                         }
 
+                                        val localizedMood = if (currentLang == AppLanguage.ARABIC) {
+                                            when (note.mood) {
+                                                "Deep Calm" -> "هدوء عميق"
+                                                "Inspired" -> "مُلهم"
+                                                "Reflective" -> "تأملي"
+                                                "Dreamy" -> "حالم"
+                                                "Cosmic" -> "كوني"
+                                                "Focused" -> "تركيز"
+                                                else -> note.mood
+                                            }
+                                        } else note.mood
                                         Text(
-                                            text = note.mood,
+                                            text = localizedMood,
                                             color = appTheme.accentColor,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Medium
@@ -925,7 +1210,7 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = { noteToMove = null },
             containerColor = appTheme.surfaceColor,
-            title = { Text("Move to List", color = appTheme.textPrimaryColor, fontWeight = FontWeight.Bold) },
+            title = { Text(if (currentLang == AppLanguage.ARABIC) "نقل إلى قائمة" else "Move to List", color = appTheme.textPrimaryColor, fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     lists.forEach { l ->
@@ -936,13 +1221,13 @@ fun HomeScreen(
                                 .padding(vertical = 4.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (isCurrent) appTheme.cardColor else Color.Transparent)
-                                .clickable {
-                                    scope.launch {
-                                        repository.insertOrUpdateNote(noteToMove!!.copy(listId = l.id))
-                                        noteToMove = null
-                                    }
+                            .clickable {
+                                scope.launch {
+                                    repository.insertOrUpdateNote(noteToMove!!.copy(listId = l.id))
+                                    noteToMove = null
                                 }
-                                .padding(12.dp),
+                            }
+                            .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -952,7 +1237,7 @@ fun HomeScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text(l.name, color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(ListIconHelper.getLocalizedListName(l.name, currentLang), color = appTheme.textPrimaryColor, fontSize = 13.sp)
                         }
                     }
                 }
@@ -960,7 +1245,7 @@ fun HomeScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { noteToMove = null }) {
-                    Text("Cancel", color = appTheme.textMutedColor)
+                    Text(AppStrings.cancel(currentLang), color = appTheme.textMutedColor)
                 }
             }
         )
@@ -1100,8 +1385,17 @@ fun HomeScreen(
     // Themes & Animations Dialog
     if (showThemesDialog) {
         var selectedTab by remember { mutableStateOf(0) }
+        var selectedVibeCategory by remember { mutableStateOf(VibeCategory.ALL) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
         val activeAnim by ThemeManager.currentAnimation.collectAsState()
+
+        val filteredThemes = remember(selectedVibeCategory) {
+            if (selectedVibeCategory == VibeCategory.ALL) {
+                AppTheme.values().toList()
+            } else {
+                AppTheme.values().filter { it.vibeCategory == selectedVibeCategory }
+            }
+        }
 
         AlertDialog(
             onDismissRequest = { showThemesDialog = false },
@@ -1117,13 +1411,16 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = AppStrings.themesAndAnimationsTitle(currentLang),
+                            text = if (currentLang == AppLanguage.ARABIC) "الأجواء والثيمات الكرتونية 2D" else "2D Cartoon Themes & Vibes",
                             color = appTheme.textPrimaryColor,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = AppStrings.themesAndAnimationsDesc(currentLang),
+                            text = if (currentLang == AppLanguage.ARABIC)
+                                "DarkWood • Fighting • Cinematic • Girl • 2D Cartoon (${AppTheme.values().size} ثيم)"
+                            else
+                                "DarkWood • Fighting • Cinematic • Girl • 2D Cartoon (${AppTheme.values().size} Vibes)",
                             color = appTheme.textMutedColor,
                             fontSize = 11.sp
                         )
@@ -1154,7 +1451,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = AppStrings.themesTab(currentLang),
+                                text = if (currentLang == AppLanguage.ARABIC) "الأجواء (${AppTheme.values().size})" else "Vibes (${AppTheme.values().size})",
                                 color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 13.sp,
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
@@ -1179,17 +1476,55 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     if (selectedTab == 0) {
-                        // Themes List
-                        AppTheme.values().forEach { theme ->
+                        // Vibe Category Filter Chips
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(VibeCategory.values().toList()) { cat ->
+                                val isCatSelected = selectedVibeCategory == cat
+                                val catTitle = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn
+                                Surface(
+                                    onClick = { selectedVibeCategory = cat },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (isCatSelected) appTheme.primaryColor.copy(alpha = 0.22f) else appTheme.cardColor,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isCatSelected) appTheme.primaryColor else appTheme.cardBorderColor
+                                    ),
+                                    modifier = Modifier.testTag("chip_vibe_cat_${cat.id}")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(text = cat.emoji, fontSize = 12.sp)
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = catTitle,
+                                            color = if (isCatSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = if (isCatSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Themes / Vibes List
+                        filteredThemes.forEach { theme ->
                             val isSelected = theme == activeTheme
                             val themeTitle = if (currentLang == AppLanguage.ARABIC) theme.titleAr else theme.titleEn
+                            val themeSubtitle = if (currentLang == AppLanguage.ARABIC) theme.subtitleAr else theme.subtitleEn
 
                             Card(
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isSelected) theme.primaryColor.copy(alpha = 0.15f) else appTheme.cardColor
+                                    containerColor = if (isSelected) theme.primaryColor.copy(alpha = 0.16f) else appTheme.cardColor
                                 ),
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
@@ -1208,32 +1543,59 @@ fun HomeScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        // Swatch preview
-                                        Row(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(20.dp))
-                                                .background(theme.backgroundColor)
-                                                .padding(horizontal = 6.dp, vertical = 4.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        // Vibe Emoji + Swatch preview
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.primaryColor))
-                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.secondaryColor))
-                                            Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(theme.accentColor))
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(34.dp)
+                                                    .clip(CircleShape)
+                                                    .background(theme.backgroundColor)
+                                                    .border(1.dp, theme.primaryColor.copy(alpha = 0.7f), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(text = theme.vibeEmoji, fontSize = 16.sp)
+                                            }
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Row(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(theme.backgroundColor)
+                                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                            ) {
+                                                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(theme.primaryColor))
+                                                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(theme.secondaryColor))
+                                                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(theme.accentColor))
+                                            }
                                         }
 
                                         Spacer(modifier = Modifier.width(12.dp))
 
-                                        Text(
-                                            text = themeTitle,
-                                            color = appTheme.textPrimaryColor,
-                                            fontSize = 14.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = themeTitle,
+                                                color = appTheme.textPrimaryColor,
+                                                fontSize = 13.5.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                text = themeSubtitle,
+                                                color = appTheme.textMutedColor,
+                                                fontSize = 11.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                     }
 
                                     if (isSelected) {
@@ -1326,20 +1688,63 @@ fun HomeScreen(
         )
     }
 
-    // Settings Dialog
+    // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
     if (showSettingsDialog) {
         var showChangePinDialog by remember { mutableStateOf(false) }
+        var settingsVibeCategory by remember { mutableStateOf(VibeCategory.ALL) }
+        var vibesListExpanded by remember { mutableStateOf(true) }
+        val activeTheme by ThemeManager.currentTheme.collectAsState()
+        val activeAnim by ThemeManager.currentAnimation.collectAsState()
+
+        val settingsFilteredVibes = remember(settingsVibeCategory) {
+            if (settingsVibeCategory == VibeCategory.ALL) {
+                AppTheme.values().toList()
+            } else {
+                AppTheme.values().filter { it.vibeCategory == settingsVibeCategory }
+            }
+        }
+
+        val signatureFeaturedVibes = remember {
+            listOf(
+                AppTheme.DARK_WOOD,
+                AppTheme.FIGHTING,
+                AppTheme.CINEMATIC,
+                AppTheme.GIRL,
+                AppTheme.CARTOON_2D,
+                AppTheme.COMIC_POP_2D,
+                AppTheme.ANIME_SHONEN_2D
+            )
+        }
 
         AlertDialog(
             onDismissRequest = { showSettingsDialog = false },
             containerColor = appTheme.surfaceColor,
             title = {
-                Text(
-                    text = AppStrings.settingsTitle(currentLang),
-                    color = appTheme.textPrimaryColor,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = AppStrings.settingsTitle(currentLang),
+                        color = appTheme.textPrimaryColor,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = activeTheme.primaryColor.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, activeTheme.primaryColor.copy(alpha = 0.6f))
+                    ) {
+                        Text(
+                            text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
             },
             text = {
                 Column(
@@ -1347,33 +1752,323 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    // Quick Themes & Animations Button
+                    // =========================================================================
+                    // 1. INTERACTIVE VIBES & 2D CARTOON THEMES PICKER IN SETTINGS
+                    // =========================================================================
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.5.dp, appTheme.primaryColor.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                            .testTag("card_settings_vibes_picker")
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { vibesListExpanded = !vibesListExpanded },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    Icon(
+                                        imageVector = Icons.Default.Palette,
+                                        contentDescription = null,
+                                        tint = appTheme.accentColor,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC)
+                                                "قائمة الأجواء والثيمات 2D (${AppTheme.values().size} جو)"
+                                            else
+                                                "Vibes & 2D Cartoon Themes (${AppTheme.values().size} Vibes)",
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC)
+                                                "اختر DarkWood أو Fighting أو Cinematic أو Girl أو 2D Cartoon"
+                                            else
+                                                "Pick DarkWood, Fighting, Cinematic, Girl, 2D Cartoon & more",
+                                            color = appTheme.textMutedColor,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+                                }
+
+                                TextButton(
+                                    onClick = {
+                                        showThemesDialog = true
+                                        showSettingsDialog = false
+                                    }
+                                ) {
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "الاستوديو" else "Full View",
+                                        color = appTheme.accentColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // Featured Signature Vibes Quick-Pick Row
+                            Text(
+                                text = if (currentLang == AppLanguage.ARABIC) "الأجواء المميزة السريعة:" else "Featured Signature Vibes:",
+                                color = appTheme.textMutedColor,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                items(signatureFeaturedVibes) { sigVibe ->
+                                    val isSigSelected = activeTheme == sigVibe
+                                    Surface(
+                                        onClick = { ThemeManager.setTheme(sigVibe, context) },
+                                        shape = RoundedCornerShape(18.dp),
+                                        color = if (isSigSelected) sigVibe.primaryColor.copy(alpha = 0.25f) else appTheme.surfaceColor,
+                                        border = BorderStroke(
+                                            width = if (isSigSelected) 1.5.dp else 1.dp,
+                                            color = if (isSigSelected) sigVibe.primaryColor else appTheme.cardBorderColor
+                                        ),
+                                        modifier = Modifier.testTag("chip_featured_vibe_${sigVibe.id}")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(text = sigVibe.vibeEmoji, fontSize = 13.sp)
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) sigVibe.titleAr else sigVibe.titleEn,
+                                                color = if (isSigSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = if (isSigSelected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // Category Filter Chips inside Settings
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                items(VibeCategory.values().toList()) { cat ->
+                                    val isSelectedCat = settingsVibeCategory == cat
+                                    Surface(
+                                        onClick = { settingsVibeCategory = cat },
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (isSelectedCat) appTheme.primaryColor.copy(alpha = 0.22f) else appTheme.surfaceColor,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isSelectedCat) appTheme.primaryColor else appTheme.cardBorderColor
+                                        ),
+                                        modifier = Modifier.testTag("settings_vibe_cat_${cat.id}")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(text = cat.emoji, fontSize = 11.sp)
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn,
+                                                color = if (isSelectedCat) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = if (isSelectedCat) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (vibesListExpanded) {
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                // Interactive List of Vibes inside Settings so user can pick any one directly
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    settingsFilteredVibes.forEach { vibe ->
+                                        val isVibeSelected = activeTheme == vibe
+                                        val vibeName = if (currentLang == AppLanguage.ARABIC) vibe.titleAr else vibe.titleEn
+                                        val vibeDesc = if (currentLang == AppLanguage.ARABIC) vibe.subtitleAr else vibe.subtitleEn
+
+                                        Surface(
+                                            onClick = { ThemeManager.setTheme(vibe, context) },
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = if (isVibeSelected) vibe.primaryColor.copy(alpha = 0.18f) else appTheme.surfaceColor,
+                                            border = BorderStroke(
+                                                width = if (isVibeSelected) 1.5.dp else 1.dp,
+                                                color = if (isVibeSelected) vibe.primaryColor else appTheme.cardBorderColor
+                                            ),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("settings_vibe_item_${vibe.id}")
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(30.dp)
+                                                            .clip(CircleShape)
+                                                            .background(vibe.backgroundColor)
+                                                            .border(1.dp, vibe.primaryColor.copy(alpha = 0.7f), CircleShape),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Text(text = vibe.vibeEmoji, fontSize = 14.sp)
+                                                    }
+
+                                                    Spacer(modifier = Modifier.width(10.dp))
+
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = vibeName,
+                                                            color = appTheme.textPrimaryColor,
+                                                            fontSize = 12.5.sp,
+                                                            fontWeight = if (isVibeSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        Text(
+                                                            text = vibeDesc,
+                                                            color = appTheme.textMutedColor,
+                                                            fontSize = 10.5.sp,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                }
+
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.primaryColor))
+                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.secondaryColor))
+                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.accentColor))
+                                                    if (isVibeSelected) {
+                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Icon(
+                                                            imageVector = Icons.Default.Check,
+                                                            contentDescription = "Selected Vibe",
+                                                            tint = vibe.primaryColor,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                // 2D Scene Animation Style quick row inside Settings
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "نمط المشهد الكرتوني الخلفي 2D:" else "2D Background Scene Style:",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    items(BgAnimationMode.values().toList()) { animMode ->
+                                        val isAnimSelected = activeAnim == animMode
+                                        Surface(
+                                            onClick = { ThemeManager.setAnimation(animMode, context) },
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = if (isAnimSelected) appTheme.accentColor.copy(alpha = 0.22f) else appTheme.surfaceColor,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (isAnimSelected) appTheme.accentColor else appTheme.cardBorderColor
+                                            ),
+                                            modifier = Modifier.testTag("settings_anim_chip_${animMode.id}")
+                                        ) {
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) animMode.titleAr else animMode.titleEn,
+                                                color = if (isAnimSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = if (isAnimSelected) FontWeight.Bold else FontWeight.Normal,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // =========================================================================
+                    // 2. LOCAL ROOM DATABASE PERSISTENCE STATUS CARD
+                    // =========================================================================
                     Card(
                         colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, appTheme.accentColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                             .clickable {
-                                showThemesDialog = true
+                                showBackupDialog = true
                                 showSettingsDialog = false
                             }
+                            .testTag("card_settings_room_db_status")
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Palette, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Icon(
+                                imageVector = Icons.Default.CloudSync,
+                                contentDescription = null,
+                                tint = appTheme.primaryColor,
+                                modifier = Modifier.size(22.dp)
+                            )
                             Spacer(modifier = Modifier.width(12.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = AppStrings.themesAndAnimationsTitle(currentLang),
+                                    text = if (currentLang == AppLanguage.ARABIC)
+                                        "التخزين المحلي الدائم (Room SQLite DB)"
+                                    else
+                                        "Local Persistent Storage (Room Database)",
                                     color = appTheme.textPrimaryColor,
-                                    fontSize = 14.sp,
+                                    fontSize = 13.5.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = AppStrings.themesAndAnimationsDesc(currentLang),
+                                    text = if (currentLang == AppLanguage.ARABIC)
+                                        "${notes.size} ملاحظة • ${lists.size} مجلد • ${tags.size} وسم • ${focusSessions.size} جلسة تركيز محفوظة على الجهاز"
+                                    else
+                                        "${notes.size} notes • ${lists.size} folders • ${tags.size} tags • ${focusSessions.size} focus sessions saved on device",
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -1420,7 +2115,116 @@ fun HomeScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Monetization & Access Hub Button in Settings
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.accentColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showMonetizationSheet = true
+                                showSettingsDialog = false
+                            }
+                            .testTag("btn_settings_monetization")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = AppStrings.monetizationTitle(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "بدون إعلانات 24 ساعة، الترقية الدائمة ومساعد الكاتب الذكي" else "24h Ad-Free, Permanent Premium & AI Co-Writer",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(14.dp))
+
+                    // Offline Translator Card in Settings
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showTranslatorSheet = true
+                                showSettingsDialog = false
+                            }
+                            .testTag("btn_settings_offline_translator")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.GTranslate, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "المترجم الفوري (بدون إنترنت)" else "Offline Translator",
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "ترجمة إنجليزية - عربية بدون إنترنت" else "English <-> Arabic 100% offline",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Word Suggestions Option in Settings
+                    val wordSuggestionsEnabled by WordSuggestionEngine.isSuggestionsEnabled.collectAsState()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات الكلمات أثناء الكتابة" else "Word Suggestions While Writing",
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات كلمات غير محدودة تلقائياً (مثل Good، Goon)" else "Unlimited predictive suggestions as you type (e.g. Good, Goon, God)",
+                                color = appTheme.textMutedColor,
+                                fontSize = 11.sp
+                            )
+                        }
+                        Switch(
+                            checked = wordSuggestionsEnabled,
+                            onCheckedChange = { WordSuggestionEngine.setSuggestionsEnabled(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = appTheme.primaryColor,
+                                checkedTrackColor = appTheme.cardColor
+                            ),
+                            modifier = Modifier.testTag("switch_word_suggestions")
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     // High-contrast Mode
                     Row(
@@ -1515,6 +2319,45 @@ fun HomeScreen(
             )
         }
     }
+
+    // Central Monetization & Access Hub Bottom Sheet
+    if (showMonetizationSheet) {
+        MonetizationHubSheet(
+            onDismiss = { showMonetizationSheet = false }
+        )
+    }
+
+    // 100% Offline English <-> Arabic Translator Sheet
+    if (showTranslatorSheet) {
+        OfflineTranslatorSheet(
+            onDismissRequest = { showTranslatorSheet = false },
+            onInsertIntoNote = { translatedText ->
+                scope.launch {
+                    val targetListId = if (selectedListId > 0L) selectedListId else 1L
+                    val newNoteId = repository.insertOrUpdateNote(
+                        NoteEntity(
+                            title = if (currentLang == AppLanguage.ARABIC) "ملاحظة مترجمة" else "Translated Note",
+                            content = translatedText,
+                            listId = targetListId,
+                            createdAt = System.currentTimeMillis(),
+                            updatedAt = System.currentTimeMillis()
+                        )
+                    )
+                    showTranslatorSheet = false
+                    onOpenNote(newNoteId, targetListId)
+                }
+            }
+        )
+    }
+
+    // Pomodoro Focus Sanctuary Bottom Sheet on Home Screen
+    if (showPomodoroSheet) {
+        PomodoroFocusSheet(
+            audioEngine = audioEngine,
+            repository = repository,
+            onDismiss = { showPomodoroSheet = false }
+        )
+    }
 }
 
 @Composable
@@ -1522,8 +2365,12 @@ fun MusicPlaylistsView(
     audioEngine: CosmicAudioEngine,
     modifier: Modifier = Modifier
 ) {
+    val currentLang = LocalAppLanguage.current
+    val appTheme = LocalAppTheme.current
     val currentTrack by audioEngine.currentTrack.collectAsState()
     val isPlaying by audioEngine.isPlaying.collectAsState()
+    val volume by audioEngine.volume.collectAsState()
+    val boostEnabled by audioEngine.boostEnabled.collectAsState()
     val allCategories = remember { MusicCategory.values() }
 
     LazyColumn(
@@ -1531,6 +2378,143 @@ fun MusicPlaylistsView(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = modifier
     ) {
+        // Master Soundscape Controls Card on Main Interface
+        item {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = appTheme.cardColor.copy(alpha = 0.95f)
+                ),
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        1.dp,
+                        Brush.horizontalGradient(
+                            listOf(appTheme.primaryColor.copy(alpha = 0.65f), appTheme.accentColor.copy(alpha = 0.65f))
+                        ),
+                        RoundedCornerShape(18.dp)
+                    )
+                    .testTag("card_master_audio_controls")
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = currentLang.strings().ambientSoundscapes(),
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = currentLang.strings().ambientDesc(),
+                                color = appTheme.textMutedColor,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        // Play/Pause button
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(if (isPlaying) appTheme.primaryColor else appTheme.surfaceColor)
+                                .border(1.dp, appTheme.primaryColor, CircleShape)
+                                .clickable { audioEngine.togglePlayPause() }
+                                .testTag("btn_master_play_pause"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                contentDescription = if (isPlaying) currentLang.strings().actionPause() else currentLang.strings().actionPlay(),
+                                tint = if (isPlaying) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Volume Control Slider with Mute, Percent & Boost
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = {
+                                if (volume > 0.05f) audioEngine.setVolume(0f) else audioEngine.setVolume(0.85f)
+                            },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag("btn_master_mute_unmute")
+                        ) {
+                            Icon(
+                                imageVector = when {
+                                    volume <= 0.01f -> Icons.AutoMirrored.Filled.VolumeMute
+                                    volume < 0.5f -> Icons.AutoMirrored.Filled.VolumeDown
+                                    else -> Icons.AutoMirrored.Filled.VolumeUp
+                                },
+                                contentDescription = currentLang.strings().cdVolume(),
+                                tint = appTheme.primaryColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(4.dp))
+
+                        Slider(
+                            value = volume,
+                            onValueChange = { audioEngine.setVolume(it) },
+                            valueRange = 0f..1f,
+                            colors = SliderDefaults.colors(
+                                thumbColor = appTheme.primaryColor,
+                                activeTrackColor = appTheme.primaryColor,
+                                inactiveTrackColor = appTheme.cardBorderColor
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("slider_master_ambient_volume")
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(
+                            text = currentLang.strings().volumePercent((volume * 100).toInt()),
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (boostEnabled) appTheme.accentColor.copy(alpha = 0.25f) else appTheme.cardColor)
+                                .border(1.dp, if (boostEnabled) appTheme.accentColor else appTheme.cardBorderColor, RoundedCornerShape(10.dp))
+                                .clickable { audioEngine.toggleBoost() }
+                                .padding(horizontal = 8.dp, vertical = 5.dp)
+                                .testTag("btn_master_speaker_boost")
+                        ) {
+                            Text(
+                                text = if (boostEnabled) "+6dB" else "Boost",
+                                color = if (boostEnabled) appTheme.accentColor else appTheme.textMutedColor,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         items(allCategories) { category ->
             MusicCategoryCard(
                 category = category,
@@ -1637,7 +2621,7 @@ fun MusicCategoryCard(
                             }
                         }
                         Text(
-                            text = "${tracks.size} tracks • Ambient Synthesizer",
+                            text = if (currentLang == AppLanguage.ARABIC) "${tracks.size} مسارات • سنثسايزر تأملي" else "${tracks.size} tracks • Ambient Synthesizer",
                             color = appTheme.textMutedColor,
                             fontSize = 11.5.sp
                         )

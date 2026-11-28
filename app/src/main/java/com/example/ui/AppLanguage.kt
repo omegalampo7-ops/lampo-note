@@ -8,17 +8,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.example.ui.i18n.AppStringsAr
+import com.example.ui.i18n.AppStringsDe
+import com.example.ui.i18n.AppStringsDefinition
+import com.example.ui.i18n.AppStringsEn
+import com.example.ui.i18n.AppStringsJa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
+import java.util.Locale
 
 enum class AppLanguage(val code: String, val displayName: String, val nativeName: String, val flag: String, val isRtl: Boolean) {
     ENGLISH("en", "English", "English", "🇺🇸", false),
     ARABIC("ar", "Arabic", "العربية", "🇸🇦", true),
-    SPANISH("es", "Spanish", "Español", "🇪🇸", false),
-    FRENCH("fr", "French", "Français", "🇫🇷", false),
+    JAPANESE("ja", "Japanese", "日本語", "🇯🇵", false),
     GERMAN("de", "German", "Deutsch", "🇩🇪", false),
-    JAPANESE("ja", "Japanese", "日本語", "🇯🇵", false)
+    SPANISH("es", "Spanish", "Español", "🇪🇸", false),
+    FRENCH("fr", "French", "Français", "🇫🇷", false);
+
+    fun toJavaLocale(): Locale = when (this) {
+        ENGLISH -> Locale.ENGLISH
+        JAPANESE -> Locale.JAPANESE
+        GERMAN -> Locale.GERMAN
+        FRENCH -> Locale.FRENCH
+        else -> Locale.forLanguageTag(code)
+    }
+}
+
+fun AppLanguage.strings(): AppStringsDefinition = when (this) {
+    AppLanguage.ENGLISH -> AppStringsEn
+    AppLanguage.ARABIC -> AppStringsAr
+    AppLanguage.JAPANESE -> AppStringsJa
+    AppLanguage.GERMAN -> AppStringsDe
+    AppLanguage.SPANISH -> AppStringsEn
+    AppLanguage.FRENCH -> AppStringsEn
 }
 
 object LocaleManager {
@@ -35,124 +61,306 @@ object LocaleManager {
             val found = AppLanguage.values().firstOrNull { it.code == code }
             if (found != null) {
                 _currentLanguage.value = found
+                applyLocale(context, found)
             }
         }
     }
 
     fun setLanguage(language: AppLanguage, context: Context? = null) {
         _currentLanguage.value = language
-        context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.edit()
-            ?.putString(KEY_LANG, language.code)
-            ?.apply()
+        if (context != null) {
+            applyLocale(context, language)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_LANG, language.code)
+                .apply()
+        }
+    }
+
+    fun applyLocale(context: Context, language: AppLanguage) {
+        try {
+            val locale = language.toJavaLocale()
+            Locale.setDefault(locale)
+            val res = context.resources
+            val config = android.content.res.Configuration(res.configuration)
+            config.setLocale(locale)
+            config.setLayoutDirection(locale)
+            @Suppress("DEPRECATION")
+            res.updateConfiguration(config, res.displayMetrics)
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Locale-aware number formatter
+     */
+    fun formatNumber(number: Number, language: AppLanguage = _currentLanguage.value): String {
+        return NumberFormat.getInstance(language.toJavaLocale()).format(number)
+    }
+
+    /**
+     * Locale-aware date formatter
+     */
+    fun formatDate(date: Date, language: AppLanguage = _currentLanguage.value): String {
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, language.toJavaLocale()).format(date)
+    }
+
+    /**
+     * Locale-aware date and time formatter
+     */
+    fun formatDateTime(date: Date, language: AppLanguage = _currentLanguage.value): String {
+        return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, language.toJavaLocale()).format(date)
     }
 }
 
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.ENGLISH }
 
 object AppStrings {
-
-    fun appName(lang: AppLanguage) = "LAMPO Note"
-    fun appSubtitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "دفتر ملاحظات كوني وموسيقى الفضاء" else "Cosmic Space Notebook & Ambient Music"
-    fun searchPlaceholder(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "ابحث في مذكراتك الفضائية..." else "Search your cosmic entries..."
-    fun allNotes(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الكل" else "All"
-    fun newList(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "قائمة جديدة" else "New List"
-    fun noNotesYet(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "لا توجد ملاحظات في هذا السديم بعد" else "No notes in this nebula yet"
-    fun noNotesHint(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اضغط على زر + لكتابة أول أفكارك الفضائية" else "Tap + below to capture your first cosmic thoughts"
+    fun appName(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().appName()
+    fun appSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().appSubtitle()
+    fun searchPlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().searchPlaceholder()
+    fun allNotes(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().allNotes()
+    fun newList(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().newList()
+    fun noNotesYet(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().noNotesYet()
+    fun noNotesHint(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().noNotesHint()
 
     // Settings
-    fun settingsTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الإعدادات والتخصيص" else "Preferences & Styling"
-    fun languageSection(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "لغة التطبيق الأساسية" else "App Language Selection"
-    fun languageSubtitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اختر اللغة التي تريد بدء واستخدام التطبيق بها" else "Pick which language you want to write and interact with"
-    fun highContrast(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "التباين العالي الليلي" else "High Contrast Night Mode"
-    fun highContrastDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "زيادة الوضوح والراحة للعين مع خلفية مظلمة" else "Maximizes legibility with pure dark background"
-    fun lowPower(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "وضع الأداء العالي للأجهزة" else "Older Device Performance Mode"
-    fun lowPowerDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تقليل الرسوميات للأجهزة ذات الموارد المحدودة" else "Reduces canvas particles & background work for low-end hardware"
-    fun vaultPin(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "رمز قفل الخزنة السري" else "Change Vault Security PIN"
-    fun vaultPinDefault(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الرمز الافتراضي هو 1234" else "Default PIN is 1234"
-    fun close(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إغلاق" else "Close"
+    fun settingsTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsTitle()
+    fun languageSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().languageSection()
+    fun languageSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().languageSubtitle()
+    fun highContrast(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().highContrast()
+    fun highContrastDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().highContrastDesc()
+    fun lowPower(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lowPower()
+    fun lowPowerDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lowPowerDesc()
+    fun vaultPin(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().vaultPin()
+    fun vaultPinDefault(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().vaultPinDefault()
+    fun close(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().close()
 
     // Themes & Animations
-    fun themesAndAnimationsTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تخصيص السِمات والتحريك" else "Themes & Dynamic Animations"
-    fun themesAndAnimationsDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اختر ألوان التطبيق الكونية وأسلوب تحريك الخلفية الهادئة" else "Pick your favorite cosmic color theme and ambient background animation"
-    fun themesTab(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الألوان والسِمات" else "Color Themes"
-    fun animationsTab(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "حركة الخلفية" else "Background Motion"
+    fun themesAndAnimationsTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().themesAndAnimationsTitle()
+    fun themesAndAnimationsDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().themesAndAnimationsDesc()
+    fun themesTab(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().themesTab()
+    fun animationsTab(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().animationsTab()
 
-    // Card menu
-    fun openInReader(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "فتح في وضع القراءة الهادئة" else "Open in Ambient Reader"
-    fun lockNote(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "قفل برمز الأمان" else "Lock with PIN"
-    fun unlockNote(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إلغاء قفل الملاحظة" else "Unlock Note"
-    fun moveToList(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "نقل إلى قائمة أخرى" else "Move to another List"
-    fun copyMarkdown(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "نسخ بتنسيق Markdown" else "Copy Markdown"
-    fun deleteNote(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "حذف الملاحظة" else "Delete Note"
-    fun lockedWithPin(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "•••••••• •••••••• (مقفلة برمز أمان)" else "•••••••• •••••••• (Locked with biometric security)"
+    // Card menu & Actions
+    fun openInReader(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().openInReader()
+    fun lockNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lockNote()
+    fun unlockNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().unlockNote()
+    fun moveToList(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().moveToList()
+    fun copyMarkdown(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().copyMarkdown()
+    fun deleteNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().deleteNote()
+    fun lockedWithPin(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lockedWithPin()
 
     // Editor
-    fun titlePlaceholder(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "عنوان الملاحظة الفضائية..." else "Title your cosmic note..."
-    fun contentPlaceholder(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اكتب أفكارك بحرية، تأملاتك، أو قصصك في هدوء تام..." else "Write freely into the calm deep abyss. Stories, reflections, ideas..."
-    fun words(lang: AppLanguage, count: Int) = if (lang == AppLanguage.ARABIC) "$count كلمة" else "$count words"
-    fun inspireButton(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إلهام الأفكار والكلمات" else "Cosmic Muse & Words"
-    fun readerMode(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "وضع القراءة" else "Reader Mode"
-    fun moodLabel(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الحالة الشعورية:" else "Vibe / Mood:"
-    fun assignList(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تعيين القائمة" else "Assign List"
+    fun titlePlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().titlePlaceholder()
+    fun contentPlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().contentPlaceholder()
+    fun words(lang: AppLanguage = LocaleManager.currentLanguage.value, count: Int) = lang.strings().words(count)
+    fun inspireButton(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().inspireButton()
+    fun readerMode(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().readerMode()
+    fun moodLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().moodLabel()
+    fun assignList(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().assignList()
 
     // Cosmic Muse
-    fun museTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "مُلهِم الأفكار وبنك الكلمات الفضائية" else "Cosmic Muse & Vocabulary Vault"
-    fun museSubtitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "كلمات كثيرة ملهمة، بدايات قصص ومقترحات متتالية" else "Abundant inspiring vocabulary, story starters & continuous ideas"
-    fun inspiringWordsTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "كلمات ملهمة للكتابة (اضغط لإضافتها):" else "Inspiring Words & Celestial Vocabulary (tap to add):"
-    fun useStarterSentence(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إضافة جملة البداية للملاحظة" else "Use Starter Sentence"
-    fun inspireFromWriting(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "توليد فقرة ملهمة غنية بالكلمات" else "Generate Rich Long Continuation"
-    fun inspireNextLine(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اقتراح فقرة مليئة بالكلمات" else "Suggest Abundant Paragraph"
-    fun appendToNote(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إضافة إلى الملاحظة (+ اقتراح آخر)" else "Append to Note & Next"
-    fun nextSuggestion(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اقتراح فكرة أخرى" else "Suggest Another"
-    fun appendedSuccess(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تمت الإضافة إلى الملاحظة بنجاح!" else "Appended to note!"
+    fun museTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().museTitle()
+    fun museSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().museSubtitle()
+    fun inspiringWordsTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().inspiringWordsTitle()
+    fun useStarterSentence(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().useStarterSentence()
+    fun inspireFromWriting(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().inspireFromWriting()
+    fun inspireNextLine(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().inspireNextLine()
+    fun appendToNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().appendToNote()
+    fun nextSuggestion(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().nextSuggestion()
+    fun appendedSuccess(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().appendedSuccess()
 
     // Gemini AI Suggestion Sheet
-    fun aiSheetTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "مساعد جمناي الذكي للنصوص" else "Gemini AI Text Assistant"
-    fun aiSheetSubtitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إنهاء أو توسيع وإثراء محتوى ملاحظتك الحالية" else "Finish or expand upon your current note content"
-    fun aiActionFinish(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إنهاء الملاحظة" else "Finish Note"
-    fun aiActionExpand(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "توسيع وتفصيل" else "Expand Content"
-    fun aiActionIdeas(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "أفكار مقبلة" else "Creative Ideas"
-    fun aiActionCustom(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تعليمات مخصصة" else "Custom Prompt"
-    fun aiToneLabel(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "أسلوب الصياغة والنبرة:" else "Writing Tone & Style:"
-    fun aiGenerateBtn(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "توليد الاقتراح بواسطة جمناي" else "Generate with Gemini AI"
-    fun aiGenerating(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "جمناي يقوم بصياغة الاقتراح..." else "Gemini AI is crafting suggestions..."
-    fun aiAppendBtn(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "إلحاق بالملاحظة" else "Append to Note"
-    fun aiReplaceBtn(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "استبدال المحتوى" else "Replace Note"
-    fun aiCopyBtn(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "نسخ النص" else "Copy Text"
-    fun aiCopiedToast(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تم نسخ الاقتراح بنجاح" else "Suggestion copied to clipboard"
-    fun aiCustomPlaceholder(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اكتب طلبك الخاص هنا (مثال: أضف خاتمة شعرية عن النجوم)..." else "Enter specific instruction (e.g., Elaborate on the silence of deep space)..."
+    fun aiSheetTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiSheetTitle()
+    fun aiSheetSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiSheetSubtitle()
+    fun aiActionFinish(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiActionFinish()
+    fun aiActionExpand(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiActionExpand()
+    fun aiActionIdeas(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiActionIdeas()
+    fun aiActionCustom(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiActionCustom()
+    fun aiToneLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiToneLabel()
+    fun aiGenerateBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiGenerateBtn()
+    fun aiGenerating(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiGenerating()
+    fun aiAppendBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiAppendBtn()
+    fun aiReplaceBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiReplaceBtn()
+    fun aiCopyBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiCopyBtn()
+    fun aiCopiedToast(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiCopiedToast()
+    fun aiCustomPlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiCustomPlaceholder()
 
     // Music Player Bar
-    fun playingNow(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "يعمل الآن • اضغط لاستعراض القوائم والموسيقى" else "Playing now • Tap to explore music lists"
-    fun tapToPlay(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اضغط لاختيار واستعراض قوائم الموسيقى" else "Tap to choose & play music lists"
-    fun ambientSoundscapes(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "مكتبة الموسيقى الفضائية والهادئة" else "Cosmic & Ambient Music Library"
-    fun ambientDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "قوائم منسقة: الفضاء، المحيط، لو فاي، التأمل والطبيعة" else "Organized playlists: Space & Cosmos, Deep Ocean, Lo-Fi, Focus & Nature"
-    fun speakerBoost(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "مضخم صوت السماعة (+6dB)" else "Loud Speaker Boost (+6dB)"
-    fun speakerBoostDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "يرفع الصوت ويجعله مسموعاً بوضوح على الهاتف" else "Boosts presence & warmth for quiet phone speakers"
-    fun chooseLanguage(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "لغة التطبيق" else "App Language"
-    fun languagePickerTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اختر لغة البدء والاستخدام" else "Select App Language"
-    fun languagePickerDesc(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "اختر لغتك المفضلة من القائمة، وسيتغير التطبيق فوراً" else "Choose your preferred language from the list below"
-    fun emptyTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "محيط هادئ من السكينة" else "A Peaceful Ocean of Quiet"
-    fun emptySubtitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "لا توجد مذكرات في هذه القائمة. اضغط على '+' للبدء بالكتابة مع الموسيقى الهادئة." else "No entries found in this list. Tap the '+' button to begin writing with soothing background music."
-    fun volumePercent(lang: AppLanguage, pct: Int) = if (lang == AppLanguage.ARABIC) "مستوى الصوت: $pct%" else "Ambience Volume: $pct%"
-    fun spaceMusicCategory(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "موسيقى الفضاء والكون" else "Space & Cosmos Music"
-    fun trackCount(lang: AppLanguage, count: Int) = if (lang == AppLanguage.ARABIC) "$count مقطوعات" else "$count tracks"
-    fun notesTab(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "الملاحظات والقوائم" else "Notes & Lists"
-    fun musicPlaylistsTab(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "قوائم الموسيقى" else "Music Playlists"
-    fun playListTitle(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تشغيل القائمة كاملة" else "Play Entire List"
-    fun tracksInList(lang: AppLanguage, count: Int) = if (lang == AppLanguage.ARABIC) "$count مقطوعة موسيقية جاهزة" else "$count cosmic tracks ready"
-    fun quickPlay(lang: AppLanguage) = if (lang == AppLanguage.ARABIC) "تشغيل سريع" else "Quick Play"
+    fun playingNow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().playingNow()
+    fun tapToPlay(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().tapToPlay()
+    fun ambientSoundscapes(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().ambientSoundscapes()
+    fun ambientDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().ambientDesc()
+    fun speakerBoost(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().speakerBoost()
+    fun speakerBoostDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().speakerBoostDesc()
+    fun chooseLanguage(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().chooseLanguage()
+    fun languagePickerTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().languagePickerTitle()
+    fun languagePickerDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().languagePickerDesc()
+    fun emptyTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().emptyTitle()
+    fun emptySubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().emptySubtitle()
+    fun volumePercent(lang: AppLanguage = LocaleManager.currentLanguage.value, pct: Int) = lang.strings().volumePercent(pct)
+    fun spaceMusicCategory(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().spaceMusicCategory()
+    fun trackCount(lang: AppLanguage = LocaleManager.currentLanguage.value, count: Int) = lang.strings().trackCount(count)
+    fun notesTab(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().notesTab()
+    fun musicPlaylistsTab(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().musicPlaylistsTab()
+    fun playListTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().playListTitle()
+    fun tracksInList(lang: AppLanguage = LocaleManager.currentLanguage.value, count: Int) = lang.strings().tracksInList(count)
+    fun quickPlay(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().quickPlay()
+
+    // Monetization & Access
+    fun monetizationTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().monetizationTitle()
+    fun monetizationSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().monetizationSubtitle()
+    fun adFreeStatus(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().adFreeStatus()
+    fun permanentAdFreeActive(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().permanentAdFreeActive()
+    fun adFreeActiveUntil(lang: AppLanguage = LocaleManager.currentLanguage.value, time: String) = lang.strings().adFreeActiveUntil(time)
+    fun standardFreeMode(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().standardFreeMode()
+    fun aiAccessStatus(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiAccessStatus()
+    fun aiAccessActiveUntil(lang: AppLanguage = LocaleManager.currentLanguage.value, time: String, remaining: Int, limit: Int) = lang.strings().aiAccessActiveUntil(time, remaining, limit)
+    fun aiAccessInactive(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiAccessInactive()
+    fun removeAdsHeader(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().removeAdsHeader()
+    fun watchOneAd24h(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().watchOneAd24h()
+    fun watchOneAdDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().watchOneAdDesc()
+    fun watchAdBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().watchAdBtn()
+    fun buyPermanentHeader(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().buyPermanentHeader()
+    fun buyPermanentDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().buyPermanentDesc()
+    fun buyPermanentBtn(lang: AppLanguage = LocaleManager.currentLanguage.value, price: String) = lang.strings().buyPermanentBtn(price)
+    fun aiAccessHeader(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiAccessHeader()
+    fun aiAccessExplanation(lang: AppLanguage = LocaleManager.currentLanguage.value, limit: Int) = lang.strings().aiAccessExplanation(limit)
+    fun aiAdProgress(lang: AppLanguage = LocaleManager.currentLanguage.value, completed: Int, required: Int) = lang.strings().aiAdProgress(completed, required)
+    fun watchAiAdBtn(lang: AppLanguage = LocaleManager.currentLanguage.value, step: Int, total: Int) = lang.strings().watchAiAdBtn(step, total)
+    fun aiUnlockedToast(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().aiUnlockedToast()
+    fun adsDisabledToast(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().adsDisabledToast()
+    fun adUnavailableToast(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().adUnavailableToast()
+    fun dailyAiLimitReached(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().dailyAiLimitReached()
+    fun unlockAiFor24h(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().unlockAiFor24h()
+    fun maybeLater(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().maybeLater()
+
+    // Common Buttons & Dialog Actions
+    fun save(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().save()
+    fun cancel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cancel()
+    fun done(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().done()
+    fun edit(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().edit()
+    fun back(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().back()
+    fun delete(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().delete()
+    fun share(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().share()
+    fun copied(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().copied()
+    fun confirm(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().confirm()
+    fun retry(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().retry()
+    fun ok(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().ok()
+    fun remove(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().remove()
+
+    // List Creation Dialog
+    fun createListTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().createListTitle()
+    fun listNamePlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().listNamePlaceholder()
+    fun chooseIcon(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().chooseIcon()
+
+    // Backup & Export Dialog
+    fun backupTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().backupTitle()
+    fun backupSubtitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().backupSubtitle()
+    fun exportAllJson(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().exportAllJson()
+    fun importJsonPlaceholder(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().importJsonPlaceholder()
+    fun restoreBackupBtn(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().restoreBackupBtn()
+    fun backupExportSuccess(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().backupExportSuccess()
+    fun backupRestoreSuccess(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().backupRestoreSuccess()
+
+    // Writer Tools
+    fun fontSizeLabel(lang: AppLanguage = LocaleManager.currentLanguage.value, sp: Int) = lang.strings().fontSizeLabel(sp)
+    fun lineSpacingLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lineSpacingLabel()
+    fun writerToolsTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().writerToolsTitle()
+    fun paperTextureLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().paperTextureLabel()
+
+    // Voice & Pronunciation
+    fun pronunciationRuleTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().pronunciationRuleTitle()
+    fun wordToReplaceLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().wordToReplaceLabel()
+    fun pronounceAsLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().pronounceAsLabel()
+    fun previewVoice(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().previewVoice()
+
+    // Notifications
+    fun musicChannelName(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().musicChannelName()
+    fun musicChannelDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().musicChannelDesc()
+    fun playbackChannelName(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().playbackChannelName()
+    fun playbackChannelDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().playbackChannelDesc()
+    fun nowPlayingTitle(lang: AppLanguage = LocaleManager.currentLanguage.value, category: String) = lang.strings().nowPlayingTitle(category)
+    fun ambientSynthesizer(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().ambientSynthesizer()
+    fun actionPlay(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().actionPlay()
+    fun actionPause(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().actionPause()
+    fun actionNext(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().actionNext()
+    fun actionPrevious(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().actionPrevious()
+    fun actionStop(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().actionStop()
+    fun statusPlaying(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().statusPlaying()
+    fun statusPaused(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().statusPaused()
+
+    // Google Play Billing
+    fun billingPurchasing(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingPurchasing()
+    fun billingPurchasedSuccess(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingPurchasedSuccess()
+    fun billingPurchaseCancelled(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingPurchaseCancelled()
+    fun billingPurchasePending(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingPurchasePending()
+    fun billingRestoreSuccess(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingRestoreSuccess()
+    fun billingRestoreNoneFound(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingRestoreNoneFound()
+    fun billingError(lang: AppLanguage = LocaleManager.currentLanguage.value, error: String) = lang.strings().billingError(error)
+    fun billingNotAvailable(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().billingNotAvailable()
+
+    // Privacy Policy & Terms
+    fun privacyPolicyTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyPolicyTitle()
+    fun termsOfServiceTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsOfServiceTitle()
+    fun privacyIntro(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyIntro()
+    fun privacyDataCollected(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyDataCollected()
+    fun privacyAdMobSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyAdMobSection()
+    fun privacyBillingSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyBillingSection()
+    fun privacyGeminiAiSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyGeminiAiSection()
+    fun privacyLocalStorageSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyLocalStorageSection()
+    fun privacyRetentionSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyRetentionSection()
+    fun privacyRightsSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyRightsSection()
+    fun privacyChildrenSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyChildrenSection()
+    fun privacyContactSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyContactSection()
+    fun privacyLastUpdated(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().privacyLastUpdated()
+    fun termsUsage(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsUsage()
+    fun termsAiDisclaimer(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsAiDisclaimer()
+    fun termsPurchases(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsPurchases()
+    fun termsRefunds(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsRefunds()
+    fun termsLiability(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsLiability()
+    fun termsContact(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().termsContact()
+    fun viewPrivacyPolicy(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().viewPrivacyPolicy()
+    fun viewTermsOfService(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().viewTermsOfService()
+    fun consentPrivacyOptions(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().consentPrivacyOptions()
+
+    // Content Descriptions
+    fun cdSelected(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdSelected()
+    fun cdPreviewVoice(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdPreviewVoice()
+    fun cdRemoveRule(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdRemoveRule()
+    fun cdSyncStatus(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdSyncStatus()
+    fun cdOfflineReady(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdOfflineReady()
+    fun cdBack(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdBack()
+    fun cdChapters(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdChapters()
+    fun cdNoChapters(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdNoChapters()
+    fun cdMoreOptions(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdMoreOptions()
+    fun cdAddNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdAddNote()
+    fun cdSettings(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdSettings()
 }
 
 @Composable
 fun ProvideAppLanguage(content: @Composable () -> Unit) {
     val currentLang by LocaleManager.currentLanguage.collectAsState()
+    val baseContext = androidx.compose.ui.platform.LocalContext.current
     val layoutDir = if (currentLang.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+    val localizedContext = androidx.compose.runtime.remember(baseContext, currentLang) {
+        try {
+            val locale = currentLang.toJavaLocale()
+            Locale.setDefault(locale)
+            val config = android.content.res.Configuration(baseContext.resources.configuration)
+            config.setLocale(locale)
+            config.setLayoutDirection(locale)
+            baseContext.createConfigurationContext(config)
+        } catch (_: Exception) {
+            baseContext
+        }
+    }
 
     CompositionLocalProvider(
         LocalAppLanguage provides currentLang,
-        LocalLayoutDirection provides layoutDir
+        LocalLayoutDirection provides layoutDir,
+        androidx.compose.ui.platform.LocalContext provides localizedContext
     ) {
         content()
     }

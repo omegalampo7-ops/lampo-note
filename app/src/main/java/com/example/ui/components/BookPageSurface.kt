@@ -312,9 +312,11 @@ fun BookPageSurface(
                 val isSelected = selectedStickerId == sticker.id
                 val def = StickerLibrary.findDefinition(sticker.stickerId)
 
-                // Convert percentage coordinates to pixels
-                val xPos = (sticker.xPercent * pageWidthPx).coerceIn(30f, pageWidthPx - 60f)
-                val yPos = (sticker.yPercent * pageHeightPx).coerceIn(30f, pageHeightPx - 60f)
+                // Convert percentage coordinates to pixels safely
+                val maxX = (pageWidthPx - 60f).coerceAtLeast(30f)
+                val maxY = (pageHeightPx - 60f).coerceAtLeast(30f)
+                val xPos = (sticker.xPercent * pageWidthPx).coerceIn(30f, maxX)
+                val yPos = (sticker.yPercent * pageHeightPx).coerceIn(30f, maxY)
 
                 Box(
                     modifier = Modifier

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Pause
@@ -47,6 +49,11 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +69,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -84,6 +92,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.AmbientTrack
 import com.example.audio.CosmicAudioEngine
+import com.example.focus.FocusTimerManager
+import com.example.focus.TimerState
+import com.example.data.model.FocusMode
+import com.example.ui.AppStrings
 import com.example.book.BookPageThemeData
 import com.example.book.BookPageThemeId
 import com.example.book.BookPageThemeRegistry
@@ -102,25 +114,33 @@ import com.example.data.model.BookChapter
 import com.example.data.model.WritingMetadata
 import com.example.data.model.WritingType
 import com.example.data.model.NoteListEntity
+import com.example.ui.AppLanguage
+import com.example.ui.LocalAppLanguage
 import com.example.ui.components.ListIconHelper
 import com.example.ui.theme.LocalAppTheme
 import java.util.UUID
 
-enum class ToolsSection(val label: String) {
-    CHAPTERS("Chapters"),
-    THEME("Themes"),
-    APPEARANCE("Paper & Font"),
-    STICKERS("Stickers"),
-    WRITING("Writing"),
-    AI("AI Muse"),
-    MUSIC("Atmosphere"),
-    SECURITY("Details"),
-    EXPORT("Export & Read")
+enum class ToolsSection(val labelEn: String, val labelAr: String) {
+    CHAPTERS("Chapters", "الفصول"),
+    THEME("Themes", "السمات"),
+    APPEARANCE("Paper & Font", "الورق والخط"),
+    FOCUS("Focus Sprint", "جلسة تركيز"),
+    VIDEO("Video Story", "فيديو القصة"),
+    STICKERS("Stickers", "الملصقات"),
+    WRITING("Writing", "الكتابة"),
+    AI("AI Muse", "مساعد الذكاء"),
+    MUSIC("Atmosphere", "الأجواء"),
+    SECURITY("Details", "التفاصيل"),
+    EXPORT("Export & Read", "تصدير وقراءة");
+
+    fun getLabel(lang: AppLanguage): String = if (lang == AppLanguage.ARABIC) labelAr else labelEn
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WriterToolsSheet(
+    noteTitle: String = "",
+    noteContent: String = "",
     currentThemeId: String,
     onSelectTheme: (BookPageThemeId) -> Unit,
     customAppearance: PageCustomAppearance,
@@ -141,6 +161,8 @@ fun WriterToolsSheet(
     allLists: List<NoteListEntity>,
     selectedListId: Long,
     onSelectList: (Long) -> Unit,
+    tags: List<String> = emptyList(),
+    onOpenTagPicker: (() -> Unit)? = null,
     // Chapters
     hasChapters: Boolean = false,
     chapters: List<BookChapter> = emptyList(),
@@ -159,11 +181,14 @@ fun WriterToolsSheet(
     onShareImage: () -> Unit = {},
     onExportPdf: () -> Unit = {},
     onExportMarkdown: () -> Unit,
+    // Focus & Pomodoro
+    onOpenPomodoro: (() -> Unit)? = null,
     // Dismiss
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val appTheme = LocalAppTheme.current
+    val currentLang = LocalAppLanguage.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val availableSections = remember(hasChapters) {
@@ -172,6 +197,8 @@ fun WriterToolsSheet(
                 ToolsSection.CHAPTERS,
                 ToolsSection.THEME,
                 ToolsSection.APPEARANCE,
+                ToolsSection.FOCUS,
+                ToolsSection.VIDEO,
                 ToolsSection.STICKERS,
                 ToolsSection.WRITING,
                 ToolsSection.AI,
@@ -180,7 +207,18 @@ fun WriterToolsSheet(
                 ToolsSection.EXPORT
             )
         } else {
-            ToolsSection.entries.filter { it != ToolsSection.CHAPTERS }
+            listOf(
+                ToolsSection.THEME,
+                ToolsSection.APPEARANCE,
+                ToolsSection.FOCUS,
+                ToolsSection.VIDEO,
+                ToolsSection.STICKERS,
+                ToolsSection.WRITING,
+                ToolsSection.AI,
+                ToolsSection.MUSIC,
+                ToolsSection.SECURITY,
+                ToolsSection.EXPORT
+            )
         }
     }
 
@@ -188,6 +226,7 @@ fun WriterToolsSheet(
     var selectedStickerCategory by remember { mutableStateOf(StickerLibrary.categories.first()) }
     var chapterToRename by remember { mutableStateOf<BookChapter?>(null) }
     var renameInput by remember { mutableStateOf("") }
+    var showVideoGeneratorSheet by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -219,7 +258,7 @@ fun WriterToolsSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Writer Tools",
+                        text = if (currentLang == AppLanguage.ARABIC) "أدوات الكاتب" else "Writer Tools",
                         color = appTheme.textPrimaryColor,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -232,7 +271,7 @@ fun WriterToolsSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close tools",
+                        contentDescription = if (currentLang == AppLanguage.ARABIC) "إغلاق الأدوات" else "Close tools",
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(18.dp)
                     )
@@ -259,7 +298,7 @@ fun WriterToolsSheet(
                         modifier = Modifier.testTag("tab_tools_${sec.name.lowercase()}")
                     ) {
                         Text(
-                            text = sec.label,
+                            text = sec.getLabel(currentLang),
                             color = if (isSelected) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor,
                             fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -289,13 +328,13 @@ fun WriterToolsSheet(
                         ) {
                             Column {
                                 Text(
-                                    text = "Story Chapters",
+                                    text = if (currentLang == AppLanguage.ARABIC) "فصول القصة" else "Story Chapters",
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "${chapters.size} chapters in this manuscript",
+                                    text = if (currentLang == AppLanguage.ARABIC) "${chapters.size} فصول في هذه المخطوطة" else "${chapters.size} chapters in this manuscript",
                                     color = appTheme.textMutedColor,
                                     fontSize = 12.sp
                                 )
@@ -304,7 +343,7 @@ fun WriterToolsSheet(
                             Surface(
                                 onClick = {
                                     onAddChapter()
-                                    Toast.makeText(context, "New chapter added", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تمت إضافة فصل جديد" else "New chapter added", Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 color = appTheme.primaryColor.copy(alpha = 0.15f),
@@ -323,7 +362,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Add Chapter",
+                                        text = if (currentLang == AppLanguage.ARABIC) "إضافة فصل" else "Add Chapter",
                                         color = appTheme.primaryColor,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold
@@ -365,8 +404,9 @@ fun WriterToolsSheet(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                                val chPrefix = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
                                                 Text(
-                                                    text = "Ch. ${chapter.number}: ${chapter.title}",
+                                                    text = "$chPrefix ${chapter.number}: ${chapter.title}",
                                                     color = appTheme.textPrimaryColor,
                                                     fontSize = 13.5.sp,
                                                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
@@ -378,7 +418,7 @@ fun WriterToolsSheet(
                                                         color = appTheme.primaryColor,
                                                     ) {
                                                         Text(
-                                                            text = "Active",
+                                                            text = if (currentLang == AppLanguage.ARABIC) "نشط" else "Active",
                                                             color = Color.White,
                                                             fontSize = 9.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -388,8 +428,14 @@ fun WriterToolsSheet(
                                                 }
                                             }
                                             Spacer(modifier = Modifier.height(2.dp))
+                                            val wordsLabel = if (currentLang == AppLanguage.ARABIC) "كلمة" else "words"
+                                            val statusLabel = if (chapter.isCompleted) {
+                                                if (currentLang == AppLanguage.ARABIC) "مكتمل" else "Completed"
+                                            } else {
+                                                if (currentLang == AppLanguage.ARABIC) "مسودة" else "Draft"
+                                            }
                                             Text(
-                                                text = "$chWords words • ${if (chapter.isCompleted) "Completed" else "Draft"}",
+                                                text = "$chWords $wordsLabel • $statusLabel",
                                                 color = appTheme.textMutedColor,
                                                 fontSize = 11.sp
                                             )
@@ -610,8 +656,8 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Line Spacing", color = appTheme.textPrimaryColor, fontSize = 13.sp)
-                            Text(String.format("%.1fx", customAppearance.lineSpacingMultiplier), color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.lineSpacingLabel(), color = appTheme.textPrimaryColor, fontSize = 13.sp)
+                            Text(String.format(java.util.Locale.US, "%.1fx", customAppearance.lineSpacingMultiplier), color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = customAppearance.lineSpacingMultiplier,
@@ -686,6 +732,277 @@ fun WriterToolsSheet(
                                 onCheckedChange = { onUpdateAppearance(customAppearance.copy(showPageNumber = it)) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = appTheme.primaryColor)
                             )
+                        }
+                    }
+
+                    ToolsSection.FOCUS -> {
+                        // Focus & Pomodoro Section
+                        val timerState by FocusTimerManager.timerState.collectAsState()
+                        val focusMode by FocusTimerManager.focusMode.collectAsState()
+                        val secondsRemaining by FocusTimerManager.secondsRemaining.collectAsState()
+                        val totalSeconds by FocusTimerManager.totalSeconds.collectAsState()
+                        val wordsAdded by FocusTimerManager.wordsAdded.collectAsState()
+                        val selectedTrack by FocusTimerManager.selectedTrack.collectAsState()
+                        val autoPlaySoundscape by FocusTimerManager.autoPlaySoundscape.collectAsState()
+                        val isAudioPlaying by audioEngine.isPlaying.collectAsState()
+                        val currentVolume by audioEngine.volume.collectAsState()
+
+                        val modeColor = when (focusMode) {
+                            FocusMode.WORK -> Color(0xFFFF5252)
+                            FocusMode.SHORT_BREAK -> Color(0xFF00E676)
+                            FocusMode.LONG_BREAK -> Color(0xFF00B0FF)
+                        }
+
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "مؤقت التركيز والأجواء الصوتية" else "Pomodoro Focus & Atmosphere",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC)
+                                "اكتب بدون مشتتات مع مزامنة الخلفيات الصوتية التأملية التلقائية"
+                            else
+                                "Dedicate uninterrupted writing sessions with synchronized ambient soundscapes",
+                            color = appTheme.textMutedColor,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
+
+                        // Mode Selector Tabs
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(appTheme.cardColor)
+                                .border(1.dp, appTheme.cardBorderColor, RoundedCornerShape(12.dp))
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            FocusMode.values().forEach { mode ->
+                                val isSelected = focusMode == mode
+                                val mColor = when (mode) {
+                                    FocusMode.WORK -> Color(0xFFFF5252)
+                                    FocusMode.SHORT_BREAK -> Color(0xFF00E676)
+                                    FocusMode.LONG_BREAK -> Color(0xFF00B0FF)
+                                }
+                                Surface(
+                                    onClick = {
+                                        FocusTimerManager.startSession(
+                                            mode = mode,
+                                            minutes = mode.defaultMinutes,
+                                            noteTitle = noteTitle,
+                                            audioEngine = audioEngine,
+                                            context = context
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (isSelected) mColor.copy(alpha = 0.22f) else Color.Transparent,
+                                    border = if (isSelected) BorderStroke(1.dp, mColor) else null,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) mode.titleAr else mode.titleEn,
+                                        color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        modifier = Modifier.padding(vertical = 7.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Timer Display Card
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                            border = BorderStroke(1.5.dp, modeColor.copy(alpha = 0.6f))
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                val mins = secondsRemaining / 60
+                                val secs = secondsRemaining % 60
+                                val formatted = "%02d:%02d".format(mins, secs)
+
+                                Text(
+                                    text = formatted,
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 38.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontFamily = FontFamily.Monospace
+                                )
+
+                                val statusLabel = when (timerState) {
+                                    TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "جاهز للبدء" else "Ready to start"
+                                    TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "جلسة تركيز نشطة..." else "Flow active..."
+                                    TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "متوقف مؤقتاً" else "Paused"
+                                    TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "اكتملت الجلسة! 🎉" else "Session completed! 🎉"
+                                }
+
+                                Text(
+                                    text = statusLabel,
+                                    color = modeColor,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                if (focusMode == FocusMode.WORK && wordsAdded > 0) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "+$wordsAdded words written",
+                                        color = appTheme.primaryColor,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Controls
+                                Row(
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    IconButton(
+                                        onClick = { FocusTimerManager.stopSession(audioEngine) },
+                                        modifier = Modifier.size(38.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Refresh,
+                                            contentDescription = "Reset",
+                                            tint = appTheme.textMutedColor,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(12.dp))
+
+                                    Button(
+                                        onClick = {
+                                            when (timerState) {
+                                                TimerState.RUNNING -> FocusTimerManager.pauseSession(audioEngine)
+                                                TimerState.PAUSED -> FocusTimerManager.resumeSession(audioEngine)
+                                                TimerState.IDLE, TimerState.FINISHED -> {
+                                                    FocusTimerManager.startSession(
+                                                        mode = focusMode,
+                                                        minutes = (totalSeconds / 60).coerceAtLeast(1),
+                                                        noteTitle = noteTitle,
+                                                        audioEngine = audioEngine,
+                                                        context = context
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = modeColor),
+                                        shape = RoundedCornerShape(20.dp),
+                                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (timerState == TimerState.RUNNING) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = when (timerState) {
+                                                TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "إيقاف مؤقت" else "Pause"
+                                                TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "استئناف" else "Resume"
+                                                TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "بدء الجلسة" else "Start"
+                                                TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "تكرار" else "Restart"
+                                            },
+                                            color = Color.White,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(12.dp))
+
+                                    if (onOpenPomodoro != null) {
+                                        Surface(
+                                            onClick = onOpenPomodoro,
+                                            shape = RoundedCornerShape(20.dp),
+                                            color = appTheme.primaryColor.copy(alpha = 0.15f),
+                                            border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.5f))
+                                        ) {
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) "توسيع" else "Expand",
+                                                color = appTheme.primaryColor,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Soundscape selection
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "مزامنة الصوت المحيطي" else "Ambient Soundscape Sync",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        val focusTracks = listOf(
+                            AmbientTrack.THETA_DRONE,
+                            AmbientTrack.GAMMA_CONCENTRATION,
+                            AmbientTrack.SOLFEGGIO_528,
+                            AmbientTrack.ALPHA_CALM_10HZ,
+                            AmbientTrack.ZEN_MONASTERY,
+                            AmbientTrack.RAINY_WINDOW,
+                            AmbientTrack.INTERSTELLAR_DRIFT
+                        )
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(focusTracks) { track ->
+                                val isTrackActive = selectedTrack == track
+                                Surface(
+                                    onClick = {
+                                        FocusTimerManager.setTrack(track, audioEngine)
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isTrackActive) appTheme.primaryColor.copy(alpha = 0.22f) else appTheme.cardColor,
+                                    border = BorderStroke(1.dp, if (isTrackActive) appTheme.primaryColor else appTheme.cardBorderColor)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = ListIconHelper.getIcon(track.icon),
+                                            contentDescription = null,
+                                            tint = if (isTrackActive) appTheme.primaryColor else appTheme.textMutedColor,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = track.title,
+                                            color = if (isTrackActive) appTheme.primaryColor else appTheme.textPrimaryColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (isTrackActive) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -1150,13 +1467,21 @@ fun WriterToolsSheet(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(
-                                            text = if (isLocked) "Private Vault Locked" else "Public Page",
+                                            text = if (isLocked) {
+                                                if (currentLang == AppLanguage.ARABIC) "خزينة خاصة مقفلة" else "Private Vault Locked"
+                                            } else {
+                                                if (currentLang == AppLanguage.ARABIC) "صفحة عامة" else "Public Page"
+                                            },
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            text = if (isLocked) "Requires PIN to open" else "Unlocked",
+                                            text = if (isLocked) {
+                                                if (currentLang == AppLanguage.ARABIC) "تتطلب رمز PIN للفتح" else "Requires PIN to open"
+                                            } else {
+                                                if (currentLang == AppLanguage.ARABIC) "مفتوحة" else "Unlocked"
+                                            },
                                             color = appTheme.textMutedColor,
                                             fontSize = 11.sp
                                         )
@@ -1174,7 +1499,12 @@ fun WriterToolsSheet(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         // Mood selection
-                        Text("Mood Tag", color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "وسم المزاج" else "Mood Tag",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1183,6 +1513,17 @@ fun WriterToolsSheet(
                         ) {
                             listOf("Deep Calm", "Inspired", "Cosmic Wonder", "Flow", "Night Zen").forEach { m ->
                                 val isSelected = currentMood == m
+                                val moodLabel = if (currentLang == AppLanguage.ARABIC) {
+                                    when (m) {
+                                        "Deep Calm" -> "هدوء"
+                                        "Inspired" -> "إلهام"
+                                        "Cosmic Wonder" -> "دهشة"
+                                        "Flow" -> "تدفق"
+                                        "Night Zen" -> "تأمل"
+                                        else -> m
+                                    }
+                                } else m
+
                                 Surface(
                                     onClick = { onSelectMood(m) },
                                     shape = RoundedCornerShape(10.dp),
@@ -1191,7 +1532,7 @@ fun WriterToolsSheet(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = m,
+                                        text = moodLabel,
                                         color = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
                                         fontSize = 10.sp,
                                         modifier = Modifier.padding(vertical = 6.dp),
@@ -1204,7 +1545,12 @@ fun WriterToolsSheet(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         // Notebook / List Assignment
-                        Text("Notebook Collection", color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "مجموعة الدفاتر" else "Notebook Collection",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                         LazyRow(
                             modifier = Modifier.padding(vertical = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1229,9 +1575,69 @@ fun WriterToolsSheet(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = listEntity.name,
+                                            text = ListIconHelper.getLocalizedListName(listEntity.name, currentLang),
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 11.5.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Tags & Categorization
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (currentLang == AppLanguage.ARABIC) "وسوم الملاحظة" else "Note Tags",
+                                color = appTheme.textPrimaryColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+
+                            if (onOpenTagPicker != null) {
+                                TextButton(
+                                    onClick = onOpenTagPicker,
+                                    modifier = Modifier.testTag("btn_sheet_edit_tags")
+                                ) {
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "تعديل الوسوم" else "Edit Tags",
+                                        color = appTheme.primaryColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
+                        if (tags.isEmpty()) {
+                            Text(
+                                text = if (currentLang == AppLanguage.ARABIC) "لا توجد وسوم مرتبطة بهذه الملاحظة بعد" else "No tags linked to this note yet",
+                                color = appTheme.textMutedColor,
+                                fontSize = 11.5.sp,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        } else {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            ) {
+                                items(tags) { t ->
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = appTheme.accentColor.copy(alpha = 0.16f),
+                                        border = BorderStroke(0.8.dp, appTheme.accentColor.copy(alpha = 0.5f))
+                                    ) {
+                                        Text(
+                                            text = "#$t",
+                                            color = appTheme.accentColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
                                 }
@@ -1242,13 +1648,13 @@ fun WriterToolsSheet(
                     ToolsSection.EXPORT -> {
                         // 8. Reader Mode & Export
                         Text(
-                            text = "Reader Mode & Publishing",
+                            text = if (currentLang == AppLanguage.ARABIC) "وضع القراءة والنشر" else "Reader Mode & Publishing",
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Read with voice narrator or export your work",
+                            text = if (currentLang == AppLanguage.ARABIC) "اقرأ بصوت الراوي الذكي أو صدّر عملك" else "Read with voice narrator or export your work",
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -1272,7 +1678,7 @@ fun WriterToolsSheet(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Open in Book Reader Mode",
+                                text = if (currentLang == AppLanguage.ARABIC) "فتح في وضع قارئ الكتب" else "Open in Book Reader Mode",
                                 color = if (appTheme.isLight) Color.White else appTheme.backgroundColor,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold
@@ -1305,7 +1711,11 @@ fun WriterToolsSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Share Text", color = appTheme.textPrimaryColor, fontSize = 12.sp)
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "مشاركة النص" else "Share Text",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 12.sp
+                                    )
                                 }
                             }
 
@@ -1332,7 +1742,11 @@ fun WriterToolsSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Page Image", color = appTheme.textPrimaryColor, fontSize = 12.sp)
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "صورة الصفحة" else "Page Image",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 12.sp
+                                    )
                                 }
                             }
                         }
@@ -1366,7 +1780,11 @@ fun WriterToolsSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Export PDF", color = appTheme.textPrimaryColor, fontSize = 12.sp)
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "تصدير PDF" else "Export PDF",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 12.sp
+                                    )
                                 }
                             }
 
@@ -1390,7 +1808,182 @@ fun WriterToolsSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Markdown", color = appTheme.textPrimaryColor, fontSize = 12.sp)
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "تصدير Markdown" else "Markdown",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Video Generator Launcher in Export
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showVideoGeneratorSheet = true }
+                                .testTag("btn_export_generate_video"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                            border = BorderStroke(1.dp, Brush.horizontalGradient(listOf(appTheme.accentColor.copy(alpha = 0.8f), appTheme.primaryColor.copy(alpha = 0.8f))))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .background(appTheme.accentColor.copy(alpha = 0.2f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.MovieCreation,
+                                        contentDescription = null,
+                                        tint = appTheme.accentColor,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "🎬 توليد فيديو القصة" else "🎬 Generate Story Video",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 13.5.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "إنشاء عرض سينمائي متحرك يعرض ما كتبته مع الموسيقى" else "Create animated presentation of what you wrote with music",
+                                        color = appTheme.textMutedColor,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    ToolsSection.VIDEO -> {
+                        // Dedicated Video Generator Section
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "توليد فيديو القصة والملاحظة" else "Story Video Generator",
+                            color = appTheme.textPrimaryColor,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "عرض ما كتبته في فيديو متحرك مع أبعاد متعددة وموسيقى تأملية" else "Present what you wrote in an animated video with custom aspect ratios & music",
+                            color = appTheme.textMutedColor,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
+
+                        // Live Manuscript Preview Card
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showVideoGeneratorSheet = true }
+                                .testTag("card_tools_video_generator"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF030712)),
+                            border = BorderStroke(1.5.dp, Brush.horizontalGradient(listOf(appTheme.accentColor, appTheme.primaryColor)))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(42.dp)
+                                                .clip(CircleShape)
+                                                .background(appTheme.accentColor.copy(alpha = 0.25f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.MovieCreation,
+                                                contentDescription = null,
+                                                tint = appTheme.accentColor,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column {
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) "استوديو توليد الفيديو المتحرك" else "Animated Story Video Studio",
+                                                color = Color.White,
+                                                fontSize = 14.5.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) "عرض ما كتبته كلمة بكلمة مع مؤثرات سينمائية" else "Animates your written words with cinematic motion",
+                                                color = Color.White.copy(alpha = 0.65f),
+                                                fontSize = 11.sp
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                // Mini Preview Screen of What was Written
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color(0xFF0A1128),
+                                    border = BorderStroke(1.dp, appTheme.accentColor.copy(alpha = 0.35f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(12.dp)
+                                    ) {
+                                        val displayTitle = if (noteTitle.isNotBlank()) noteTitle else {
+                                            if (currentLang == AppLanguage.ARABIC) "ملاحظة جديدة" else "Untitled Story"
+                                        }
+                                        val displaySample = if (noteContent.isNotBlank()) {
+                                            if (noteContent.length > 90) noteContent.take(90) + "..." else noteContent
+                                        } else {
+                                            if (currentLang == AppLanguage.ARABIC) "صفحة هادئة تروي أفكاراً عميقة وتأملات خيالية..." else "A calm page capturing deep thoughts and imaginations..."
+                                        }
+
+                                        Text(
+                                            text = "🎬 $displayTitle",
+                                            color = appTheme.primaryColor,
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = "$displaySample ▌",
+                                            color = Color.White.copy(alpha = 0.9f),
+                                            fontSize = 12.sp,
+                                            lineHeight = 17.sp,
+                                            fontFamily = FontFamily.Serif
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                Button(
+                                    onClick = { showVideoGeneratorSheet = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = appTheme.accentColor),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("btn_open_video_generator")
+                                ) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "توليد وعرض فيديو القصة الآن" else "Generate & Preview Story Video Now",
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }
@@ -1400,16 +1993,35 @@ fun WriterToolsSheet(
         }
     }
 
+    // Video Generator Sheet
+    if (showVideoGeneratorSheet) {
+        VideoGeneratorSheet(
+            noteTitle = noteTitle,
+            noteContent = noteContent,
+            writingType = writingType,
+            chapters = chapters,
+            audioEngine = audioEngine,
+            onDismiss = { showVideoGeneratorSheet = false }
+        )
+    }
+
     // Rename Chapter Dialog
     if (chapterToRename != null) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { chapterToRename = null },
-            title = { Text("Rename Chapter", color = appTheme.textPrimaryColor) },
+            title = {
+                Text(
+                    text = if (currentLang == AppLanguage.ARABIC) "إعادة تسمية الفصل" else "Rename Chapter",
+                    color = appTheme.textPrimaryColor
+                )
+            },
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = renameInput,
                     onValueChange = { renameInput = it },
-                    label = { Text("Chapter Title") },
+                    label = {
+                        Text(if (currentLang == AppLanguage.ARABIC) "عنوان الفصل" else "Chapter Title")
+                    },
                     singleLine = true
                 )
             },
@@ -1421,12 +2033,18 @@ fun WriterToolsSheet(
                     }
                     chapterToRename = null
                 }) {
-                    Text("Save", color = appTheme.primaryColor)
+                    Text(
+                        text = if (currentLang == AppLanguage.ARABIC) "حفظ" else "Save",
+                        color = appTheme.primaryColor
+                    )
                 }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { chapterToRename = null }) {
-                    Text("Cancel", color = appTheme.textMutedColor)
+                    Text(
+                        text = if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel",
+                        color = appTheme.textMutedColor
+                    )
                 }
             }
         )

@@ -1,0 +1,224 @@
+package com.example.monetization
+
+import android.app.Activity
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+sealed class BillingState {
+    object Idle : BillingState()
+    object Loading : BillingState()
+    object Available : BillingState()
+    object Purchasing : BillingState()
+    object Purchased : BillingState()
+    data class Error(val message: String) : BillingState()
+}
+
+/**
+ * Real production Google Play Billing Manager.
+ * Connects to Google Play BillingClient, queries purchases on startup,
+ * acknowledges non-consumable licenses, handles pending purchases,
+ * and maintains reactive ad-free entitlement.
+ */
+object BillingManager : PurchasesUpdatedListener, BillingClientStateListener {
+
+    private const val PREFS_NAME = "lampo_billing_cache"
+    private const val KEY_CACHED_PERMANENT_AD_FREE = "cached_permanent_ad_free"
+
+    private lateinit var appContext: Context
+    private lateinit var prefs: SharedPreferences
+    private var billingClient: BillingClient? = null
+
+    private val _billingState = MutableStateFlow<BillingState>(BillingState.Idle)
+    val billingState: StateFlow<BillingState> = _billingState.asStateFlow()
+
+    private val _isPermanentlyAdFree = MutableStateFlow(false)
+    val isPermanentlyAdFree: StateFlow<Boolean> = _isPermanentlyAdFree.asStateFlow()
+
+    private var permanentProductDetails: ProductDetails? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var retryCount = 0
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+        prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+        // Read cached entitlement as fallback during offline startup
+        _isPermanentlyAdFree.value = prefs.getBoolean(KEY_CACHED_PERMANENT_AD_FREE, false)
+
+        val pendingPurchasesParams = PendingPurchasesParams.newBuilder()
+            .enableOneTimeProducts()
+            .build()
+
+        billingClient = BillingClient.newBuilder(appContext)
+            .setListener(this)
+            .enablePendingPurchases(pendingPurchasesParams)
+            .build()
+
+        startConnection()
+    }
+
+    fun startConnection() {
+        billingClient?.startConnection(this)
+    }
+
+    override fun onBillingSetupFinished(billingResult: BillingResult) {
+        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            retryCount = 0
+            queryPurchases()
+            queryProductDetails()
+        } else {
+            _billingState.value = BillingState.Error(billingResult.debugMessage)
+        }
+    }
+
+    override fun onBillingServiceDisconnected() {
+        if (retryCount < 3) {
+            retryCount++
+            mainHandler.postDelayed({ startConnection() }, 2000L * retryCount)
+        }
+    }
+
+    /**
+     * Queries existing active purchases from Google Play (Source of Truth).
+     */
+    fun queryPurchases() {
+        val client = billingClient ?: return
+        if (!client.isReady) return
+
+        val params = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+
+        client.queryPurchasesAsync(params) { billingResult, purchasesList ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                processPurchases(purchasesList)
+            }
+        }
+    }
+
+    private fun queryProductDetails() {
+        val client = billingClient ?: return
+        if (!client.isReady) return
+
+        val productList = listOf(
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(MonetizationConfig.SKU_PERMANENT_REMOVE_ADS)
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+        )
+
+        val params = QueryProductDetailsParams.newBuilder()
+            .setProductList(productList)
+            .build()
+
+        client.queryProductDetailsAsync(params) { billingResult, queryProductDetailsList ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                permanentProductDetails = queryProductDetailsList.firstOrNull()
+                if (_billingState.value !is BillingState.Purchased) {
+                    _billingState.value = BillingState.Available
+                }
+            }
+        }
+    }
+
+    override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
+        when (billingResult.responseCode) {
+            BillingClient.BillingResponseCode.OK -> {
+                if (purchases != null) {
+                    processPurchases(purchases)
+                }
+            }
+            BillingClient.BillingResponseCode.USER_CANCELED -> {
+                _billingState.value = BillingState.Available
+            }
+            else -> {
+                _billingState.value = BillingState.Error(billingResult.debugMessage)
+            }
+        }
+    }
+
+    private fun processPurchases(purchases: List<Purchase>) {
+        var foundPurchased = false
+
+        for (purchase in purchases) {
+            if (purchase.products.contains(MonetizationConfig.SKU_PERMANENT_REMOVE_ADS)) {
+                if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                    foundPurchased = true
+                    if (!purchase.isAcknowledged) {
+                        acknowledgePurchase(purchase)
+                    }
+                }
+            }
+        }
+
+        updateAdFreeState(foundPurchased)
+    }
+
+    private fun acknowledgePurchase(purchase: Purchase) {
+        val client = billingClient ?: return
+        val params = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+
+        client.acknowledgePurchase(params) { result ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                updateAdFreeState(true)
+            }
+        }
+    }
+
+    private fun updateAdFreeState(isPurchased: Boolean) {
+        _isPermanentlyAdFree.value = isPurchased
+        prefs.edit().putBoolean(KEY_CACHED_PERMANENT_AD_FREE, isPurchased).apply()
+        _billingState.value = if (isPurchased) BillingState.Purchased else BillingState.Available
+        MonetizationManager.restoreAndRefreshState()
+    }
+
+    /**
+     * Launches the native Google Play purchase flow for "remove_ads_permanently".
+     */
+    fun launchPurchaseFlow(activity: Activity): Boolean {
+        val client = billingClient ?: return false
+        val details = permanentProductDetails ?: return false
+
+        val productDetailsParamsList = listOf(
+            BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(details)
+                .build()
+        )
+
+        val flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(productDetailsParamsList)
+            .build()
+
+        _billingState.value = BillingState.Purchasing
+        val result = client.launchBillingFlow(activity, flowParams)
+        return result.responseCode == BillingClient.BillingResponseCode.OK
+    }
+
+    /**
+     * Restores purchases on-demand from Settings.
+     */
+    fun restorePurchases(onResult: (Boolean) -> Unit) {
+        queryPurchases()
+        mainHandler.postDelayed({
+            onResult(_isPermanentlyAdFree.value)
+        }, 1000L)
+    }
+}

@@ -232,14 +232,88 @@ object OfflinePrompts {
                 "تجدد", "يقين", "أمان", "سلام داخلي", "امتنان", "رحمة", "نقاء سريرة",
                 "صفاء الذهن", "شكر", "انشراح", "استقرار", "نور الهدوء", "بركة", "وعي"
             )
+        ),
+
+        // 10. JAPANESE CELESTIAL & DEEP REFLECTIONS (宇宙と深海の静寂)
+        WritingPrompt(
+            category = "Cosmic & Sci-Fi Stories",
+            title = "星屑のアーカイブ",
+            promptText = "土星の環を周回する孤独な観測船の記録官。深宇宙のノイズの中から、突如として澄み切った和音の周波数が響き始めます。",
+            starterSentence = "土星の氷の環が静かに唸りを上げる中、第三太陽周期の幕開けとともに沈黙は純粋な光の音へと変わった。",
+            inspiringVocabulary = listOf(
+                "星屑", "星雲", "特異点", "恒星間", "星座", "事象の地平線", "共鳴",
+                "重力レンズ", "パルサー", "超新星", "観測所", "軌道", "永遠", "静寂"
+            )
+        ),
+        WritingPrompt(
+            category = "Deep Ocean Reflections",
+            title = "マリアナ海溝の聖域",
+            promptText = "太陽光が一切届かない深海一万メートル。生命は光を待つのではなく、自らの身体から幻想的な生物発光を放ちます。この静寂があなたの心に語りかけるものは何ですか？",
+            starterSentence = "水面下万尋の深淵において、光は与えられるものではなく、内なる生命から紡ぎ出されるものだった。",
+            inspiringVocabulary = listOf(
+                "深海", "生物発光", "静寂", "深流", "無重力", "透明感", "聖域",
+                "波紋", "安らぎ", "瞑想", "平穏", "内省", "深淵", "生命"
+            )
+        ),
+        WritingPrompt(
+            category = "Midnight Journal & Peace",
+            title = "真夜中の静寂が囁くこと",
+            promptText = "世界の物音がすべて鎮まった真夜中。誰かに見せるための言葉を脱ぎ捨てたとき、あなたの心の一番奥に残る静かな真実は何でしょうか。",
+            starterSentence = "午前二時の静まり返った部屋で、心は繕うことをやめ、ありのままの想いを静かに語り始めた。",
+            inspiringVocabulary = listOf(
+                "静寂", "素直", "真実", "真夜中", "灯火", "休息", "癒やし",
+                "安らぎ", "感謝", "調和", "温もり", "平穏", "希望"
+            )
+        ),
+
+        // 11. GERMAN COSMIC & CONTEMPLATIVE PROMPTS (Kosmische & Tiefgründige Reflexionen)
+        WritingPrompt(
+            category = "Cosmic & Sci-Fi Stories",
+            title = "Das Sternenstaub-Archiv",
+            promptText = "Als einsamer Chronist auf einem orbitalen Observatorium an den Ringen des Saturns empfangen Sie mitten im kosmischen Rauschen eine klare harmonische Frequenz.",
+            starterSentence = "Die eisigen Ringe des Saturns summten leise, als das Schweigen des Weltraums in einen leuchtenden Klang überging.",
+            inspiringVocabulary = listOf(
+                "Sternenstaub", "Nebel", "Singularität", "Interstellar", "Sternbild",
+                "Ereignishorizont", "Resonanz", "Supernova", "Umlaufbahn", "Ewigkeit", "Stille"
+            )
+        ),
+        WritingPrompt(
+            category = "Deep Ocean Reflections",
+            title = "Die Stille des Marianengrabens",
+            promptText = "Elf Kilometer unter der Meeresoberfläche, wo kein Sonnenstrahl je hinreichte, erzeugt das Leben sein eigenes Licht durch Biolumineszenz. Was verrät Ihnen diese Tiefe über Ihre innere Ruhe?",
+            starterSentence = "Tausende Meter unter der Meeresoberfläche wurde das Licht nicht empfangen – es entsprang aus dem tiefsten Inneren.",
+            inspiringVocabulary = listOf(
+                "Biolumineszenz", "Tiefsee", "Stille", "Klarheit", "Zuflucht",
+                "Schwerelosigkeit", "Meeresströmung", "Einklang", "Tiefe", "Ruhe", "Gelassenheit"
+            )
+        ),
+        WritingPrompt(
+            category = "Midnight Journal & Peace",
+            title = "Was die mitternächtliche Stille flüstert",
+            promptText = "In der absoluten Stille der späten Nacht, wenn die Welt zur Ruhe gekommen ist: Welche stille Wahrheit bleibt in Ihrem Herzen zurück?",
+            starterSentence = "In der Stille um zwei Uhr nachts schweigen die Zweifel des Tages, und die Seele beginnt wieder ruhig zu atmen.",
+            inspiringVocabulary = listOf(
+                "Stille", "Aufrichtigkeit", "Wahrheit", "Mitternacht", "Kerzenlicht",
+                "Geborgenheit", "Ruhe", "Geduld", "Gelassenheit", "Frieden", "Dankbarkeit"
+            )
         )
     )
 
-    fun getRandomPrompt(category: String? = null): WritingPrompt {
+    fun getRandomPrompt(category: String? = null, lang: com.example.ui.AppLanguage? = null): WritingPrompt {
+        val targetLang = lang ?: com.example.ui.LocaleManager.currentLanguage.value
+        val langMatched = when (targetLang) {
+            com.example.ui.AppLanguage.ARABIC -> allPrompts.filter { it.title.any { c -> c in '\u0600'..'\u06FF' } }
+            com.example.ui.AppLanguage.JAPANESE -> allPrompts.filter { it.title.any { c -> c in '\u3040'..'\u30FF' || c in '\u4E00'..'\u9FFF' } }
+            com.example.ui.AppLanguage.GERMAN -> allPrompts.filter { it.title.startsWith("Das ") || it.title.startsWith("Die ") || it.title.startsWith("Was ") }
+            else -> allPrompts.filter { !it.title.any { c -> c in '\u0600'..'\u06FF' || c in '\u3040'..'\u30FF' || c in '\u4E00'..'\u9FFF' } && !it.title.startsWith("Das ") && !it.title.startsWith("Die ") && !it.title.startsWith("Was ") }
+        }
+
+        val pool = if (langMatched.isNotEmpty()) langMatched else allPrompts
         val filtered = if (category != null && category != "All") {
-            allPrompts.filter { it.category == category }
+            val byCat = pool.filter { it.category == category }
+            if (byCat.isNotEmpty()) byCat else allPrompts.filter { it.category == category }
         } else {
-            allPrompts
+            pool
         }
         return if (filtered.isNotEmpty()) {
             filtered[Random.nextInt(filtered.size)]
@@ -278,7 +352,8 @@ class GeminiWritingAssistant {
         val safeContent = currentContent.ifBlank { if (isArabic) "البداية في فضاء الأفكار الهادئة." else "A quiet thought drifting through space." }
 
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
-            return@withContext getOfflineSuggestion(mode, isArabic, safeTitle, safeContent)
+            val currentLang = com.example.ui.LocaleManager.currentLanguage.value
+            return@withContext getOfflineFallback(mode, currentLang, safeTitle, safeContent)
         }
 
         try {
@@ -322,10 +397,11 @@ class GeminiWritingAssistant {
                 }
             }
 
-            val langDirective = if (isArabic) {
-                "Language requirement: Respond entirely in high-level, elegant Modern Standard Arabic (العربية الفصحى)."
-            } else {
-                "Language requirement: Respond in English with exquisite prose and rich vocabulary."
+            val langDirective = when (com.example.ui.LocaleManager.currentLanguage.value) {
+                com.example.ui.AppLanguage.ARABIC -> "Language requirement: Respond entirely in high-level, elegant Modern Standard Arabic (العربية الفصحى). Do not use English."
+                com.example.ui.AppLanguage.JAPANESE -> "Language requirement: Respond entirely in natural, expressive Japanese (日本語) using kanji/kana and Japanese punctuation (。、「」). Do not use English."
+                com.example.ui.AppLanguage.GERMAN -> "Language requirement: Respond entirely in elegant German (Deutsch) with proper capitalization and grammar. Do not use English."
+                else -> "Language requirement: Respond in English with exquisite prose and rich vocabulary."
             }
 
             val prompt = """
@@ -345,24 +421,26 @@ class GeminiWritingAssistant {
             """.trimIndent()
 
             val response = callGemini(apiKey, prompt)
+            val currentLang = com.example.ui.LocaleManager.currentLanguage.value
             if (response.isNotBlank()) {
                 response
             } else {
-                getOfflineSuggestion(mode, isArabic, safeTitle, safeContent)
+                getOfflineFallback(mode, currentLang, safeTitle, safeContent)
             }
         } catch (e: Exception) {
-            getOfflineSuggestion(mode, isArabic, safeTitle, safeContent)
+            val currentLang = com.example.ui.LocaleManager.currentLanguage.value
+            getOfflineFallback(mode, currentLang, safeTitle, safeContent)
         }
     }
 
-    private fun getOfflineSuggestion(
+    private fun getOfflineFallback(
         mode: AiSuggestionMode,
-        isArabic: Boolean,
+        lang: com.example.ui.AppLanguage,
         title: String,
         content: String
     ): String {
-        return if (isArabic) {
-            when (mode) {
+        return when (lang) {
+            com.example.ui.AppLanguage.ARABIC -> when (mode) {
                 AiSuggestionMode.FINISH_NOTE ->
                     "وهكذا تستقر الأفكار في سكونها الأخير، كرسالة أودعت في زجاجة بلورية لتطفو فوق أمواج المحيط السرمدي. في هذه النهاية، نجد أن ما سُطر لم يكن مجرد كلمات، بل كان نوراً ينبثق من أعماق القلب ليبقى ثابتاً في ذاكرة الزمن."
                 AiSuggestionMode.EXPAND_CONTENT ->
@@ -372,8 +450,27 @@ class GeminiWritingAssistant {
                 AiSuggestionMode.CUSTOM_PROMPT ->
                     "ومع تدفق الكلمات برقة، اتسعت الرؤية لتكشف عن معانٍ جديدة كانت تختبئ خلف الصمت، كأن النجوم نفسها قد أضاءت هذا المسار ببريقها الهادئ."
             }
-        } else {
-            when (mode) {
+            com.example.ui.AppLanguage.JAPANESE -> when (mode) {
+                AiSuggestionMode.FINISH_NOTE ->
+                    "こうして思考は深海の静寂へと静かに錨を下ろします。ここに記された言葉は一過性の思いつきではなく、記憶の空に刻まれた星座のようなもの。真の安らぎとは急ぐことではなく、この瞬間に身を委ねることで見出されるのです。"
+                AiSuggestionMode.EXPAND_CONTENT ->
+                    "行間にはまだ語り尽くせぬ豊かな深みが秘められています。宇宙の静けさと波の満ち引きが重なり合う場所で、どんな迷いの中にも見えざる確信が宿っています。判断を手放し、自らの内なる直感が照らし出す地平線へ歩みを進めましょう。"
+                AiSuggestionMode.KEY_IDEAS ->
+                    "• 静寂を新たな発想の源泉として掘り下げる。\n• 深海の底知れぬ静けさと、折れない内面の強さを結びつける。\n• 慌ただしい日常の喧騒と、悠久の宇宙の時間スケールを対比させる。\n• この着想を日々の心を整える言葉として位置付ける。"
+                AiSuggestionMode.CUSTOM_PROMPT ->
+                    "この静かなサンクチュアリの中で、思考は星雲のようにやわらかく広がり、言葉となって形作られるのを待っています。"
+            }
+            com.example.ui.AppLanguage.GERMAN -> when (mode) {
+                AiSuggestionMode.FINISH_NOTE ->
+                    "Und so kommen die Gedanken sanft zur Ruhe wie ein Anker im tiefen Ozean. Was hier geschrieben steht, ist keine flüchtige Regung mehr, sondern ein bleibendes Sternbild der Erinnerung – ein Beweis dafür, dass innerer Friede im Innehalten liegt."
+                AiSuggestionMode.EXPAND_CONTENT ->
+                    "Unter jeder Zeile verbirgt sich eine tiefere Schicht, wo die Einsamkeit des Weltraums auf den ruhigen Rhythmus der Wellen trifft. Mit jedem geschriebenen Gedanken wird deutlich: Wahre Klarheit verlangt keine Eile, sondern achtsames Beobachten und Vertrauen in die innere Stimme."
+                AiSuggestionMode.KEY_IDEAS ->
+                    "• Die Stille als Fundament für kreative Durchbrüche erforschen.\n• Die Tiefe des Ozeans mit innerer emotionaler Widerstandskraft verbinden.\n• Die Flüchtigkeit des Alltags der zeitlosen Geduld des Kosmos gegenüberstellen.\n• Den Kern dieser Notiz als stärkenden Leitsatz für den Alltag formulieren."
+                AiSuggestionMode.CUSTOM_PROMPT ->
+                    "In dieser stillen Zuflucht entfalten sich Gedanken wie leuchtende Nebel im Kosmos – offen für Ihre nächsten inspirierenden Worte."
+            }
+            else -> when (mode) {
                 AiSuggestionMode.FINISH_NOTE ->
                     "And so the thoughts come to rest like an anchor settling gently into the deep ocean floor. What was written here is no longer a fleeting impulse, but a quiet constellation etched across memory—a gentle reminder that peace is not found by rushing forward, but by resting fully in what is."
                 AiSuggestionMode.EXPAND_CONTENT ->
@@ -386,7 +483,10 @@ class GeminiWritingAssistant {
         }
     }
 
-    suspend fun suggestWritingPrompt(userFocus: String): String = withContext(Dispatchers.IO) {
+    suspend fun suggestWritingPrompt(
+        userFocus: String,
+        lang: com.example.ui.AppLanguage = com.example.ui.LocaleManager.currentLanguage.value
+    ): String = withContext(Dispatchers.IO) {
         val apiKey = BuildConfig.GEMINI_API_KEY
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
             val fallback = OfflinePrompts.getRandomPrompt()
@@ -394,8 +494,16 @@ class GeminiWritingAssistant {
         }
 
         try {
+            val langInstruction = when (lang) {
+                com.example.ui.AppLanguage.ARABIC -> "Respond strictly in rich, eloquent Arabic (العربية). Do not use English."
+                com.example.ui.AppLanguage.JAPANESE -> "Respond strictly in beautiful, natural Japanese (日本語) with kanji/kana and Japanese punctuation. Do not use English."
+                com.example.ui.AppLanguage.GERMAN -> "Respond strictly in eloquent German (Deutsch) with correct capitalization. Do not use English."
+                else -> "Respond in rich, poetic English."
+            }
+
             val prompt = """
                 You are a poetic cosmic & deep ocean muse inside a relaxing celestial journal.
+                $langInstruction
                 Suggest an inspiring, deeply peaceful writing prompt with extensive vocabulary for someone writing about:
                 "$userFocus".
                 Keep it poetic, relaxing and thought-provoking. Include a starter sentence and 5-6 evocative words.
@@ -412,8 +520,11 @@ class GeminiWritingAssistant {
         }
     }
 
-    suspend fun continueWriting(currentTitle: String, currentContent: String): String = withContext(Dispatchers.IO) {
-        val isArabic = currentContent.any { it in '\u0600'..'\u06FF' } || currentTitle.any { it in '\u0600'..'\u06FF' }
+    suspend fun continueWriting(
+        currentTitle: String,
+        currentContent: String,
+        lang: com.example.ui.AppLanguage = com.example.ui.LocaleManager.currentLanguage.value
+    ): String = withContext(Dispatchers.IO) {
         val apiKey = BuildConfig.GEMINI_API_KEY
 
         val offlineOptionsEn = listOf(
@@ -432,16 +543,40 @@ class GeminiWritingAssistant {
             """كل لحظة تأمل تدعو إلى وضوح أعمق ورؤية أكثر نقاءً، كأن الأفق بأسره قد استقر في هذا البوح الدافئ. نراقب أفكارنا بلطف ورقة، لنراها تتلألأ في سماء الخيال كالشهب الساحرة في ليلة صافية."""
         )
 
+        val offlineOptionsJa = listOf(
+            """深海の水のように静寂が満ちていく中、次の思考が形を成し始めました。目の前に広がる世界はどこまでも広大で、自らの内なる光に優しく照らされています。焦りを手放し、星々の重力に身を任せるように息を整えながら、静寂の中に紡がれる一文字一文字が確かな導きとなっていくのを感じました。""",
+            """穏やかな波が光の弧を描いて進むように、静けさとは音の消失ではなく、満ち足りた安らぎの存在なのだという確信が広がります。この凪いだ海流の中で、解き放たれた想いは絹の糸のように滑らかにほどけ、心を満たしていきます。""",
+            """果てしない星空の下、思考は清らかな波のように淀みなく流れていきます。過去へのこだわりは薄れ、今という瞬間がどこまでも広がり、一呼吸ごとに新たな活力が心に宿ります。""",
+            """深い不確かさの淵にあっても、内側から湧き出る光が歩むべき道を穏やかに照らし出しています。焦ることなく、恐れることなく、確かな足取りで進んでいく静かな強さがここにあります。"""
+        )
+
+        val offlineOptionsDe = listOf(
+            """Und während sich die Stille wie die Tiefen des Ozeans ausbreitete, nahm der nächste Gedanke Gestalt an: Was vor uns lag, war weit, unberührt und vom eigenen inneren Sternenlicht erleuchtet. Mit jedem ruhigen Atemzug verflog jede Hast, getragen von der Gewissheit, dass jedes geschriebene Wort zu einem Anker des Friedens wird.""",
+            """Die Ruhe glitt in sanften, schimmernden Wellen dahin, begleitet von der Erkenntnis, dass Stille nicht die Abwesenheit von Klang ist, sondern die Gegenwart tiefen, unerschütterlichen Friedens. In dieser Gelassenheit flossen die Gedanken ungestört dahin.""",
+            """Unter einem endlosen Sternenhimmel entfalteten sich die Ideen wie klare Wasserläufe. Die Gegenwart dehnte sich in einen unbegrenzten Raum aus, in dem jeder Satz neue Zuversicht und Klarheit schenkt."""
+        )
+
+        val selectedOfflineList = when (lang) {
+            com.example.ui.AppLanguage.ARABIC -> offlineOptionsAr
+            com.example.ui.AppLanguage.JAPANESE -> offlineOptionsJa
+            com.example.ui.AppLanguage.GERMAN -> offlineOptionsDe
+            else -> offlineOptionsEn
+        }
+
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
-            val list = if (isArabic) offlineOptionsAr else offlineOptionsEn
-            return@withContext list.random()
+            return@withContext selectedOfflineList.random()
         }
 
         try {
-            val langInstruction = if (isArabic) {
-                "Respond in rich, poetic, eloquent modern standard Arabic (العربية). Write a substantial, descriptive paragraph of 4 to 6 sentences filled with abundant inspiring words."
-            } else {
-                "Respond in English. Write a generous, descriptive, deeply poetic continuation of 4 to 6 sentences (around 70-100 words) rich in celestial and oceanic imagery."
+            val langInstruction = when (lang) {
+                com.example.ui.AppLanguage.ARABIC ->
+                    "Respond strictly in rich, poetic, eloquent modern standard Arabic (العربية). Write a substantial, descriptive paragraph of 4 to 6 sentences filled with abundant inspiring words. Do not use English."
+                com.example.ui.AppLanguage.JAPANESE ->
+                    "Respond strictly in rich, poetic, natural Japanese (日本語). Write a substantial, descriptive paragraph of 4 to 6 sentences using proper kanji, kana and punctuation (。、「」). Do not use English."
+                com.example.ui.AppLanguage.GERMAN ->
+                    "Respond strictly in rich, poetic, eloquent German (Deutsch). Write a substantial, descriptive paragraph of 4 to 6 sentences with correct capitalization and grammar. Do not use English."
+                else ->
+                    "Respond in English. Write a generous, descriptive, deeply poetic continuation of 4 to 6 sentences (around 70-100 words) rich in celestial and oceanic imagery."
             }
 
             val prompt = """
@@ -457,12 +592,10 @@ class GeminiWritingAssistant {
 
             val responseText = callGemini(apiKey, prompt)
             responseText.ifBlank {
-                val list = if (isArabic) offlineOptionsAr else offlineOptionsEn
-                list.random()
+                selectedOfflineList.random()
             }
         } catch (e: Exception) {
-            val list = if (isArabic) offlineOptionsAr else offlineOptionsEn
-            list.random()
+            selectedOfflineList.random()
         }
     }
 

@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.NoteListEntity
+import com.example.ui.AppLanguage
+import com.example.ui.LocalAppLanguage
 import com.example.ui.components.ListIconHelper
 import com.example.ui.theme.BioluminescentCyan
 import com.example.ui.theme.CosmicCardBorder
@@ -54,6 +56,7 @@ fun CreateListDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, iconName: String, colorHex: String) -> Unit
 ) {
+    val currentLang = LocalAppLanguage.current
     var name by remember { mutableStateOf(initialList?.name ?: "") }
     var selectedIcon by remember { mutableStateOf(initialList?.iconName ?: "AutoStories") }
     var selectedColor by remember { mutableStateOf(initialList?.colorHex ?: "#00F2FE") }
@@ -64,7 +67,11 @@ fun CreateListDialog(
         containerColor = OceanTrenchSurface,
         title = {
             Text(
-                text = if (initialList == null) "Create Organised List" else "Edit List",
+                text = if (initialList == null) {
+                    if (currentLang == AppLanguage.ARABIC) "إنشاء قائمة منظمة" else "Create Organised List"
+                } else {
+                    if (currentLang == AppLanguage.ARABIC) "تعديل القائمة" else "Edit List"
+                },
                 color = StarWhite,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -73,7 +80,7 @@ fun CreateListDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Name your list (e.g. Stories, Work, Ideas)",
+                    text = if (currentLang == AppLanguage.ARABIC) "اسم القائمة (مثل: قصص، عمل، أفكار)" else "Name your list (e.g. Stories, Work, Ideas)",
                     color = StardustMuted,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 6.dp)
@@ -85,7 +92,12 @@ fun CreateListDialog(
                         name = it
                         if (errorMessage.isNotEmpty()) errorMessage = ""
                     },
-                    placeholder = { Text("e.g. Deep Stories List", color = StardustMuted) },
+                    placeholder = {
+                        Text(
+                            text = if (currentLang == AppLanguage.ARABIC) "مثال: قائمة القصص العميقة" else "e.g. Deep Stories List",
+                            color = StardustMuted
+                        )
+                    },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = StarWhite,
@@ -112,7 +124,7 @@ fun CreateListDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Choose Icon",
+                    text = if (currentLang == AppLanguage.ARABIC) "اختر الأيقونة" else "Choose Icon",
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -158,7 +170,7 @@ fun CreateListDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Accent Color",
+                    text = if (currentLang == AppLanguage.ARABIC) "لون التمييز" else "Accent Color",
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -193,7 +205,7 @@ fun CreateListDialog(
             Button(
                 onClick = {
                     if (name.trim().isEmpty()) {
-                        errorMessage = "Please enter a list name"
+                        errorMessage = if (currentLang == AppLanguage.ARABIC) "يرجى إدخال اسم للقائمة" else "Please enter a list name"
                     } else {
                         onSave(name.trim(), selectedIcon, selectedColor)
                     }
@@ -204,7 +216,10 @@ fun CreateListDialog(
                 ),
                 modifier = Modifier.testTag("btn_save_list")
             ) {
-                Text("Save List", fontWeight = FontWeight.Bold)
+                Text(
+                    text = if (currentLang == AppLanguage.ARABIC) "حفظ القائمة" else "Save List",
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = {
@@ -212,7 +227,7 @@ fun CreateListDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = StardustMuted)
             ) {
-                Text("Cancel")
+                Text(if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel")
             }
         }
     )

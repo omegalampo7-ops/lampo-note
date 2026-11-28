@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.ui.AppLanguage
 
 data class ListIconOption(val key: String, val label: String, val icon: ImageVector)
 
@@ -29,6 +30,53 @@ object ListIconHelper {
         ListIconOption("Diamond", "Treasures", Icons.Default.Diamond),
         ListIconOption("Palette", "Creative", Icons.Default.Palette)
     )
+
+    fun getLocalizedIconLabel(key: String, lang: AppLanguage): String {
+        if (lang != AppLanguage.ARABIC) {
+            return availableIcons.find { it.key == key }?.label ?: key
+        }
+        return when (key) {
+            "AutoStories" -> "قصص"
+            "Work" -> "عمل"
+            "Lightbulb" -> "أفكار"
+            "Waves" -> "محيط"
+            "Star" -> "كوني"
+            "RocketLaunch" -> "مستقبل"
+            "Psychology" -> "خواطر"
+            "Favorite" -> "شخصي"
+            "Diamond" -> "كنوز"
+            "Palette" -> "إبداعي"
+            else -> key
+        }
+    }
+
+    fun getLocalizedListName(name: String, lang: AppLanguage): String {
+        if (lang != AppLanguage.ARABIC) return name
+        val trimmed = name.trim()
+        return when {
+            trimmed.equals("Stories List", ignoreCase = true) -> "قائمة القصص"
+            trimmed.equals("Work List", ignoreCase = true) -> "قائمة العمل"
+            trimmed.equals("Ideas List", ignoreCase = true) -> "قائمة الأفكار"
+            trimmed.equals("Ocean Musings", ignoreCase = true) -> "تأملات المحيط"
+            trimmed.equals("General", ignoreCase = true) -> "عام"
+            trimmed.equals("Deep Stories List", ignoreCase = true) -> "قائمة القصص العميقة"
+            trimmed.endsWith(" List", ignoreCase = true) -> {
+                val prefix = trimmed.substring(0, trimmed.length - 5).trim()
+                "قائمة " + when (prefix.lowercase()) {
+                    "stories" -> "القصص"
+                    "work" -> "العمل"
+                    "ideas" -> "الأفكار"
+                    "notes" -> "الملاحظات"
+                    "books" -> "الكتب"
+                    "personal" -> "الشخصية"
+                    "thoughts" -> "الخواطر"
+                    "reading" -> "القراءة"
+                    else -> prefix
+                }
+            }
+            else -> trimmed
+        }
+    }
 
     val availableColors = listOf(
         "#00F2FE", // Cyan

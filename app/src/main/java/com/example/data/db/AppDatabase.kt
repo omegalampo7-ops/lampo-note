@@ -9,13 +9,23 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.model.HighlightEntity
 import com.example.data.model.NoteEntity
 import com.example.data.model.NoteListEntity
+import com.example.data.model.TagEntity
+import com.example.data.model.FocusSessionEntity
+import com.example.data.model.AppSettingEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Database(
-    entities = [NoteEntity::class, NoteListEntity::class, HighlightEntity::class],
-    version = 3,
+    entities = [
+        NoteEntity::class,
+        NoteListEntity::class,
+        HighlightEntity::class,
+        TagEntity::class,
+        FocusSessionEntity::class,
+        AppSettingEntity::class
+    ],
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -42,13 +52,58 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN tagsJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS tags (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        colorHex TEXT NOT NULL DEFAULT '#00F2FE',
+                        iconName TEXT NOT NULL DEFAULT 'Tag',
+                        createdAt INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS focus_sessions (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        noteId INTEGER NOT NULL DEFAULT 0,
+                        noteTitle TEXT NOT NULL DEFAULT '',
+                        durationMinutes INTEGER NOT NULL DEFAULT 25,
+                        mode TEXT NOT NULL DEFAULT 'WORK',
+                        soundscapeTrack TEXT NOT NULL DEFAULT '',
+                        wordsWritten INTEGER NOT NULL DEFAULT 0,
+                        completedAt INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+            }
+        }
+
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS app_settings (
+                        `key` TEXT PRIMARY KEY NOT NULL,
+                        `value` TEXT NOT NULL,
+                        updatedAt INTEGER NOT NULL DEFAULT 0
+                    )
+                """.trimIndent())
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "space_ocean_notes.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .fallbackToDestructiveMigrationOnDowngrade()
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
@@ -97,6 +152,13 @@ abstract class AppDatabase : RoomDatabase() {
                 )
             )
 
+            // Seed initial categorization tags
+            dao.insertTag(TagEntity(name = "Inspiration", colorHex = "#9D4EDD", iconName = "AutoAwesome"))
+            dao.insertTag(TagEntity(name = "Draft", colorHex = "#FFD166", iconName = "Edit"))
+            dao.insertTag(TagEntity(name = "Deep Ocean", colorHex = "#00F2FE", iconName = "Waves"))
+            dao.insertTag(TagEntity(name = "Cosmic", colorHex = "#FF5E7E", iconName = "Star"))
+            dao.insertTag(TagEntity(name = "Priority", colorHex = "#4CC9F0", iconName = "Bookmark"))
+
             // Initial soothing note
             dao.insertNote(
                 NoteEntity(
@@ -111,7 +173,8 @@ abstract class AppDatabase : RoomDatabase() {
                         "The cosmos is within us. We are made of star-stuff. We are a way for the cosmos to know itself." — Carl Sagan
                     """.trimIndent(),
                     listId = storiesListId,
-                    mood = "Deep Calm"
+                    mood = "Deep Calm",
+                    tagsJson = """["Deep Ocean","Cosmic","Inspiration"]"""
                 )
             )
 
@@ -125,7 +188,8 @@ abstract class AppDatabase : RoomDatabase() {
                         4. Secure private locks for dreams and midnight reflections.
                     """.trimIndent(),
                     listId = ideasListId,
-                    mood = "Inspired"
+                    mood = "Inspired",
+                    tagsJson = """["Inspiration","Ideas"]"""
                 )
             )
         }

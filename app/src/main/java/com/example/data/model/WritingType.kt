@@ -1,5 +1,7 @@
 package com.example.data.model
 
+import com.example.ui.AppLanguage
+
 /**
  * Defines the core writing types available in the application.
  * Each writing type fundamentally adapts the writing layout, typography,
@@ -142,10 +144,62 @@ enum class WritingType(
         placeholderText = "Custom layout notes..."
     );
 
+    fun getLocalizedDisplayName(lang: AppLanguage): String {
+        if (lang != AppLanguage.ARABIC) return displayName
+        return when (this) {
+            STORY -> "قصة"
+            POETRY -> "شعر"
+            CONVERSATION -> "محادثة"
+            BROADCAST -> "إذاعة وبودكاست"
+            PLANNING -> "تخطيط"
+            IDEAS -> "أفكار"
+            DIARY -> "مذكرات / يوميات"
+            SCRIPT -> "سيناريو"
+            LETTER -> "رسالة"
+            NOTE -> "ملاحظات"
+            RESEARCH -> "بحث / دراسة"
+            LIST -> "قائمة / مهام"
+            FREE_WRITING -> "كتابة حرة"
+            CUSTOM -> "مخصص"
+        }
+    }
+
+    fun getLocalizedSubtitle(lang: AppLanguage): String {
+        if (lang != AppLanguage.ARABIC) return subtitle
+        return when (this) {
+            STORY -> "روايات، قصص قصيرة، خيال وحكايات ملحمية"
+            POETRY -> "قصائد، أبيات، ومقاطع غنائية"
+            CONVERSATION -> "حوارات، تبادل الشخصيات ومقابلات"
+            BROADCAST -> "إعلانات، نصوص بودكاست ومحتوى منطوق"
+            PLANNING -> "أهداف، مراحل رئيسية، مهام وخطوات منظمة"
+            IDEAS -> "عصف ذهني، ومضات إلهام وتدوين المفاهيم"
+            DIARY -> "تأملات شخصية، سجلات يومية ومشاعر"
+            SCRIPT -> "سيناريوهات، مشاهد مسرحية، أحداث وحركات"
+            LETTER -> "رسائل شخصية، مراسلات رسمية وخطابات"
+            NOTE -> "ملاحظات حرة، بسيطة ومتعددة الاستخدامات"
+            RESEARCH -> "ملاحظات أكاديمية، فرضيات وملخصات دراسية"
+            LIST -> "قوائم مهام، بنود مفصلة وتفقدية"
+            FREE_WRITING -> "تدفق فكري حر وغير مقيد بدون توقف"
+            CUSTOM -> "قالب مخصص ومرن لمختلف التنسيقات"
+        }
+    }
+
     companion object {
         fun fromId(id: String?): WritingType {
             if (id.isNullOrBlank()) return NOTE
             return entries.find { it.id.equals(id, ignoreCase = true) } ?: NOTE
+        }
+
+        fun getLocalizedCategory(cat: String, lang: AppLanguage): String {
+            if (lang != AppLanguage.ARABIC) return cat
+            return when (cat) {
+                "Storytelling & Fiction" -> "السرد والقصص"
+                "Dialogue & Spoken" -> "الحوار والمنطوق"
+                "Organization & Structure" -> "التنظيم والتخطيط"
+                "Personal & Reflective" -> "شخصي وتأملي"
+                "Open & Free" -> "حر ومفتوح"
+                else -> cat
+            }
         }
     }
 }

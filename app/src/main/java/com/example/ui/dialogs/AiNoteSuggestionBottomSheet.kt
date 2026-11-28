@@ -51,6 +51,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ai.AiSuggestionMode
 import com.example.ai.GeminiWritingAssistant
+import com.example.monetization.MonetizationManager
 import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
@@ -101,6 +103,7 @@ fun AiNoteSuggestionBottomSheet(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentLang = LocalAppLanguage.current
+    val monetizationState by MonetizationManager.state.collectAsState()
 
     var selectedMode by remember { mutableStateOf(AiSuggestionMode.EXPAND_CONTENT) }
     var selectedTone by remember { mutableStateOf("Cosmic & Poetic") }
@@ -118,6 +121,15 @@ fun AiNoteSuggestionBottomSheet(
     )
 
     fun runGeneration() {
+        val state = MonetizationManager.state.value
+        if (!state.isAiAccessActive) {
+            Toast.makeText(context, "AI pass expired. Watch 2 ads to unlock for 24 hours.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!MonetizationManager.consumeAiUsage()) {
+            Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
+            return
+        }
         scope.launch {
             isGenerating = true
             lastCopied = false
@@ -199,9 +211,9 @@ fun AiNoteSuggestionBottomSheet(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = AppStrings.aiSheetSubtitle(currentLang),
+                            text = "${AppStrings.aiSheetSubtitle(currentLang)} • ${monetizationState.remainingAiRequestsToday} / ${monetizationState.aiDailyLimit} uses left today",
                             color = StardustMuted,
-                            fontSize = 12.sp
+                            fontSize = 11.5.sp
                         )
                     }
                 }

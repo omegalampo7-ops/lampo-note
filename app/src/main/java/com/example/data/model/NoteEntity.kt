@@ -20,5 +20,6 @@ data class NoteEntity(
     val writingType: String = "NOTE",
     val hasChapters: Boolean = false,
     val chaptersJson: String = "[]",
-    val writingMetadataJson: String = "{}"
+    val writingMetadataJson: String = "{}",
+    val tagsJson: String = "[]"
 )

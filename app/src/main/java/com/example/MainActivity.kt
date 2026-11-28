@@ -8,7 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,18 +40,15 @@ class MainActivity : ComponentActivity() {
     private lateinit var audioEngine: CosmicAudioEngine
     private lateinit var readerSpeaker: ReaderSpeakerEngine
 
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { _ ->
-        // Notification permission handled
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         LocaleManager.init(applicationContext)
         com.example.ui.theme.ThemeManager.init(applicationContext)
+        com.example.monetization.MonetizationManager.init(applicationContext)
+        com.example.monetization.MonetizationManager.requestConsentAndInitialize(this)
+        com.example.engine.WordSuggestionEngine.init(applicationContext)
 
         val database = AppDatabase.getInstance(applicationContext)
         val repository = NoteRepository(database.noteDao())
@@ -65,7 +62,11 @@ class MainActivity : ComponentActivity() {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    REQUEST_CODE_NOTIFICATIONS
+                )
             }
         }
 
@@ -137,6 +138,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.example.monetization.MonetizationManager.restoreAndRefreshState()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         if (::audioEngine.isInitialized) {
@@ -145,5 +151,9 @@ class MainActivity : ComponentActivity() {
         if (::readerSpeaker.isInitialized) {
             readerSpeaker.release()
         }
+    }
+
+    companion object {
+        private const val REQUEST_CODE_NOTIFICATIONS = 1001
     }
 }

@@ -1160,4 +1160,62 @@ class CosmicAudioEngine {
             activeInstance = null
         }
     }
+
+    fun playFocusChime() {
+        Thread {
+            try {
+                val chimeSampleRate = 22050
+                val durationSec = 2.5f
+                val totalSamples = (chimeSampleRate * durationSec).toInt()
+                val buffer = ShortArray(totalSamples * 2)
+
+                val fundamental = 528.0
+                val harmonic = 1056.0
+                val tertiary = 1584.0
+
+                for (i in 0 until totalSamples) {
+                    val t = i.toDouble() / chimeSampleRate
+                    val env1 = exp(-2.2 * t).toFloat()
+                    val env2 = exp(-3.8 * t).toFloat()
+                    val env3 = exp(-5.0 * t).toFloat()
+
+                    val sample1 = sin(2.0 * PI * fundamental * t).toFloat() * env1 * 0.55f
+                    val sample2 = sin(2.0 * PI * harmonic * t).toFloat() * env2 * 0.25f
+                    val sample3 = sin(2.0 * PI * tertiary * t).toFloat() * env3 * 0.12f
+
+                    val mixed = (sample1 + sample2 + sample3).coerceIn(-1f, 1f)
+                    val pcm = (mixed * 28000f).toInt().coerceIn(-32767, 32767).toShort()
+
+                    buffer[i * 2] = pcm
+                    buffer[i * 2 + 1] = pcm
+                }
+
+                val track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(chimeSampleRate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                            .build()
+                    )
+                    .setBufferSizeInBytes(buffer.size * 2)
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build()
+
+                track.write(buffer, 0, buffer.size)
+                track.play()
+                Thread.sleep((durationSec * 1000).toLong() + 200)
+                track.stop()
+                track.release()
+            } catch (e: Exception) {
+                // Ignore sonification errors
+            }
+        }.start()
+    }
 }

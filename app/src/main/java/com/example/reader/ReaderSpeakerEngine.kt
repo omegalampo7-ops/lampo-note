@@ -1,5 +1,6 @@
 package com.example.reader
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -106,6 +107,7 @@ class ReaderSpeakerEngine(private val context: Context) {
     private var segments: List<SpeechSegment> = emptyList()
 
     companion object {
+        @SuppressLint("StaticFieldLeak")
         @Volatile
         var activeInstance: ReaderSpeakerEngine? = null
             private set
@@ -447,10 +449,10 @@ class ReaderSpeakerEngine(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                com.example.ui.AppStrings.playbackChannelName(),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Audiobook narration controls for reading notes aloud"
+                description = com.example.ui.AppStrings.playbackChannelDesc()
                 setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
@@ -525,21 +527,21 @@ class ReaderSpeakerEngine(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(if (currentNoteTitleVal.isBlank()) "Audiobook Voice Reader" else currentNoteTitleVal)
+            .setContentTitle(if (currentNoteTitleVal.isBlank()) com.example.ui.AppStrings.readerMode() else currentNoteTitleVal)
             .setContentText("$chapterInfo¶ ${_currentSegmentIndex.value + 1}/${_totalSegments.value}: $snippet")
             .setSubText("${_readingStyle.value.displayName} • ${_selectedVoice.value?.displayName ?: "Voice"}")
             .setContentIntent(openPendingIntent)
             .setOngoing(isSpk)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(android.R.drawable.ic_media_previous, "Prev", prevPending)
+            .addAction(android.R.drawable.ic_media_previous, com.example.ui.AppStrings.actionPrevious(), prevPending)
             .addAction(
                 if (isSpk) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-                if (isSpk) "Pause" else "Play",
+                if (isSpk) com.example.ui.AppStrings.actionPause() else com.example.ui.AppStrings.actionPlay(),
                 playPausePending
             )
-            .addAction(android.R.drawable.ic_media_next, "Next", nextPending)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPending)
+            .addAction(android.R.drawable.ic_media_next, com.example.ui.AppStrings.actionNext(), nextPending)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, com.example.ui.AppStrings.actionStop(), stopPending)
             .build()
 
         try {

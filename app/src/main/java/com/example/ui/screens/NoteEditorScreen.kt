@@ -5,6 +5,10 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +30,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Check
@@ -43,17 +50,48 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FormatAlignCenter
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.GTranslate
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.engine.AutoSaveStatus
+import com.example.engine.NoteAutoSaveEngine
+import com.example.engine.NoteDraftSnapshot
+import com.example.engine.WordSuggestionEngine
+import com.example.ui.dialogs.OfflineTranslatorSheet
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.example.data.model.TagEntity
+import com.example.data.model.TagHelper
+import com.example.ui.components.ListIconHelper
+import com.example.ui.components.FocusRibbonBar
+import com.example.ui.dialogs.TagPickerDialog
+import com.example.ui.dialogs.PomodoroFocusSheet
+import com.example.focus.FocusTimerManager
+import com.example.focus.TimerState
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import com.example.monetization.AiUnlockDialog
+import com.example.monetization.MonetizationManager
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,6 +103,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -88,6 +127,7 @@ import com.example.data.model.WritingMetadata
 import com.example.data.model.WritingType
 import com.example.data.repository.NoteRepository
 import com.example.security.SecurityManager
+import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
 import com.example.ui.components.BookPageSurface
@@ -104,7 +144,24 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
+private fun countWordsFast(text: String): Int {
+    if (text.isEmpty()) return 0
+    var count = 0
+    var inWord = false
+    for (i in 0 until text.length) {
+        if (!text[i].isWhitespace()) {
+            if (!inWord) {
+                count++
+                inWord = true
+            }
+        } else {
+            inWord = false
+        }
+    }
+    return count
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NoteEditorScreen(
     noteId: Long,
@@ -125,11 +182,35 @@ fun NoteEditorScreen(
 
     // Note state
     var currentNoteId by remember { mutableLongStateOf(noteId) }
+    var noteCreatedAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var isInitialLoadComplete by remember { mutableStateOf(noteId == 0L) }
     var noteTitle by remember { mutableStateOf("") }
     var noteContent by remember { mutableStateOf("") }
+    var contentTextFieldValue by remember { mutableStateOf(TextFieldValue("")) }
     var selectedListId by remember { mutableLongStateOf(initialListId) }
     var isLocked by remember { mutableStateOf(false) }
     var noteMood by remember { mutableStateOf("Deep Calm") }
+    var noteTags by remember { mutableStateOf<List<String>>(emptyList()) }
+    val allTagsFromDb by repository.allTags.collectAsState(initial = emptyList())
+    var showTagPickerDialog by remember { mutableStateOf(false) }
+    var showFolderPickerDropdown by remember { mutableStateOf(false) }
+
+    // Reactive Debounced Auto-Save Engine for Room Database
+    val autoSaveEngine = remember(repository) {
+        NoteAutoSaveEngine(
+            repository = repository,
+            initialNoteId = noteId,
+            debounceDelayMs = 550L,
+            onNoteIdAssigned = { assignedId ->
+                currentNoteId = assignedId
+            }
+        )
+    }
+    val autoSaveStatus by autoSaveEngine.status.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Reader Mode State (Distraction-Free Reading and Writing)
+    var isReaderMode by remember { mutableStateOf(false) }
 
     // Writing Types & Chapters State
     var writingType by remember { mutableStateOf(WritingType.NOTE) }
@@ -152,8 +233,18 @@ fun NoteEditorScreen(
     // Tools Bottom Sheet & Dialog States
     var showToolsSheet by remember { mutableStateOf(false) }
     var showAiSuggestionSheet by remember { mutableStateOf(false) }
+    var showAiUnlockDialog by remember { mutableStateOf(false) }
     var showMuseSheet by remember { mutableStateOf(false) }
     var showSecurityDialog by remember { mutableStateOf(false) }
+    var showTranslatorSheet by remember { mutableStateOf(false) }
+    var showPomodoroSheet by remember { mutableStateOf(false) }
+
+    // Synchronize Focus Timer context
+    LaunchedEffect(Unit) {
+        FocusTimerManager.setContext(context)
+        FocusTimerManager.setRepository(repository)
+        FocusTimerManager.setAudioEngine(audioEngine)
+    }
 
     // Active Book Theme Data
     val currentBookTheme: BookPageThemeData = remember(pageThemeId) {
@@ -176,14 +267,20 @@ fun NoteEditorScreen(
         if (noteId > 0L) {
             val existing = repository.getNoteById(noteId)
             if (existing != null) {
-                noteTitle = existing.title
-                noteContent = existing.content
+                noteCreatedAt = existing.createdAt
+                if (noteTitle.isEmpty()) {
+                    noteTitle = existing.title
+                }
+                if (noteContent.isEmpty()) {
+                    noteContent = existing.content
+                }
                 selectedListId = existing.listId
                 isLocked = existing.isLocked
                 noteMood = existing.mood
                 pageThemeId = existing.pageThemeId
                 stickers = BookSticker.parseList(existing.stickersJson)
                 pageAppearance = PageCustomAppearance.fromJson(existing.pageAppearanceJson)
+                noteTags = TagHelper.parseTags(existing.tagsJson)
                 
                 val loadedType = WritingType.fromId(existing.writingType)
                 writingType = loadedType
@@ -195,11 +292,80 @@ fun NoteEditorScreen(
                     loadedChapters
                 }
                 writingMetadata = WritingMetadata.fromJson(existing.writingMetadataJson)
+
+                val initialText = if (hasChapters && loadedChapters.isNotEmpty()) {
+                    loadedChapters.first().content
+                } else {
+                    existing.content
+                }
+                if (contentTextFieldValue.text.isEmpty()) {
+                    contentTextFieldValue = TextFieldValue(
+                        text = initialText,
+                        selection = TextRange(initialText.length)
+                    )
+                }
+                autoSaveEngine.markBaselineLoaded(
+                    NoteDraftSnapshot(
+                        id = existing.id,
+                        title = noteTitle,
+                        content = noteContent,
+                        listId = selectedListId,
+                        isLocked = isLocked,
+                        createdAt = noteCreatedAt,
+                        mood = noteMood,
+                        pageThemeId = pageThemeId,
+                        stickersJson = BookSticker.serializeList(stickers),
+                        pageAppearanceJson = pageAppearance.toJson(),
+                        writingType = writingType.id,
+                        hasChapters = hasChapters,
+                        chaptersJson = BookChapter.serializeList(chapters),
+                        writingMetadataJson = writingMetadata.toJson().toString(),
+                        tagsJson = TagHelper.serializeTags(noteTags)
+                    )
+                )
+                WordSuggestionEngine.learnFromText("${existing.title} ${existing.content}")
             }
+            isInitialLoadComplete = true
+        } else {
+            isInitialLoadComplete = true
         }
     }
 
-    // Auto save note
+    fun buildCurrentSnapshot(
+        titleToSave: String = noteTitle,
+        contentToSave: String = noteContent,
+        themeToSave: String = pageThemeId,
+        stickersToSave: List<BookSticker> = stickers,
+        appearanceToSave: PageCustomAppearance = pageAppearance,
+        lockedToSave: Boolean = isLocked,
+        listToSave: Long = selectedListId,
+        moodToSave: String = noteMood,
+        typeToSave: WritingType = writingType,
+        hasChaptersToSave: Boolean = hasChapters,
+        chaptersToSave: List<BookChapter> = chapters,
+        metadataToSave: WritingMetadata = writingMetadata,
+        tagsToSave: List<String> = noteTags
+    ): NoteDraftSnapshot {
+        val resolvedId = if (currentNoteId > 0L) currentNoteId else autoSaveEngine.getResolvedNoteId()
+        return NoteDraftSnapshot(
+            id = resolvedId,
+            title = titleToSave,
+            content = contentToSave,
+            listId = listToSave,
+            isLocked = lockedToSave,
+            createdAt = noteCreatedAt,
+            mood = moodToSave,
+            pageThemeId = themeToSave,
+            stickersJson = BookSticker.serializeList(stickersToSave),
+            pageAppearanceJson = appearanceToSave.toJson(),
+            writingType = typeToSave.id,
+            hasChapters = hasChaptersToSave,
+            chaptersJson = BookChapter.serializeList(chaptersToSave),
+            writingMetadataJson = metadataToSave.toJson().toString(),
+            tagsJson = TagHelper.serializeTags(tagsToSave)
+        )
+    }
+
     fun saveNote(
         titleToSave: String = noteTitle,
         contentToSave: String = noteContent,
@@ -212,30 +378,63 @@ fun NoteEditorScreen(
         typeToSave: WritingType = writingType,
         hasChaptersToSave: Boolean = hasChapters,
         chaptersToSave: List<BookChapter> = chapters,
-        metadataToSave: WritingMetadata = writingMetadata
+        metadataToSave: WritingMetadata = writingMetadata,
+        tagsToSave: List<String> = noteTags,
+        immediate: Boolean = false
     ) {
-        if (titleToSave.isNotBlank() || contentToSave.isNotBlank() || stickersToSave.isNotEmpty() || chaptersToSave.isNotEmpty()) {
-            scope.launch {
-                val savedId = repository.insertOrUpdateNote(
-                    NoteEntity(
-                        id = currentNoteId,
-                        title = titleToSave,
-                        content = contentToSave,
-                        listId = listToSave,
-                        isLocked = lockedToSave,
-                        updatedAt = System.currentTimeMillis(),
-                        mood = moodToSave,
-                        pageThemeId = themeToSave,
-                        stickersJson = BookSticker.serializeList(stickersToSave),
-                        pageAppearanceJson = appearanceToSave.toJson(),
-                        writingType = typeToSave.id,
-                        hasChapters = hasChaptersToSave,
-                        chaptersJson = BookChapter.serializeList(chaptersToSave),
-                        writingMetadataJson = metadataToSave.toJson().toString()
-                    )
-                )
-                currentNoteId = savedId
+        val snapshot = buildCurrentSnapshot(
+            titleToSave = titleToSave,
+            contentToSave = contentToSave,
+            themeToSave = themeToSave,
+            stickersToSave = stickersToSave,
+            appearanceToSave = appearanceToSave,
+            lockedToSave = lockedToSave,
+            listToSave = listToSave,
+            moodToSave = moodToSave,
+            typeToSave = typeToSave,
+            hasChaptersToSave = hasChaptersToSave,
+            chaptersToSave = chaptersToSave,
+            metadataToSave = metadataToSave,
+            tagsToSave = tagsToSave
+        )
+        if (immediate) {
+            autoSaveEngine.flushImmediately(snapshot)
+        } else {
+            autoSaveEngine.scheduleAutoSave(snapshot)
+        }
+    }
+
+    // Reactive snapshotFlow watcher: automatically schedules debounced Room updates whenever note state changes
+    LaunchedEffect(isInitialLoadComplete) {
+        if (!isInitialLoadComplete) return@LaunchedEffect
+        snapshotFlow {
+            buildCurrentSnapshot()
+        }.collect { snapshot ->
+            autoSaveEngine.scheduleAutoSave(snapshot)
+        }
+    }
+
+    // Intercept back presses cleanly: exit Reader Mode first, or flush immediately and navigate back
+    BackHandler {
+        if (isReaderMode) {
+            isReaderMode = false
+        } else {
+            saveNote(immediate = true)
+            onBack()
+        }
+    }
+
+    // Ensure immediate flush on lifecycle pause/stop and when screen unmounts
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                saveNote(immediate = true)
             }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            saveNote(immediate = true)
         }
     }
 
@@ -252,6 +451,66 @@ fun NoteEditorScreen(
         activeChapter.content
     } else {
         noteContent
+    }
+
+    // Word Suggestions & Text Editing State
+    val wordSuggestionsEnabled by WordSuggestionEngine.isSuggestionsEnabled.collectAsState()
+
+    // When chapter index changes, update contentTextFieldValue safely
+    LaunchedEffect(currentChapterIndex) {
+        if (hasChapters && activeChapter != null) {
+            val chapterContent = activeChapter.content
+            contentTextFieldValue = TextFieldValue(
+                text = chapterContent,
+                selection = TextRange(chapterContent.length)
+            )
+        }
+    }
+
+    val activePrefix = remember(contentTextFieldValue.text, contentTextFieldValue.selection, wordSuggestionsEnabled) {
+        if (wordSuggestionsEnabled) {
+            val cursor = contentTextFieldValue.selection.start
+            WordSuggestionEngine.extractActivePrefix(contentTextFieldValue.text, cursor)
+        } else ""
+    }
+
+    val currentSuggestions = remember(activePrefix, wordSuggestionsEnabled) {
+        if (wordSuggestionsEnabled && activePrefix.isNotBlank()) {
+            WordSuggestionEngine.getSuggestions(activePrefix, maxResults = 100)
+        } else {
+            emptyList()
+        }
+    }
+
+    fun applySuggestion(suggestion: String) {
+        try {
+            val text = contentTextFieldValue.text
+            val cursor = contentTextFieldValue.selection.start.coerceIn(0, text.length)
+            val prefix = WordSuggestionEngine.extractActivePrefix(text, cursor)
+            val prefixStart = (cursor - prefix.length).coerceIn(0, text.length)
+            val prefixEnd = cursor.coerceIn(prefixStart, text.length)
+            val replacement = "$suggestion "
+            val newText = text.substring(0, prefixStart) + replacement + text.substring(prefixEnd)
+            val newCursor = (prefixStart + replacement.length).coerceIn(0, newText.length)
+            contentTextFieldValue = TextFieldValue(
+                text = newText,
+                selection = TextRange(newCursor)
+            )
+            if (hasChapters && activeChapter != null) {
+                val updatedList = chapters.mapIndexed { idx, ch ->
+                    if (idx == currentChapterIndex) ch.copy(content = newText) else ch
+                }
+                chapters = updatedList
+                val aggregated = updatedList.joinToString("\n\n") { "## ${it.title}\n${it.content}" }
+                noteContent = aggregated
+                saveNote(contentToSave = aggregated, chaptersToSave = updatedList)
+            } else {
+                noteContent = newText
+                saveNote(contentToSave = newText)
+            }
+        } catch (_: Exception) {
+            // Never crash
+        }
     }
 
     // Finish Current Chapter and Start Next
@@ -286,7 +545,11 @@ fun NoteEditorScreen(
         } else {
             noteContent
         }
-        if (textToCount.isBlank()) 0 else textToCount.trim().split(Regex("\\s+")).size
+        countWordsFast(textToCount)
+    }
+
+    LaunchedEffect(wordCount) {
+        FocusTimerManager.updateWordCount(wordCount)
     }
 
     val currentList = allLists.find { it.id == selectedListId } ?: allLists.firstOrNull()
@@ -295,7 +558,7 @@ fun NoteEditorScreen(
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                // Calm, uncluttered top bar with direct Reader access and Tools
+                // Calm top bar with Reader Mode toggle, listen option, and tools
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -306,8 +569,12 @@ fun NoteEditorScreen(
                 ) {
                     IconButton(
                         onClick = {
-                            saveNote()
-                            onBack()
+                            if (isReaderMode) {
+                                isReaderMode = false
+                            } else {
+                                saveNote(immediate = true)
+                                onBack()
+                            }
                         },
                         modifier = Modifier
                             .size(38.dp)
@@ -315,122 +582,305 @@ fun NoteEditorScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Save and go back",
+                            contentDescription = if (currentLang == AppLanguage.ARABIC) "حفظ ورجوع" else "Save and go back",
                             tint = appTheme.textPrimaryColor
                         )
                     }
 
-                    // Mode & Word count indicator
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = appTheme.surfaceColor.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, appTheme.cardBorderColor.copy(alpha = 0.4f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = if (hasChapters && activeChapter != null) {
-                                    "Ch. ${activeChapter.number}/${chapters.size}"
-                                } else {
-                                    writingType.displayName
-                                },
-                                color = appTheme.primaryColor,
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = " • $wordCount words",
-                                color = appTheme.textMutedColor,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // PRIMARY READER MODE BUTTON (Direct, Outside Tools Menu)
+                    if (isReaderMode) {
+                        // Serene distraction-free badge
                         Surface(
-                            onClick = {
-                                saveNote()
-                                if (currentNoteId > 0L) {
-                                    onNavigateToReader(currentNoteId)
-                                } else {
-                                    scope.launch {
-                                        val savedId = repository.insertOrUpdateNote(
-                                            NoteEntity(
-                                                title = noteTitle,
-                                                content = noteContent,
-                                                listId = selectedListId,
-                                                isLocked = isLocked,
-                                                mood = noteMood,
-                                                pageThemeId = pageThemeId,
-                                                stickersJson = BookSticker.serializeList(stickers),
-                                                pageAppearanceJson = pageAppearance.toJson(),
-                                                writingType = writingType.id,
-                                                hasChapters = hasChapters,
-                                                chaptersJson = BookChapter.serializeList(chapters),
-                                                writingMetadataJson = writingMetadata.toJson().toString()
-                                            )
-                                        )
-                                        currentNoteId = savedId
-                                        onNavigateToReader(savedId)
-                                    }
-                                }
-                            },
-                            shape = RoundedCornerShape(16.dp),
-                            color = appTheme.primaryColor.copy(alpha = 0.22f),
-                            border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.6f)),
-                            modifier = Modifier.testTag("btn_writer_reader")
+                            shape = RoundedCornerShape(14.dp),
+                            color = appTheme.primaryColor.copy(alpha = 0.15f),
+                            border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.4f))
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                    contentDescription = "Read mode",
+                                    contentDescription = null,
                                     tint = appTheme.primaryColor,
-                                    modifier = Modifier.size(15.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "Read",
+                                    text = if (currentLang == AppLanguage.ARABIC) "وضع القراءة والتركيز" else "Reader Mode",
                                     color = appTheme.primaryColor,
-                                    fontSize = 12.sp,
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 10.5.sp
                                 )
                             }
                         }
 
-                        // Tools studio action button
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Listen Audio button
+                            Surface(
+                                onClick = {
+                                    saveNote(immediate = true)
+                                    if (currentNoteId > 0L) {
+                                        onNavigateToReader(currentNoteId)
+                                    } else {
+                                        scope.launch {
+                                            val savedId = repository.insertOrUpdateNote(
+                                                NoteEntity(
+                                                    title = noteTitle,
+                                                    content = noteContent,
+                                                    listId = selectedListId,
+                                                    isLocked = isLocked,
+                                                    mood = noteMood,
+                                                    pageThemeId = pageThemeId,
+                                                    stickersJson = BookSticker.serializeList(stickers),
+                                                    pageAppearanceJson = pageAppearance.toJson(),
+                                                    writingType = writingType.id,
+                                                    hasChapters = hasChapters,
+                                                    chaptersJson = BookChapter.serializeList(chapters),
+                                                    writingMetadataJson = writingMetadata.toJson().toString(),
+                                                    tagsJson = TagHelper.serializeTags(noteTags)
+                                                )
+                                            )
+                                            currentNoteId = savedId
+                                            onNavigateToReader(savedId)
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                color = appTheme.cardColor,
+                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                modifier = Modifier.testTag("btn_writer_reader")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "استماع" else "Listen",
+                                        color = appTheme.primaryColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+
+                            // Exit Reader Mode Toggle Button
+                            Surface(
+                                onClick = { isReaderMode = false },
+                                shape = RoundedCornerShape(16.dp),
+                                color = appTheme.primaryColor,
+                                border = BorderStroke(1.dp, appTheme.primaryColor),
+                                modifier = Modifier.testTag("btn_toggle_reader_mode")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "خروج" else "Exit",
+                                        color = Color.White,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        // Standard Mode Top Bar
                         Surface(
-                            onClick = { showToolsSheet = true },
-                            shape = RoundedCornerShape(16.dp),
-                            color = appTheme.cardColor,
-                            border = BorderStroke(1.dp, appTheme.cardBorderColor),
-                            modifier = Modifier.testTag("btn_writer_tools")
+                            onClick = { saveNote(immediate = true) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = appTheme.surfaceColor.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, appTheme.cardBorderColor.copy(alpha = 0.4f)),
+                            modifier = Modifier.testTag("badge_auto_save_status")
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Tune,
-                                    contentDescription = "Writer Studio Tools",
-                                    tint = appTheme.textPrimaryColor,
-                                    modifier = Modifier.size(15.dp)
+                                Text(
+                                    text = if (hasChapters && activeChapter != null) {
+                                        val chLabel = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
+                                        "$chLabel ${activeChapter.number}/${chapters.size}"
+                                    } else {
+                                        writingType.getLocalizedDisplayName(currentLang)
+                                    },
+                                    color = appTheme.primaryColor,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                val statusColor = when (autoSaveStatus) {
+                                    AutoSaveStatus.PENDING, AutoSaveStatus.SAVING -> appTheme.accentColor
+                                    AutoSaveStatus.SAVED -> appTheme.primaryColor
+                                    AutoSaveStatus.ERROR -> Color(0xFFFF5252)
+                                    AutoSaveStatus.IDLE -> appTheme.textMutedColor
+                                }
+                                val statusLabel = when (autoSaveStatus) {
+                                    AutoSaveStatus.PENDING, AutoSaveStatus.SAVING ->
+                                        if (currentLang == AppLanguage.ARABIC) "جاري الحفظ..." else "Saving..."
+                                    AutoSaveStatus.SAVED ->
+                                        if (currentLang == AppLanguage.ARABIC) "محفوظ ✓" else "Saved ✓"
+                                    AutoSaveStatus.ERROR ->
+                                        if (currentLang == AppLanguage.ARABIC) "إعادة الحفظ" else "Retry Save"
+                                    AutoSaveStatus.IDLE ->
+                                        if (currentLang == AppLanguage.ARABIC) "تلقائي" else "Auto"
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(statusColor)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "Tools",
-                                    color = appTheme.textPrimaryColor,
-                                    fontSize = 12.sp,
+                                    text = statusLabel,
+                                    color = statusColor,
+                                    fontSize = 10.5.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            // READER MODE TOGGLE BUTTON (Simplifies UI, hides tools & menus)
+                            Surface(
+                                onClick = {
+                                    isReaderMode = true
+                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تفعيل وضع القراءة بدون مشتتات" else "Reader Mode enabled", Toast.LENGTH_SHORT).show()
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                color = appTheme.primaryColor.copy(alpha = 0.22f),
+                                border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.6f)),
+                                modifier = Modifier.testTag("btn_toggle_reader_mode")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                        contentDescription = "Reader Mode",
+                                        tint = appTheme.primaryColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "قراءة" else "Read",
+                                        color = appTheme.primaryColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+
+                            // Offline Translator Action Button
+                            Surface(
+                                onClick = { showTranslatorSheet = true },
+                                shape = RoundedCornerShape(16.dp),
+                                color = appTheme.cardColor,
+                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                modifier = Modifier.testTag("btn_writer_translator")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.GTranslate,
+                                        contentDescription = "Offline Translator",
+                                        tint = appTheme.accentColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "ترجمة" else "Translate",
+                                        color = appTheme.accentColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+
+                            // Pomodoro Focus Timer Action Button
+                            val focusTimerState by FocusTimerManager.timerState.collectAsState()
+                            val focusSecRemaining by FocusTimerManager.secondsRemaining.collectAsState()
+                            val isFocusActive = focusTimerState != TimerState.IDLE
+                            val fMins = focusSecRemaining / 60
+                            val fSecs = focusSecRemaining % 60
+                            val formattedFocus = "%02d:%02d".format(fMins, fSecs)
+
+                            Surface(
+                                onClick = { showPomodoroSheet = true },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isFocusActive) Color(0xFFFF5252).copy(alpha = 0.22f) else appTheme.cardColor,
+                                border = BorderStroke(1.dp, if (isFocusActive) Color(0xFFFF5252) else appTheme.cardBorderColor),
+                                modifier = Modifier.testTag("btn_writer_pomodoro")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Timer,
+                                        contentDescription = "Pomodoro Focus Timer",
+                                        tint = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Text(
+                                        text = if (isFocusActive) formattedFocus else (if (currentLang == AppLanguage.ARABIC) "تركيز" else "Focus"),
+                                        color = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isFocusActive) FontWeight.Bold else FontWeight.SemiBold,
+                                        fontFamily = if (isFocusActive) FontFamily.Monospace else null
+                                    )
+                                }
+                            }
+
+                            // Tools studio action button
+                            Surface(
+                                onClick = { showToolsSheet = true },
+                                shape = RoundedCornerShape(16.dp),
+                                color = appTheme.cardColor,
+                                border = BorderStroke(1.dp, appTheme.cardBorderColor),
+                                modifier = Modifier.testTag("btn_writer_tools")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Tune,
+                                        contentDescription = "Writer Studio Tools",
+                                        tint = appTheme.textPrimaryColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (currentLang == AppLanguage.ARABIC) "أدوات" else "Tools",
+                                        color = appTheme.textPrimaryColor,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
                             }
                         }
                     }
@@ -441,8 +891,7 @@ fun NoteEditorScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .navigationBarsPadding(),
+                    .padding(innerPadding),
                 contentAlignment = Alignment.TopCenter
             ) {
                 BookPageSurface(
@@ -465,7 +914,7 @@ fun NoteEditorScreen(
                         selectedStickerId = duplicated.id
                         saveNote(stickersToSave = stickers)
                     },
-                    isEditable = true
+                    isEditable = !isReaderMode
                 ) {
                     Column(
                         modifier = Modifier
@@ -494,13 +943,13 @@ fun NoteEditorScreen(
                                     if (noteTitle.isEmpty()) {
                                         Text(
                                             text = when (writingType) {
-                                                WritingType.STORY -> "Story Title..."
-                                                WritingType.POETRY -> "Poem Title..."
-                                                WritingType.CONVERSATION -> "Conversation Title..."
-                                                WritingType.SCRIPT -> "Scene or Screenplay Title..."
-                                                WritingType.PLANNING -> "Project / Goal Plan..."
-                                                WritingType.IDEAS -> "Creative Idea..."
-                                                WritingType.DIARY -> "Journal Entry..."
+                                                WritingType.STORY -> if (currentLang == AppLanguage.ARABIC) "عنوان القصة..." else "Story Title..."
+                                                WritingType.POETRY -> if (currentLang == AppLanguage.ARABIC) "عنوان القصيدة..." else "Poem Title..."
+                                                WritingType.CONVERSATION -> if (currentLang == AppLanguage.ARABIC) "عنوان الحوار..." else "Conversation Title..."
+                                                WritingType.SCRIPT -> if (currentLang == AppLanguage.ARABIC) "عنوان السيناريو أو المشهد..." else "Scene or Screenplay Title..."
+                                                WritingType.PLANNING -> if (currentLang == AppLanguage.ARABIC) "خطة المشروع أو الأهداف..." else "Project / Goal Plan..."
+                                                WritingType.IDEAS -> if (currentLang == AppLanguage.ARABIC) "الفكرة الإبداعية..." else "Creative Idea..."
+                                                WritingType.DIARY -> if (currentLang == AppLanguage.ARABIC) "مذكرة اليوم..." else "Journal Entry..."
                                                 else -> AppStrings.titlePlaceholder(currentLang)
                                             },
                                             color = currentBookTheme.textColor.copy(alpha = 0.35f),
@@ -517,8 +966,158 @@ fun NoteEditorScreen(
                                 .testTag("input_note_title")
                         )
 
-                        // 2. Mode-Specific Header Ribbons
-                        when (writingType) {
+                        // 1.5 Quick Folder & Tags Categorization Ribbon
+                        if (!isReaderMode) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val currentList = allLists.find { it.id == selectedListId } ?: allLists.firstOrNull()
+                            val listColor = currentList?.let { ListIconHelper.parseColor(it.colorHex) } ?: currentBookTheme.accentColor
+
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                // Folder Selector Chip
+                                Box {
+                                    Surface(
+                                        onClick = { showFolderPickerDropdown = true },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = listColor.copy(alpha = 0.18f),
+                                        border = BorderStroke(1.dp, listColor.copy(alpha = 0.5f)),
+                                        modifier = Modifier.testTag("btn_editor_folder_picker")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = ListIconHelper.getIcon(currentList?.iconName ?: "AutoStories"),
+                                                contentDescription = null,
+                                                tint = listColor,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Text(
+                                                text = ListIconHelper.getLocalizedListName(currentList?.name ?: "Stories", currentLang),
+                                                color = currentBookTheme.textColor,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Spacer(modifier = Modifier.width(3.dp))
+                                            Icon(
+                                                imageVector = Icons.Default.ArrowDropDown,
+                                                contentDescription = "Change Folder",
+                                                tint = currentBookTheme.textColor.copy(alpha = 0.6f),
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        }
+                                    }
+
+                                    DropdownMenu(
+                                        expanded = showFolderPickerDropdown,
+                                        onDismissRequest = { showFolderPickerDropdown = false },
+                                        modifier = Modifier.background(appTheme.surfaceColor)
+                                    ) {
+                                        allLists.forEach { f ->
+                                            val isFSelected = f.id == selectedListId
+                                            val fColor = ListIconHelper.parseColor(f.colorHex)
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = ListIconHelper.getLocalizedListName(f.name, currentLang),
+                                                        color = if (isFSelected) appTheme.primaryColor else appTheme.textPrimaryColor,
+                                                        fontWeight = if (isFSelected) FontWeight.Bold else FontWeight.Normal
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = ListIconHelper.getIcon(f.iconName),
+                                                        contentDescription = null,
+                                                        tint = fColor,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                },
+                                                onClick = {
+                                                    selectedListId = f.id
+                                                    saveNote(listToSave = f.id)
+                                                    showFolderPickerDropdown = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // Tags
+                                noteTags.forEach { t ->
+                                    val matchingTag = allTagsFromDb.find { it.name.equals(t, ignoreCase = true) }
+                                    val tagColor = matchingTag?.let { ListIconHelper.parseColor(it.colorHex) } ?: currentBookTheme.accentColor
+
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = tagColor.copy(alpha = 0.16f),
+                                        border = BorderStroke(0.8.dp, tagColor.copy(alpha = 0.55f)),
+                                        modifier = Modifier.testTag("editor_tag_$t")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
+                                        ) {
+                                            Text(
+                                                text = "#$t",
+                                                color = currentBookTheme.textColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                            Spacer(modifier = Modifier.width(3.dp))
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Remove tag",
+                                                tint = currentBookTheme.textColor.copy(alpha = 0.5f),
+                                                modifier = Modifier
+                                                    .size(12.dp)
+                                                    .clickable {
+                                                        val updated = noteTags.filterNot { it.equals(t, ignoreCase = true) }
+                                                        noteTags = updated
+                                                        saveNote(tagsToSave = updated, immediate = true)
+                                                    }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // Add Tag Button
+                                Surface(
+                                    onClick = { showTagPickerDialog = true },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = currentBookTheme.accentColor.copy(alpha = 0.12f),
+                                    border = BorderStroke(0.8.dp, currentBookTheme.accentColor.copy(alpha = 0.45f)),
+                                    modifier = Modifier.testTag("btn_editor_add_tag")
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Add,
+                                            contentDescription = "Add Tag",
+                                            tint = currentBookTheme.accentColor,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(2.dp))
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "وسم" else "Tag",
+                                            color = currentBookTheme.accentColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2. Mode-Specific Header Ribbons (Hidden in Reader Mode for distraction-free view)
+                        if (!isReaderMode) {
+                            when (writingType) {
                             WritingType.POETRY -> {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -553,7 +1152,7 @@ fun NoteEditorScreen(
                                     }
 
                                     Text(
-                                        text = "Poetic Stanzas Preserved",
+                                        text = if (currentLang == AppLanguage.ARABIC) "أبيات شعرية محفوظة" else "Poetic Stanzas Preserved",
                                         color = currentBookTheme.textColor.copy(alpha = 0.5f),
                                         fontSize = 11.sp,
                                         fontStyle = FontStyle.Italic
@@ -588,7 +1187,7 @@ fun NoteEditorScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(3.dp))
                                                 Text(
-                                                    text = "Speaker",
+                                                    text = if (currentLang == AppLanguage.ARABIC) "متحدث" else "Speaker",
                                                     color = currentBookTheme.accentColor,
                                                     fontSize = 10.5.sp,
                                                     fontWeight = FontWeight.Bold
@@ -600,9 +1199,24 @@ fun NoteEditorScreen(
                                     items(writingMetadata.conversationSpeakers) { speaker ->
                                         Surface(
                                             onClick = {
-                                                val prefix = if (noteContent.isEmpty() || noteContent.endsWith("\n")) "" else "\n"
-                                                noteContent += "$prefix$speaker: "
-                                                saveNote(contentToSave = noteContent)
+                                                val prefix = if (currentContentToDisplay.isEmpty() || currentContentToDisplay.endsWith("\n")) "" else "\n"
+                                                val newText = currentContentToDisplay + "$prefix$speaker: "
+                                                contentTextFieldValue = TextFieldValue(
+                                                    text = newText,
+                                                    selection = TextRange(newText.length)
+                                                )
+                                                if (hasChapters && activeChapter != null) {
+                                                    val updatedList = chapters.mapIndexed { idx, ch ->
+                                                        if (idx == currentChapterIndex) ch.copy(content = newText) else ch
+                                                    }
+                                                    chapters = updatedList
+                                                    val aggregated = updatedList.joinToString("\n\n") { "## ${it.title}\n${it.content}" }
+                                                    noteContent = aggregated
+                                                    saveNote(contentToSave = aggregated, chaptersToSave = updatedList)
+                                                } else {
+                                                    noteContent = newText
+                                                    saveNote(contentToSave = newText)
+                                                }
                                             },
                                             shape = RoundedCornerShape(12.dp),
                                             color = currentBookTheme.paperColor.copy(alpha = 0.7f),
@@ -639,8 +1253,23 @@ fun NoteEditorScreen(
                                                         "TRANSITION" -> "\n\nCUT TO:\n"
                                                         else -> ""
                                                     }
-                                                    noteContent += addition
-                                                    saveNote(contentToSave = noteContent)
+                                                    val newText = currentContentToDisplay + addition
+                                                    contentTextFieldValue = TextFieldValue(
+                                                        text = newText,
+                                                        selection = TextRange(newText.length)
+                                                    )
+                                                    if (hasChapters && activeChapter != null) {
+                                                        val updatedList = chapters.mapIndexed { idx, ch ->
+                                                            if (idx == currentChapterIndex) ch.copy(content = newText) else ch
+                                                        }
+                                                        chapters = updatedList
+                                                        val aggregated = updatedList.joinToString("\n\n") { "## ${it.title}\n${it.content}" }
+                                                        noteContent = aggregated
+                                                        saveNote(contentToSave = aggregated, chaptersToSave = updatedList)
+                                                    } else {
+                                                        noteContent = newText
+                                                        saveNote(contentToSave = newText)
+                                                    }
                                                 },
                                                 shape = RoundedCornerShape(10.dp),
                                                 color = currentBookTheme.accentColor.copy(alpha = 0.12f),
@@ -663,9 +1292,24 @@ fun NoteEditorScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Surface(
                                     onClick = {
-                                        val prefix = if (noteContent.isEmpty() || noteContent.endsWith("\n")) "" else "\n"
-                                        noteContent += "$prefix[ ] "
-                                        saveNote(contentToSave = noteContent)
+                                        val prefix = if (currentContentToDisplay.isEmpty() || currentContentToDisplay.endsWith("\n")) "" else "\n"
+                                        val newText = currentContentToDisplay + "$prefix[ ] "
+                                        contentTextFieldValue = TextFieldValue(
+                                            text = newText,
+                                            selection = TextRange(newText.length)
+                                        )
+                                        if (hasChapters && activeChapter != null) {
+                                            val updatedList = chapters.mapIndexed { idx, ch ->
+                                                if (idx == currentChapterIndex) ch.copy(content = newText) else ch
+                                            }
+                                            chapters = updatedList
+                                            val aggregated = updatedList.joinToString("\n\n") { "## ${it.title}\n${it.content}" }
+                                            noteContent = aggregated
+                                            saveNote(contentToSave = aggregated, chaptersToSave = updatedList)
+                                        } else {
+                                            noteContent = newText
+                                            saveNote(contentToSave = newText)
+                                        }
                                     },
                                     shape = RoundedCornerShape(10.dp),
                                     color = currentBookTheme.accentColor.copy(alpha = 0.15f),
@@ -677,7 +1321,12 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(13.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Add Checklist Item", color = currentBookTheme.accentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "إضافة عنصر للقائمة" else "Add Checklist Item",
+                                            color = currentBookTheme.accentColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
@@ -692,7 +1341,12 @@ fun NoteEditorScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Creative Spark", color = currentBookTheme.accentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            text = if (currentLang == AppLanguage.ARABIC) "شرارة إبداعية" else "Creative Spark",
+                                            color = currentBookTheme.accentColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
 
                                     Surface(
@@ -701,7 +1355,7 @@ fun NoteEditorScreen(
                                             hasChapters = true
                                             chapters = listOf(BookChapter(number = 1, title = "Chapter 1", content = noteContent))
                                             saveNote(typeToSave = WritingType.STORY, hasChaptersToSave = true, chaptersToSave = chapters)
-                                            Toast.makeText(context, "Converted idea into a multi-chapter Story!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تحويل الفكرة إلى قصة متعددة الفصول!" else "Converted idea into a multi-chapter Story!", Toast.LENGTH_SHORT).show()
                                         },
                                         shape = RoundedCornerShape(10.dp),
                                         color = currentBookTheme.accentColor.copy(alpha = 0.15f),
@@ -710,7 +1364,12 @@ fun NoteEditorScreen(
                                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(12.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("Convert to Story", color = currentBookTheme.accentColor, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                text = if (currentLang == AppLanguage.ARABIC) "تحويل لقصة" else "Convert to Story",
+                                                color = currentBookTheme.accentColor,
+                                                fontSize = 10.5.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
                                         }
                                     }
                                 }
@@ -729,9 +1388,10 @@ fun NoteEditorScreen(
 
                             else -> { /* Note, no special ribbon */ }
                         }
+                    }
 
-                        // 3. Chapter Ribbon for Story Mode with Chapters
-                        if (hasChapters && activeChapter != null) {
+                        // 3. Chapter Ribbon for Story Mode with Chapters (Hidden in Reader Mode)
+                        if (!isReaderMode && hasChapters && activeChapter != null) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -758,7 +1418,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.ChevronLeft,
-                                            contentDescription = "Previous chapter",
+                                            contentDescription = if (currentLang == AppLanguage.ARABIC) "الفصل السابق" else "Previous chapter",
                                             tint = if (currentChapterIndex > 0) currentBookTheme.accentColor else currentBookTheme.textColor.copy(alpha = 0.2f)
                                         )
                                     }
@@ -766,13 +1426,13 @@ fun NoteEditorScreen(
                                     // Chapter title & info
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
-                                            text = "Chapter ${activeChapter.number}: ${activeChapter.title}",
+                                            text = "${if (currentLang == AppLanguage.ARABIC) "فصل" else "Chapter"} ${activeChapter.number}: ${activeChapter.title}",
                                             color = currentBookTheme.titleColor,
                                             fontSize = 12.5.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "${activeChapter.content.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.size} words • ${if (activeChapter.isCompleted) "Completed" else "Writing"}",
+                                            text = "${countWordsFast(activeChapter.content)} ${if (currentLang == AppLanguage.ARABIC) "كلمة" else "words"} • ${if (activeChapter.isCompleted) (if (currentLang == AppLanguage.ARABIC) "مكتمل" else "Completed") else (if (currentLang == AppLanguage.ARABIC) "قيد الكتابة" else "Writing")}",
                                             color = currentBookTheme.textColor.copy(alpha = 0.55f),
                                             fontSize = 10.sp
                                         )
@@ -790,7 +1450,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.ChevronRight,
-                                            contentDescription = "Next chapter",
+                                            contentDescription = if (currentLang == AppLanguage.ARABIC) "الفصل التالي" else "Next chapter",
                                             tint = if (currentChapterIndex < chapters.lastIndex) currentBookTheme.accentColor else currentBookTheme.textColor.copy(alpha = 0.2f)
                                         )
                                     }
@@ -802,8 +1462,10 @@ fun NoteEditorScreen(
 
                         // 4. Book content directly underneath
                         BasicTextField(
-                            value = currentContentToDisplay,
-                            onValueChange = { newContent ->
+                            value = contentTextFieldValue,
+                            onValueChange = { newTfv ->
+                                contentTextFieldValue = newTfv
+                                val newContent = newTfv.text
                                 if (hasChapters && activeChapter != null) {
                                     val updatedList = chapters.mapIndexed { idx, ch ->
                                         if (idx == currentChapterIndex) ch.copy(content = newContent) else ch
@@ -832,16 +1494,16 @@ fun NoteEditorScreen(
                                         .fillMaxWidth()
                                         .heightIn(min = 360.dp)
                                 ) {
-                                    if (currentContentToDisplay.isEmpty()) {
+                                    if (contentTextFieldValue.text.isEmpty()) {
                                         Text(
                                             text = when (writingType) {
-                                                WritingType.STORY -> "Begin chapter one... Describe the world, the characters, or the inciting moment."
-                                                WritingType.POETRY -> "Line one...\nLine two...\n\nStanza two..."
-                                                WritingType.CONVERSATION -> "Tap a speaker above to begin dialogue."
-                                                WritingType.SCRIPT -> "Describe the scene setting and characters."
-                                                WritingType.PLANNING -> "Outline goals, milestones, and actionable tasks."
-                                                WritingType.IDEAS -> "Capture the thoughts, inspiration, or key points."
-                                                WritingType.DIARY -> "Write today's thoughts, emotions, and memories..."
+                                                WritingType.STORY -> if (currentLang == AppLanguage.ARABIC) "ابدأ كتابة أحداث القصة أو الفصل الأول..." else "Begin chapter one... Describe the world, the characters, or the inciting moment."
+                                                WritingType.POETRY -> if (currentLang == AppLanguage.ARABIC) "البيت الأول...\nالبيت الثاني...\n\nالمقطع الثاني..." else "Line one...\nLine two...\n\nStanza two..."
+                                                WritingType.CONVERSATION -> if (currentLang == AppLanguage.ARABIC) "ابدأ الحوار والحديث..." else "Tap a speaker above to begin dialogue."
+                                                WritingType.SCRIPT -> if (currentLang == AppLanguage.ARABIC) "صف المشهد والشخصيات والأجواء..." else "Describe the scene setting and characters."
+                                                WritingType.PLANNING -> if (currentLang == AppLanguage.ARABIC) "حدد الأهداف والمهام الرئيسية والخطوات..." else "Outline goals, milestones, and actionable tasks."
+                                                WritingType.IDEAS -> if (currentLang == AppLanguage.ARABIC) "سجل الخواطر والإلهامات والأفكار..." else "Capture the thoughts, inspiration, or key points."
+                                                WritingType.DIARY -> if (currentLang == AppLanguage.ARABIC) "اكتب مشاعرك وأفكار وذكريات اليوم..." else "Write today's thoughts, emotions, and memories..."
                                                 else -> AppStrings.contentPlaceholder(currentLang)
                                             },
                                             color = currentBookTheme.textColor.copy(alpha = 0.35f),
@@ -860,8 +1522,8 @@ fun NoteEditorScreen(
                                 .testTag("input_note_content")
                         )
 
-                        // 5. Story Finish Chapter Action Card
-                        if (hasChapters && activeChapter != null) {
+                        // 5. Story Finish Chapter Action Card (Hidden in Reader Mode)
+                        if (!isReaderMode && hasChapters && activeChapter != null) {
                             Spacer(modifier = Modifier.height(24.dp))
                             Surface(
                                 onClick = { finishCurrentChapter() },
@@ -887,7 +1549,7 @@ fun NoteEditorScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "Finish Chapter ${activeChapter.number} & Begin Next",
+                                        text = if (currentLang == AppLanguage.ARABIC) "إنهاء الفصل ${activeChapter.number} والبدء بالتالي" else "Finish Chapter ${activeChapter.number} & Begin Next",
                                         color = currentBookTheme.accentColor,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
@@ -897,6 +1559,84 @@ fun NoteEditorScreen(
                         }
 
                         Spacer(modifier = Modifier.height(100.dp))
+                    }
+                }
+
+                // Live Focus Countdown & Word Tracking Ribbon
+                FocusRibbonBar(
+                    audioEngine = audioEngine,
+                    onExpandFocusSheet = { showPomodoroSheet = true },
+                    modifier = Modifier.align(Alignment.TopCenter)
+                )
+
+                // Floating Word Suggestions Bar anchored right above the keyboard without altering Scaffold padding
+                AnimatedVisibility(
+                    visible = !isReaderMode && wordSuggestionsEnabled && currentSuggestions.isNotEmpty(),
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imePadding()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .testTag("bar_word_suggestions"),
+                        shape = RoundedCornerShape(16.dp),
+                        color = appTheme.cardColor.copy(alpha = 0.96f),
+                        border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.45f)),
+                        shadowElevation = 8.dp
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(appTheme.primaryColor.copy(alpha = 0.2f))
+                                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "${currentSuggestions.size}",
+                                    color = appTheme.primaryColor,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(6.dp))
+
+                            LazyRow(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                itemsIndexed(
+                                    items = currentSuggestions,
+                                    key = { index, suggestion -> "$index-$suggestion" }
+                                ) { _, suggestion ->
+                                    Surface(
+                                        onClick = { applySuggestion(suggestion) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = appTheme.primaryColor.copy(alpha = 0.16f),
+                                        border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.5f)),
+                                        modifier = Modifier.testTag("chip_suggestion_$suggestion")
+                                    ) {
+                                        Text(
+                                            text = suggestion,
+                                            color = appTheme.textPrimaryColor,
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -929,7 +1669,14 @@ fun NoteEditorScreen(
                 Toast.makeText(context, "Cleared stickers from page", Toast.LENGTH_SHORT).show()
             },
             onTriggerAiExpand = {
-                showAiSuggestionSheet = true
+                val state = MonetizationManager.state.value
+                if (state.canUseAi) {
+                    showAiSuggestionSheet = true
+                } else if (!state.isAiAccessActive) {
+                    showAiUnlockDialog = true
+                } else {
+                    Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
+                }
             },
             onOpenCosmicMuse = {
                 showMuseSheet = true
@@ -956,6 +1703,8 @@ fun NoteEditorScreen(
                 selectedListId = newListId
                 saveNote(listToSave = newListId)
             },
+            tags = noteTags,
+            onOpenTagPicker = { showTagPickerDialog = true },
             // Chapters
             hasChapters = hasChapters,
             chapters = chapters,
@@ -1019,7 +1768,8 @@ fun NoteEditorScreen(
                                 writingType = writingType.id,
                                 hasChapters = hasChapters,
                                 chaptersJson = BookChapter.serializeList(chapters),
-                                writingMetadataJson = writingMetadata.toJson().toString()
+                                writingMetadataJson = writingMetadata.toJson().toString(),
+                                tagsJson = TagHelper.serializeTags(noteTags)
                             )
                         )
                         currentNoteId = savedId
@@ -1076,6 +1826,10 @@ fun NoteEditorScreen(
                 clipboard.setPrimaryClip(ClipData.newPlainText("Markdown Book Note", markdown))
                 Toast.makeText(context, "Markdown copied to clipboard!", Toast.LENGTH_SHORT).show()
             },
+            onOpenPomodoro = {
+                showToolsSheet = false
+                showPomodoroSheet = true
+            },
             onDismiss = { showToolsSheet = false }
         )
     }
@@ -1090,6 +1844,7 @@ fun NoteEditorScreen(
             onInsertText = { text ->
                 if (hasChapters && activeChapter != null) {
                     val newChText = activeChapter.content + text
+                    contentTextFieldValue = TextFieldValue(text = newChText, selection = TextRange(newChText.length))
                     val updated = chapters.mapIndexed { idx, ch ->
                         if (idx == currentChapterIndex) ch.copy(content = newChText) else ch
                     }
@@ -1098,7 +1853,9 @@ fun NoteEditorScreen(
                     noteContent = aggregated
                     saveNote(contentToSave = aggregated, chaptersToSave = updated)
                 } else {
-                    noteContent += text
+                    val newText = noteContent + text
+                    noteContent = newText
+                    contentTextFieldValue = TextFieldValue(text = newText, selection = TextRange(newText.length))
                     saveNote(contentToSave = noteContent)
                 }
             }
@@ -1114,6 +1871,7 @@ fun NoteEditorScreen(
             onAppendText = { textToAppend ->
                 if (hasChapters && activeChapter != null) {
                     val updatedText = if (activeChapter.content.isBlank()) textToAppend else activeChapter.content.trimEnd() + "\n\n" + textToAppend
+                    contentTextFieldValue = TextFieldValue(text = updatedText, selection = TextRange(updatedText.length))
                     val updated = chapters.mapIndexed { idx, ch ->
                         if (idx == currentChapterIndex) ch.copy(content = updatedText) else ch
                     }
@@ -1122,15 +1880,18 @@ fun NoteEditorScreen(
                     noteContent = aggregated
                     saveNote(contentToSave = aggregated, chaptersToSave = updated)
                 } else {
-                    noteContent = if (noteContent.isBlank()) {
+                    val updatedText = if (noteContent.isBlank()) {
                         textToAppend
                     } else {
                         noteContent.trimEnd() + "\n\n" + textToAppend
                     }
+                    noteContent = updatedText
+                    contentTextFieldValue = TextFieldValue(text = updatedText, selection = TextRange(updatedText.length))
                     saveNote(contentToSave = noteContent)
                 }
             },
             onReplaceText = { newText ->
+                contentTextFieldValue = TextFieldValue(text = newText, selection = TextRange(newText.length))
                 if (hasChapters && activeChapter != null) {
                     val updated = chapters.mapIndexed { idx, ch ->
                         if (idx == currentChapterIndex) ch.copy(content = newText) else ch
@@ -1145,6 +1906,17 @@ fun NoteEditorScreen(
                 }
             },
             onDismiss = { showAiSuggestionSheet = false }
+        )
+    }
+
+    // AI Co-Writer Unlock Dialog (2 Rewarded Ads for 24h)
+    if (showAiUnlockDialog) {
+        AiUnlockDialog(
+            onDismiss = { showAiUnlockDialog = false },
+            onUnlocked = {
+                showAiUnlockDialog = false
+                showAiSuggestionSheet = true
+            }
         )
     }
 
@@ -1197,6 +1969,69 @@ fun NoteEditorScreen(
                     Text("Cancel", color = appTheme.textMutedColor)
                 }
             }
+        )
+    }
+
+    // 100% Offline English <-> Arabic Translator Sheet
+    if (showTranslatorSheet) {
+        OfflineTranslatorSheet(
+            initialText = currentContentToDisplay,
+            onDismissRequest = { showTranslatorSheet = false },
+            onInsertIntoNote = { translatedText ->
+                val addition = if (currentContentToDisplay.isEmpty() || currentContentToDisplay.endsWith("\n")) "" else "\n\n"
+                val newContent = currentContentToDisplay + addition + translatedText
+                contentTextFieldValue = TextFieldValue(text = newContent, selection = TextRange(newContent.length))
+                if (hasChapters && activeChapter != null) {
+                    val updatedList = chapters.mapIndexed { idx, ch ->
+                        if (idx == currentChapterIndex) ch.copy(content = newContent) else ch
+                    }
+                    chapters = updatedList
+                    val aggregated = updatedList.joinToString("\n\n") { "## ${it.title}\n${it.content}" }
+                    noteContent = aggregated
+                    saveNote(contentToSave = aggregated, chaptersToSave = updatedList)
+                } else {
+                    noteContent = newContent
+                    saveNote(contentToSave = newContent)
+                }
+                Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم إدراج الترجمة في الملاحظة" else "Translation inserted into note!", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    // Note Tag Picker Dialog
+    if (showTagPickerDialog) {
+        TagPickerDialog(
+            currentTags = noteTags,
+            allAvailableTags = allTagsFromDb,
+            onUpdateTags = { updatedTags ->
+                noteTags = updatedTags
+                saveNote(tagsToSave = updatedTags, immediate = true)
+            },
+            onCreateNewTag = { newTagName, colorHex ->
+                scope.launch {
+                    repository.insertOrUpdateTag(
+                        TagEntity(name = newTagName, colorHex = colorHex)
+                    )
+                }
+            },
+            onDeleteTagFromDb = { tagIdToDelete ->
+                scope.launch {
+                    repository.deleteTag(tagIdToDelete)
+                }
+            },
+            onDismiss = { showTagPickerDialog = false }
+        )
+    }
+
+    // Pomodoro Focus Sanctuary Bottom Sheet
+    if (showPomodoroSheet) {
+        PomodoroFocusSheet(
+            noteId = currentNoteId,
+            noteTitle = noteTitle,
+            currentWordCount = wordCount,
+            audioEngine = audioEngine,
+            repository = repository,
+            onDismiss = { showPomodoroSheet = false }
         )
     }
 }
