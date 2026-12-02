@@ -337,4 +337,24 @@ interface AppStringsDefinition {
     fun wordSuggestionsRowDesc(): String
     fun localStorageRow(): String
     fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int): String
+
+    // Voice Reader Studio
+    fun voiceReaderStudio(): String
+    fun addCustomPronunciation(): String
+    fun phoneticHint(): String
+    fun narrationSpeed(): String
+    fun readEntireStory(): String
+    fun smartReading(): String
+    fun smartReadingDesc(): String
+    fun multiSpeakerPitch(): String
+    fun multiSpeakerPitchDesc(): String
+    fun aiCloudVoices(): String
+    fun audioCacheLabel(size: String): String
+    fun clearCache(): String
+    fun customPronRules(): String
+    fun customPronRulesDesc(): String
+    fun addRule(): String
+    fun noRulesYet(): String
+    fun noVoiceInstalled(lang: String): String
+    fun defaultEngineNote(): String
 }
