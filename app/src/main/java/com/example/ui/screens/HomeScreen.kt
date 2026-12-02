@@ -1842,7 +1842,7 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "الأجواء والثيمات" else "Vibes & Themes",
+                                    text = AppStrings.settingsVibesRow(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -1886,7 +1886,7 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "الإعدادات الأساسية" else "Basic Settings",
+                                    text = AppStrings.settingsBasicSection(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -1894,7 +1894,7 @@ fun HomeScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "اللغة والنسخ الاحتياطي والمترجم والأمان" else "Language, backup, translator & security",
+                                    text = AppStrings.settingsBasicSectionDesc(currentLang),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.5.sp,
                                     maxLines = 1,
@@ -1937,7 +1937,7 @@ fun HomeScreen(
             containerColor = appTheme.surfaceColor,
             title = {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "الإعدادات الأساسية" else "Basic Settings",
+                    text = AppStrings.settingsBasicSection(currentLang),
                     color = appTheme.textPrimaryColor,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
@@ -1980,19 +1980,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC)
-                                        "التخزين المحلي الدائم (Room SQLite DB)"
-                                    else
-                                        "Local Persistent Storage (Room Database)",
+                                    text = AppStrings.localStorageRow(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC)
-                                        "${notes.size} ملاحظة • ${lists.size} مجلد • ${tags.size} وسم • ${focusSessions.size} جلسة تركيز محفوظة على الجهاز"
-                                    else
-                                        "${notes.size} notes • ${lists.size} folders • ${tags.size} tags • ${focusSessions.size} focus sessions saved on device",
+                                    text = AppStrings.localStorageStats(currentLang, notes.size, lists.size, tags.size, focusSessions.size),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2069,7 +2063,7 @@ fun HomeScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "بدون إعلانات 24 ساعة، الترقية الدائمة ومساعد الكاتب الذكي" else "24h Ad-Free, Permanent Premium & AI Co-Writer",
+                                    text = AppStrings.monetizationRowDesc(currentLang),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2102,13 +2096,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "المترجم الفوري (بدون إنترنت)" else "Offline Translator",
+                                    text = AppStrings.translatorRow(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "ترجمة إنجليزية - عربية بدون إنترنت" else "English <-> Arabic 100% offline",
+                                    text = AppStrings.translatorRowDesc(currentLang),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2129,13 +2123,13 @@ fun HomeScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات الكلمات أثناء الكتابة" else "Word Suggestions While Writing",
+                                text = AppStrings.wordSuggestionsRow(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات كلمات غير محدودة تلقائياً (مثل Good، Goon)" else "Unlimited predictive suggestions as you type (e.g. Good, Goon, God)",
+                                text = AppStrings.wordSuggestionsRowDesc(currentLang),
                                 color = appTheme.textMutedColor,
                                 fontSize = 11.sp
                             )

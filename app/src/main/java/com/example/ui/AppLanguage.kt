@@ -339,6 +339,16 @@ object AppStrings {
     fun cdMoreOptions(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdMoreOptions()
     fun cdAddNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdAddNote()
     fun cdSettings(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdSettings()
+    fun settingsBasicSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsBasicSection()
+    fun settingsBasicSectionDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsBasicSectionDesc()
+    fun settingsVibesRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsVibesRow()
+    fun monetizationRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().monetizationRowDesc()
+    fun translatorRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().translatorRow()
+    fun translatorRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().translatorRowDesc()
+    fun wordSuggestionsRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().wordSuggestionsRow()
+    fun wordSuggestionsRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().wordSuggestionsRowDesc()
+    fun localStorageRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().localStorageRow()
+    fun localStorageStats(lang: AppLanguage = LocaleManager.currentLanguage.value, notes: Int, lists: Int, tags: Int, sessions: Int) = lang.strings().localStorageStats(notes, lists, tags, sessions)
 }
 
 @Composable

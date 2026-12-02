@@ -319,4 +319,15 @@ object AppStringsFr : AppStringsDefinition {
     override fun cdWriterTools() = "Outils du Studio d'Écriture"
     override fun cdPreviousChapter() = "Chapitre précédent"
     override fun cdNextChapter() = "Chapitre suivant"
+
+    override fun settingsBasicSection() = "Paramètres de Base"
+    override fun settingsBasicSectionDesc() = "Langue, sauvegarde, traducteur et sécurité"
+    override fun settingsVibesRow() = "Ambiances et Thèmes"
+    override fun monetizationRowDesc() = "24h sans pub, Premium permanent et Co-Rédacteur AI"
+    override fun translatorRow() = "Traducteur Hors Ligne"
+    override fun translatorRowDesc() = "Anglais <-> Arabe 100% hors ligne"
+    override fun wordSuggestionsRow() = "Suggestions de Mots pendant l'Écriture"
+    override fun wordSuggestionsRowDesc() = "Suggestions prédictives illimitées pendant la frappe"
+    override fun localStorageRow() = "Stockage Local Persistant (Base de Données Room)"
+    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "$notes notes • $lists dossiers • $tags étiquettes • $sessions sessions de concentration sur l'appareil"
 }

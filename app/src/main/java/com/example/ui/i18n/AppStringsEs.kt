@@ -319,4 +319,15 @@ object AppStringsEs : AppStringsDefinition {
     override fun cdWriterTools() = "Herramientas del Estudio de Escritura"
     override fun cdPreviousChapter() = "Capítulo anterior"
     override fun cdNextChapter() = "Capítulo siguiente"
+
+    override fun settingsBasicSection() = "Ajustes Básicos"
+    override fun settingsBasicSectionDesc() = "Idioma, copia de seguridad, traductor y seguridad"
+    override fun settingsVibesRow() = "Ambientes y Temas"
+    override fun monetizationRowDesc() = "24h sin anuncios, Premium permanente y Co-Escritor AI"
+    override fun translatorRow() = "Traductor Sin Conexión"
+    override fun translatorRowDesc() = "Inglés <-> Árabe 100% sin conexión"
+    override fun wordSuggestionsRow() = "Sugerencias de Palabras al Escribir"
+    override fun wordSuggestionsRowDesc() = "Sugerencias predictivas ilimitadas mientras escribes"
+    override fun localStorageRow() = "Almacenamiento Local Persistente (Base de Datos Room)"
+    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "$notes notas • $lists carpetas • $tags etiquetas • $sessions sesiones de enfoque en el dispositivo"
 }

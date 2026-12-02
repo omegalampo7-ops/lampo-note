@@ -319,4 +319,15 @@ object AppStringsAr : AppStringsDefinition {
     override fun cdWriterTools() = "أدوات استوديو الكاتب"
     override fun cdPreviousChapter() = "الفصل السابق"
     override fun cdNextChapter() = "الفصل التالي"
+
+    override fun settingsBasicSection() = "الإعدادات الأساسية"
+    override fun settingsBasicSectionDesc() = "اللغة والنسخ الاحتياطي والمترجم والأمان"
+    override fun settingsVibesRow() = "الأجواء والثيمات"
+    override fun monetizationRowDesc() = "بدون إعلانات 24 ساعة، الترقية الدائمة ومساعد الكاتب الذكي"
+    override fun translatorRow() = "المترجم الفوري (بدون إنترنت)"
+    override fun translatorRowDesc() = "ترجمة إنجليزية - عربية بدون إنترنت"
+    override fun wordSuggestionsRow() = "اقتراحات الكلمات أثناء الكتابة"
+    override fun wordSuggestionsRowDesc() = "اقتراحات كلمات غير محدودة تلقائياً أثناء الكتابة"
+    override fun localStorageRow() = "التخزين المحلي الدائم (Room SQLite DB)"
+    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "$notes ملاحظة • $lists مجلد • $tags وسم • $sessions جلسة تركيز محفوظة على الجهاز"
 }
