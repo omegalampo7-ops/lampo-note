@@ -377,4 +377,10 @@ object AppStringsJa : AppStringsDefinition {
     override fun rdSavedAnnotations(n: String) = "保存した注釈としおり（${n}）"
     override fun rdNoAnnotations() = "注釈はまだありません。読みながら文章をタップすると、ハイライトやメモを追加できます。"
     override fun rdNotePrefix(n: String) = "メモ：${n}"
+
+    // Writing pulse card
+    override fun pulseTitle() = "執筆ペース"
+    override fun pulseStreak() = "連続日数"
+    override fun pulseWords() = "語"
+    override fun pulseNotes() = "ノート"
 }

@@ -377,4 +377,10 @@ object AppStringsAr : AppStringsDefinition {
     override fun rdSavedAnnotations(n: String) = "التعليقات والإشارات المرجعية المحفوظة (${n})"
     override fun rdNoAnnotations() = "لا توجد تعليقات بعد. اضغط على أي مقطع أثناء القراءة لتمييزه أو إضافة ملاحظات."
     override fun rdNotePrefix(n: String) = "ملاحظة: ${n}"
+
+    // Writing pulse card
+    override fun pulseTitle() = "نبض كتابتك"
+    override fun pulseStreak() = "أيام متتالية"
+    override fun pulseWords() = "كلمة"
+    override fun pulseNotes() = "ملاحظات"
 }

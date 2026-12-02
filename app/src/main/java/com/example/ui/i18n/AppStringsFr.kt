@@ -377,4 +377,10 @@ object AppStringsFr : AppStringsDefinition {
     override fun rdSavedAnnotations(n: String) = "Annotations et signets enregistrés (${n})"
     override fun rdNoAnnotations() = "Aucune annotation pour l'instant. Touchez un passage pendant la lecture pour le surligner ou ajouter des notes."
     override fun rdNotePrefix(n: String) = "Note : ${n}"
+
+    // Writing pulse card
+    override fun pulseTitle() = "Votre rythme d'écriture"
+    override fun pulseStreak() = "jours d'affilée"
+    override fun pulseWords() = "mots"
+    override fun pulseNotes() = "notes"
 }
