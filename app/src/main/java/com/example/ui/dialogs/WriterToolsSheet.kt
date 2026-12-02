@@ -503,13 +503,13 @@ fun WriterToolsSheet(
                     ToolsSection.THEME -> {
                         // 1. Page Themes Grid
                         Text(
-                            text = "Book Page Theme",
+                            text = LocalAppLanguage.current.strings().wtBookPageTheme(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Choose the texture, age, and style of your book's paper leaves",
+                            text = LocalAppLanguage.current.strings().wtBookPageThemeDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -599,13 +599,13 @@ fun WriterToolsSheet(
                     ToolsSection.APPEARANCE -> {
                         // 2. Paper & Font Appearance
                         Text(
-                            text = "Page Appearance & Typography",
+                            text = LocalAppLanguage.current.strings().wtPageAppearance(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Fine-tune margins, fonts, line height, and guidelines",
+                            text = LocalAppLanguage.current.strings().wtPageAppearanceDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -613,7 +613,7 @@ fun WriterToolsSheet(
 
                         // Font Type
                         Text(
-                            text = "Font Family",
+                            text = LocalAppLanguage.current.strings().wtFontFamily(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -1063,7 +1063,7 @@ fun WriterToolsSheet(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Book Stickers Library",
+                                    text = LocalAppLanguage.current.strings().wtStickersLibrary(),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -1071,7 +1071,7 @@ fun WriterToolsSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Tap to place a sticker on your page ($activeStickersCount active)",
+                                    text = LocalAppLanguage.current.strings().wtStickersHint(activeStickersCount.toString()),
                                     color = appTheme.textMutedColor,
                                     fontSize = 12.sp,
                                     maxLines = 2,
@@ -1088,7 +1088,7 @@ fun WriterToolsSheet(
                                     border = BorderStroke(1.dp, Color(0xFFFF6B6B).copy(alpha = 0.4f))
                                 ) {
                                     Text(
-                                        text = "Clear All",
+                                        text = LocalAppLanguage.current.strings().wtClearAll(),
                                         color = Color(0xFFFF6B6B),
                                         fontSize = 11.sp,
                                         maxLines = 1,
@@ -1171,13 +1171,13 @@ fun WriterToolsSheet(
                     ToolsSection.WRITING -> {
                         // 4. Writing & Formatting
                         Text(
-                            text = "Writing Assistant & Stats",
+                            text = LocalAppLanguage.current.strings().wtAssistantStats(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Formatting shortcuts and word counting",
+                            text = LocalAppLanguage.current.strings().wtAssistantStatsDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -1191,7 +1191,7 @@ fun WriterToolsSheet(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = "Formatting Quick Keys",
+                                    text = LocalAppLanguage.current.strings().wtQuickKeys(),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Medium
@@ -1240,13 +1240,13 @@ fun WriterToolsSheet(
                     ToolsSection.AI -> {
                         // 5. AI Muse
                         Text(
-                            text = "Gemini AI & Cosmic Muse",
+                            text = LocalAppLanguage.current.strings().wtGeminiMuse(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Smart story expander, finish assistance, and inspiration vault",
+                            text = LocalAppLanguage.current.strings().wtGeminiMuseDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -1291,7 +1291,7 @@ fun WriterToolsSheet(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "Analyze your writing and generate natural poetic or informative completions",
+                                        text = LocalAppLanguage.current.strings().wtAnalyzeDesc(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 11.5.sp
                                     )
@@ -1334,13 +1334,13 @@ fun WriterToolsSheet(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Cosmic Muse Starters & Words",
+                                        text = LocalAppLanguage.current.strings().wtMuseStarters(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "Overcome writer's block with poetic prompts, ocean musings, and evocative phrases",
+                                        text = LocalAppLanguage.current.strings().wtMuseStartersDesc(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 11.5.sp
                                     )
@@ -1357,13 +1357,13 @@ fun WriterToolsSheet(
                         val boost by audioEngine.boostEnabled.collectAsState()
 
                         Text(
-                            text = "Ambient Soundscapes",
+                            text = LocalAppLanguage.current.strings().wtAmbient(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Calming synthesized waves and cosmic drones for deep focus",
+                            text = LocalAppLanguage.current.strings().wtAmbientDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -1432,7 +1432,7 @@ fun WriterToolsSheet(
                                         border = BorderStroke(1.dp, if (boost) appTheme.accentColor else appTheme.cardBorderColor)
                                     ) {
                                         Text(
-                                            text = "Deep Boost",
+                                            text = LocalAppLanguage.current.strings().wtDeepBoost(),
                                             color = if (boost) appTheme.accentColor else appTheme.textMutedColor,
                                             fontSize = 11.sp,
                                             fontWeight = if (boost) FontWeight.Bold else FontWeight.Normal,
@@ -1498,13 +1498,13 @@ fun WriterToolsSheet(
                     ToolsSection.SECURITY -> {
                         // 7. Security, Notebook & Mood
                         Text(
-                            text = "Document Properties & Protection",
+                            text = LocalAppLanguage.current.strings().wtDocProps(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Assign notebooks, tags, and private locks",
+                            text = LocalAppLanguage.current.strings().wtDocPropsDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)

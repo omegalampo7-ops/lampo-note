@@ -782,7 +782,7 @@ fun ReaderScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Read Aloud from this paragraph",
+                            text = LocalAppLanguage.current.strings().rdReadFromHere(),
                             color = currentTheme.primaryColor,
                             fontSize = 12.sp
                         )
@@ -847,7 +847,7 @@ fun ReaderScreen(
                     .navigationBarsPadding()
             ) {
                 Text(
-                    text = "Saved Annotations & Bookmarks (${highlights.size})",
+                    text = LocalAppLanguage.current.strings().rdSavedAnnotations(highlights.size.toString()),
                     color = currentTheme.textPrimaryColor,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
@@ -862,7 +862,7 @@ fun ReaderScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No annotations yet. Tap any passage while reading to highlight it or add notes.",
+                            text = LocalAppLanguage.current.strings().rdNoAnnotations(),
                             color = currentTheme.textMutedColor,
                             fontSize = 13.sp
                         )
@@ -897,7 +897,7 @@ fun ReaderScreen(
                                         if (hl.annotationText.isNotBlank()) {
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = "Note: ${hl.annotationText}",
+                                                text = LocalAppLanguage.current.strings().rdNotePrefix("${hl.annotationText}"),
                                                 color = currentTheme.primaryColor,
                                                 fontSize = 12.sp
                                             )
