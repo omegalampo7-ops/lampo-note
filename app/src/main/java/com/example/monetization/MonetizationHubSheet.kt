@@ -87,7 +87,7 @@ fun MonetizationHubSheet(
     var adStatusMessage by remember { mutableStateOf<String?>(null) }
     var purchaseStatusMessage by remember { mutableStateOf<String?>(null) }
 
-    val activity = context as? Activity
+    val activity = context.findActivity()
 
     LaunchedEffect(Unit) {
         if (!monetizationState.isAdFree &&
@@ -482,6 +482,7 @@ fun MonetizationHubSheet(
                         val disabledContentColor = appTheme.textMutedColor.copy(alpha = 0.55f)
                         val disabledBorderColor = appTheme.textMutedColor.copy(alpha = 0.28f)
 
+                        if (isPlayBillingAvailable) {
                         OutlinedButton(
                             onClick = {
                                 purchaseStatusMessage = null
@@ -525,6 +526,43 @@ fun MonetizationHubSheet(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                        }
+
+                        } else {
+                            // Direct-APK build: Google Play Billing cannot work here.
+                            // Show a static, non-interactive label instead of a dead button.
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = appTheme.surfaceColor.copy(alpha = 0.35f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, disabledBorderColor),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("btn_buy_permanent_premium")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = disabledContentColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = AppStrings.buyPermanentBtn(currentLang, MonetizationConfig.PERMANENT_PREMIUM_PRICE),
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = disabledContentColor,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
 
                         val activeBillingMsg = when {
