@@ -329,5 +329,5 @@ object AppStringsJa : AppStringsDefinition {
     override fun wordSuggestionsRow() = "入力中の単語候補"
     override fun wordSuggestionsRowDesc() = "入力中に無制限の予測候補を表示"
     override fun localStorageRow() = "ローカル永続ストレージ（Roomデータベース）"
-    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "ノート$notes件 • フォルダ$lists件 • タグ$tags件 • 集中セッション$sessions件がこのデバイスに保存されています"
+    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "ノート${notes}件 • フォルダ${lists}件 • タグ${tags}件 • 集中セッション${sessions}件がこのデバイスに保存されています"
 }
