@@ -202,6 +202,7 @@ fun HomeScreen(
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showChangePinDialog by remember { mutableStateOf(false) }
     var showTranslatorSheet by remember { mutableStateOf(false) }
     var showMonetizationSheet by remember { mutableStateOf(false) }
     var showPomodoroSheet by remember { mutableStateOf(false) }
@@ -1771,7 +1772,6 @@ fun HomeScreen(
 
     // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
     if (showSettingsDialog) {
-        var showChangePinDialog by remember { mutableStateOf(false) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
 
         AlertDialog(
