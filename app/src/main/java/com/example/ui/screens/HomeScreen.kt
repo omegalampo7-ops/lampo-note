@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Check
@@ -194,6 +195,7 @@ fun HomeScreen(
     // Dialog states
     var showWritingTypeSelector by remember { mutableStateOf(false) }
     var showThemesDialog by remember { mutableStateOf(false) }
+    var showBasicSettingsDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCreateListDialog by remember { mutableStateOf(false) }
     var showManageFoldersDialog by remember { mutableStateOf(false) }
@@ -1952,6 +1954,95 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Basic settings (language, backup, translator, monetization, security) open in their own screen
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showBasicSettingsDialog = true
+                                showSettingsDialog = false
+                            }
+                            .testTag("card_settings_basic_settings")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "الإعدادات الأساسية" else "Basic Settings",
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "اللغة والنسخ الاحتياطي والمترجم والأمان" else "Language, backup, translator & security",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showSettingsDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
+                ) {
+                    Text(AppStrings.close(currentLang))
+                }
+            }
+        )
+
+    }
+
+    if (showChangePinDialog) {
+        SecurityVaultDialog(
+            securityManager = securityManager,
+            isSettingNewPin = true,
+            onDismiss = { showChangePinDialog = false },
+            onSuccess = {
+                showChangePinDialog = false
+                Toast.makeText(context, "New vault PIN saved", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    // Basic Settings: language, backup, monetization, translator and security in their own screen
+    if (showBasicSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showBasicSettingsDialog = false },
+            containerColor = appTheme.surfaceColor,
+            title = {
+                Text(
+                    text = if (currentLang == AppLanguage.ARABIC) "الإعدادات الأساسية" else "Basic Settings",
+                    color = appTheme.textPrimaryColor,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
                     // =========================================================================
                     // 2. LOCAL ROOM DATABASE PERSISTENCE STATUS CARD
                     // =========================================================================
@@ -1963,7 +2054,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showBackupDialog = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("card_settings_room_db_status")
                     ) {
@@ -2011,7 +2102,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showLanguageDialog = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                     ) {
                         Row(
@@ -2049,7 +2140,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.accentColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showMonetizationSheet = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("btn_settings_monetization")
                     ) {
@@ -2088,7 +2179,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showTranslatorSheet = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("btn_settings_offline_translator")
                     ) {
@@ -2231,25 +2322,13 @@ fun HomeScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { showSettingsDialog = false },
+                    onClick = { showBasicSettingsDialog = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
                 ) {
                     Text(AppStrings.close(currentLang))
                 }
             }
         )
-
-        if (showChangePinDialog) {
-            SecurityVaultDialog(
-                securityManager = securityManager,
-                isSettingNewPin = true,
-                onDismiss = { showChangePinDialog = false },
-                onSuccess = {
-                    showChangePinDialog = false
-                    Toast.makeText(context, "New vault PIN saved", Toast.LENGTH_SHORT).show()
-                }
-            )
-        }
     }
 
     // Central Monetization & Access Hub Bottom Sheet
