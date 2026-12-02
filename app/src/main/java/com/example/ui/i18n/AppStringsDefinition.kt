@@ -325,4 +325,16 @@ interface AppStringsDefinition {
     fun cdWriterTools(): String
     fun cdPreviousChapter(): String
     fun cdNextChapter(): String
+
+    // Settings sheet & basic-settings rows
+    fun settingsBasicSection(): String
+    fun settingsBasicSectionDesc(): String
+    fun settingsVibesRow(): String
+    fun monetizationRowDesc(): String
+    fun translatorRow(): String
+    fun translatorRowDesc(): String
+    fun wordSuggestionsRow(): String
+    fun wordSuggestionsRowDesc(): String
+    fun localStorageRow(): String
+    fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int): String
 }

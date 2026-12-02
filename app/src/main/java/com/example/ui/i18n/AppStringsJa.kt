@@ -319,4 +319,15 @@ object AppStringsJa : AppStringsDefinition {
     override fun cdWriterTools() = "執筆スタジオツール"
     override fun cdPreviousChapter() = "前の章"
     override fun cdNextChapter() = "次の章"
+
+    override fun settingsBasicSection() = "基本設定"
+    override fun settingsBasicSectionDesc() = "言語・バックアップ・翻訳・セキュリティ"
+    override fun settingsVibesRow() = "バイブス＆テーマ"
+    override fun monetizationRowDesc() = "24時間広告なし・永久プレミアム・AI共同執筆"
+    override fun translatorRow() = "オフライン翻訳"
+    override fun translatorRowDesc() = "英語 <-> アラビア語 100%オフライン"
+    override fun wordSuggestionsRow() = "入力中の単語候補"
+    override fun wordSuggestionsRowDesc() = "入力中に無制限の予測候補を表示"
+    override fun localStorageRow() = "ローカル永続ストレージ（Roomデータベース）"
+    override fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int) = "ノート${notes}件 • フォルダ${lists}件 • タグ${tags}件 • 集中セッション${sessions}件がこのデバイスに保存されています"
 }

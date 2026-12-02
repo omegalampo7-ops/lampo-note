@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Check
@@ -194,12 +195,14 @@ fun HomeScreen(
     // Dialog states
     var showWritingTypeSelector by remember { mutableStateOf(false) }
     var showThemesDialog by remember { mutableStateOf(false) }
+    var showBasicSettingsDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCreateListDialog by remember { mutableStateOf(false) }
     var showManageFoldersDialog by remember { mutableStateOf(false) }
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showChangePinDialog by remember { mutableStateOf(false) }
     var showTranslatorSheet by remember { mutableStateOf(false) }
     var showMonetizationSheet by remember { mutableStateOf(false) }
     var showPomodoroSheet by remember { mutableStateOf(false) }
@@ -1769,20 +1772,7 @@ fun HomeScreen(
 
     // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
     if (showSettingsDialog) {
-        var showChangePinDialog by remember { mutableStateOf(false) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
-
-        val signatureFeaturedVibes = remember {
-            listOf(
-                AppTheme.DARK_WOOD,
-                AppTheme.FIGHTING,
-                AppTheme.CINEMATIC,
-                AppTheme.GIRL,
-                AppTheme.CARTOON_2D,
-                AppTheme.COMIC_POP_2D,
-                AppTheme.ANIME_SHONEN_2D
-            )
-        }
 
         AlertDialog(
             onDismissRequest = { showSettingsDialog = false },
@@ -1829,129 +1819,139 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    // =========================================================================
-                    // 1. INTERACTIVE VIBES & 2D CARTOON THEMES PICKER IN SETTINGS
-                    // =========================================================================
+                    // Vibes & themes open in the full studio - same compact row style as every other section
                     Card(
                         colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.5.dp, appTheme.primaryColor.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showThemesDialog = true
+                                showSettingsDialog = false
+                            }
                             .testTag("card_settings_vibes_picker")
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        showThemesDialog = true
-                                        showSettingsDialog = false
-                                    },
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(
-                                        imageVector = Icons.Default.Palette,
-                                        contentDescription = null,
-                                        tint = appTheme.accentColor,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = if (currentLang == AppLanguage.ARABIC)
-                                                "قائمة الأجواء والثيمات 2D (${AppTheme.values().size} جو)"
-                                            else
-                                                "Vibes & 2D Cartoon Themes (${AppTheme.values().size} Vibes)",
-                                            color = appTheme.textPrimaryColor,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = if (currentLang == AppLanguage.ARABIC)
-                                                "اضغط لتصفح كل الأجواء في الاستوديو الكامل"
-                                            else
-                                                "Tap to browse all vibes in the full studio",
-                                            color = appTheme.textMutedColor,
-                                            fontSize = 11.sp,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                TextButton(
-                                    onClick = {
-                                        showThemesDialog = true
-                                        showSettingsDialog = false
-                                    }
-                                ) {
-                                    Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "الاستوديو" else "Full View",
-                                        color = appTheme.accentColor,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Palette, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = AppStrings.settingsVibesRow(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Featured Signature Vibes Quick-Pick Row
-                            Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "الأجواء المميزة السريعة:" else "Featured Signature Vibes:",
-                                color = appTheme.textMutedColor,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                items(signatureFeaturedVibes) { sigVibe ->
-                                    val isSigSelected = activeTheme == sigVibe
-                                    Surface(
-                                        onClick = { ThemeManager.setTheme(sigVibe, context) },
-                                        shape = RoundedCornerShape(18.dp),
-                                        color = if (isSigSelected) sigVibe.primaryColor.copy(alpha = 0.25f) else appTheme.surfaceColor,
-                                        border = BorderStroke(
-                                            width = if (isSigSelected) 1.5.dp else 1.dp,
-                                            color = if (isSigSelected) sigVibe.primaryColor else appTheme.cardBorderColor
-                                        ),
-                                        modifier = Modifier.testTag("chip_featured_vibe_${sigVibe.id}")
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(text = sigVibe.vibeEmoji, fontSize = 13.sp)
-                                            Spacer(modifier = Modifier.width(5.dp))
-                                            Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) sigVibe.titleAr else sigVibe.titleEn,
-                                                color = if (isSigSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                                fontSize = 11.5.sp,
-                                                fontWeight = if (isSigSelected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
                         }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Basic settings (language, backup, translator, monetization, security) open in their own screen
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showBasicSettingsDialog = true
+                                showSettingsDialog = false
+                            }
+                            .testTag("card_settings_basic_settings")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = AppStrings.settingsBasicSection(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = AppStrings.settingsBasicSectionDesc(currentLang),
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showSettingsDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
+                ) {
+                    Text(AppStrings.close(currentLang))
+                }
+            }
+        )
+
+    }
+
+    if (showChangePinDialog) {
+        SecurityVaultDialog(
+            securityManager = securityManager,
+            isSettingNewPin = true,
+            onDismiss = { showChangePinDialog = false },
+            onSuccess = {
+                showChangePinDialog = false
+                Toast.makeText(context, "New vault PIN saved", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    // Basic Settings: language, backup, monetization, translator and security in their own screen
+    if (showBasicSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showBasicSettingsDialog = false },
+            containerColor = appTheme.surfaceColor,
+            title = {
+                Text(
+                    text = AppStrings.settingsBasicSection(currentLang),
+                    color = appTheme.textPrimaryColor,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
                     // =========================================================================
                     // 2. LOCAL ROOM DATABASE PERSISTENCE STATUS CARD
                     // =========================================================================
@@ -1963,7 +1963,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showBackupDialog = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("card_settings_room_db_status")
                     ) {
@@ -1980,19 +1980,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC)
-                                        "التخزين المحلي الدائم (Room SQLite DB)"
-                                    else
-                                        "Local Persistent Storage (Room Database)",
+                                    text = AppStrings.localStorageRow(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC)
-                                        "${notes.size} ملاحظة • ${lists.size} مجلد • ${tags.size} وسم • ${focusSessions.size} جلسة تركيز محفوظة على الجهاز"
-                                    else
-                                        "${notes.size} notes • ${lists.size} folders • ${tags.size} tags • ${focusSessions.size} focus sessions saved on device",
+                                    text = AppStrings.localStorageStats(currentLang, notes.size, lists.size, tags.size, focusSessions.size),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2011,7 +2005,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showLanguageDialog = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                     ) {
                         Row(
@@ -2049,7 +2043,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.accentColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showMonetizationSheet = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("btn_settings_monetization")
                     ) {
@@ -2069,7 +2063,7 @@ fun HomeScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "بدون إعلانات 24 ساعة، الترقية الدائمة ومساعد الكاتب الذكي" else "24h Ad-Free, Permanent Premium & AI Co-Writer",
+                                    text = AppStrings.monetizationRowDesc(currentLang),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2088,7 +2082,7 @@ fun HomeScreen(
                             .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                             .clickable {
                                 showTranslatorSheet = true
-                                showSettingsDialog = false
+                                showBasicSettingsDialog = false
                             }
                             .testTag("btn_settings_offline_translator")
                     ) {
@@ -2102,13 +2096,13 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "المترجم الفوري (بدون إنترنت)" else "Offline Translator",
+                                    text = AppStrings.translatorRow(currentLang),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "ترجمة إنجليزية - عربية بدون إنترنت" else "English <-> Arabic 100% offline",
+                                    text = AppStrings.translatorRowDesc(currentLang),
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.sp
                                 )
@@ -2129,13 +2123,13 @@ fun HomeScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات الكلمات أثناء الكتابة" else "Word Suggestions While Writing",
+                                text = AppStrings.wordSuggestionsRow(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "اقتراحات كلمات غير محدودة تلقائياً (مثل Good، Goon)" else "Unlimited predictive suggestions as you type (e.g. Good, Goon, God)",
+                                text = AppStrings.wordSuggestionsRowDesc(currentLang),
                                 color = appTheme.textMutedColor,
                                 fontSize = 11.sp
                             )
@@ -2231,25 +2225,13 @@ fun HomeScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { showSettingsDialog = false },
+                    onClick = { showBasicSettingsDialog = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = appTheme.primaryColor)
                 ) {
                     Text(AppStrings.close(currentLang))
                 }
             }
         )
-
-        if (showChangePinDialog) {
-            SecurityVaultDialog(
-                securityManager = securityManager,
-                isSettingNewPin = true,
-                onDismiss = { showChangePinDialog = false },
-                onSuccess = {
-                    showChangePinDialog = false
-                    Toast.makeText(context, "New vault PIN saved", Toast.LENGTH_SHORT).show()
-                }
-            )
-        }
     }
 
     // Central Monetization & Access Hub Bottom Sheet

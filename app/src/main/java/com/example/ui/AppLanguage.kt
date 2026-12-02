@@ -8,10 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.example.monetization.findActivity
 import com.example.ui.i18n.AppStringsAr
 import com.example.ui.i18n.AppStringsDe
 import com.example.ui.i18n.AppStringsDefinition
 import com.example.ui.i18n.AppStringsEn
+import com.example.ui.i18n.AppStringsEs
+import com.example.ui.i18n.AppStringsFr
 import com.example.ui.i18n.AppStringsJa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,8 +46,8 @@ fun AppLanguage.strings(): AppStringsDefinition = when (this) {
     AppLanguage.ARABIC -> AppStringsAr
     AppLanguage.JAPANESE -> AppStringsJa
     AppLanguage.GERMAN -> AppStringsDe
-    AppLanguage.SPANISH -> AppStringsEn
-    AppLanguage.FRENCH -> AppStringsEn
+    AppLanguage.SPANISH -> AppStringsEs
+    AppLanguage.FRENCH -> AppStringsFr
 }
 
 object LocaleManager {
@@ -336,6 +339,16 @@ object AppStrings {
     fun cdMoreOptions(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdMoreOptions()
     fun cdAddNote(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdAddNote()
     fun cdSettings(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().cdSettings()
+    fun settingsBasicSection(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsBasicSection()
+    fun settingsBasicSectionDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsBasicSectionDesc()
+    fun settingsVibesRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().settingsVibesRow()
+    fun monetizationRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().monetizationRowDesc()
+    fun translatorRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().translatorRow()
+    fun translatorRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().translatorRowDesc()
+    fun wordSuggestionsRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().wordSuggestionsRow()
+    fun wordSuggestionsRowDesc(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().wordSuggestionsRowDesc()
+    fun localStorageRow(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().localStorageRow()
+    fun localStorageStats(lang: AppLanguage = LocaleManager.currentLanguage.value, notes: Int, lists: Int, tags: Int, sessions: Int) = lang.strings().localStorageStats(notes, lists, tags, sessions)
 }
 
 @Composable
@@ -360,6 +373,7 @@ fun ProvideAppLanguage(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalAppLanguage provides currentLang,
         LocalLayoutDirection provides layoutDir,
+        com.example.monetization.LocalAppActivity provides baseContext.findActivity(),
         androidx.compose.ui.platform.LocalContext provides localizedContext
     ) {
         content()

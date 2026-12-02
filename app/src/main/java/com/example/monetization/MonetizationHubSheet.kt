@@ -87,7 +87,7 @@ fun MonetizationHubSheet(
     var adStatusMessage by remember { mutableStateOf<String?>(null) }
     var purchaseStatusMessage by remember { mutableStateOf<String?>(null) }
 
-    val activity = context.findActivity()
+    val activity = LocalAppActivity.current ?: context.findActivity()
 
     LaunchedEffect(Unit) {
         if (!monetizationState.isAdFree &&
