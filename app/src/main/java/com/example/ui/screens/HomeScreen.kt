@@ -1774,18 +1774,6 @@ fun HomeScreen(
         var showChangePinDialog by remember { mutableStateOf(false) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
 
-        val signatureFeaturedVibes = remember {
-            listOf(
-                AppTheme.DARK_WOOD,
-                AppTheme.FIGHTING,
-                AppTheme.CINEMATIC,
-                AppTheme.GIRL,
-                AppTheme.CARTOON_2D,
-                AppTheme.COMIC_POP_2D,
-                AppTheme.ANIME_SHONEN_2D
-            )
-        }
-
         AlertDialog(
             onDismissRequest = { showSettingsDialog = false },
             containerColor = appTheme.surfaceColor,
@@ -1831,124 +1819,45 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    // =========================================================================
-                    // 1. INTERACTIVE VIBES & 2D CARTOON THEMES PICKER IN SETTINGS
-                    // =========================================================================
+                    // Vibes & themes open in the full studio - same compact row style as every other section
                     Card(
                         colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.5.dp, appTheme.primaryColor.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showThemesDialog = true
+                                showSettingsDialog = false
+                            }
                             .testTag("card_settings_vibes_picker")
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        showThemesDialog = true
-                                        showSettingsDialog = false
-                                    },
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(
-                                        imageVector = Icons.Default.Palette,
-                                        contentDescription = null,
-                                        tint = appTheme.accentColor,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = if (currentLang == AppLanguage.ARABIC)
-                                                "قائمة الأجواء والثيمات 2D (${AppTheme.values().size} جو)"
-                                            else
-                                                "Vibes & 2D Cartoon Themes (${AppTheme.values().size} Vibes)",
-                                            color = appTheme.textPrimaryColor,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = if (currentLang == AppLanguage.ARABIC)
-                                                "اضغط لتصفح كل الأجواء في الاستوديو الكامل"
-                                            else
-                                                "Tap to browse all vibes in the full studio",
-                                            color = appTheme.textMutedColor,
-                                            fontSize = 11.sp,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                TextButton(
-                                    onClick = {
-                                        showThemesDialog = true
-                                        showSettingsDialog = false
-                                    }
-                                ) {
-                                    Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "الاستوديو" else "Full View",
-                                        color = appTheme.accentColor,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Palette, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (currentLang == AppLanguage.ARABIC) "الأجواء والثيمات" else "Vibes & Themes",
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Featured Signature Vibes Quick-Pick Row
-                            Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "الأجواء المميزة السريعة:" else "Featured Signature Vibes:",
-                                color = appTheme.textMutedColor,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                items(signatureFeaturedVibes) { sigVibe ->
-                                    val isSigSelected = activeTheme == sigVibe
-                                    Surface(
-                                        onClick = { ThemeManager.setTheme(sigVibe, context) },
-                                        shape = RoundedCornerShape(18.dp),
-                                        color = if (isSigSelected) sigVibe.primaryColor.copy(alpha = 0.25f) else appTheme.surfaceColor,
-                                        border = BorderStroke(
-                                            width = if (isSigSelected) 1.5.dp else 1.dp,
-                                            color = if (isSigSelected) sigVibe.primaryColor else appTheme.cardBorderColor
-                                        ),
-                                        modifier = Modifier.testTag("chip_featured_vibe_${sigVibe.id}")
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(text = sigVibe.vibeEmoji, fontSize = 13.sp)
-                                            Spacer(modifier = Modifier.width(5.dp))
-                                            Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) sigVibe.titleAr else sigVibe.titleEn,
-                                                color = if (isSigSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                                fontSize = 11.5.sp,
-                                                fontWeight = if (isSigSelected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
                         }
                     }
 
