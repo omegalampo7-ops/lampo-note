@@ -1770,18 +1770,7 @@ fun HomeScreen(
     // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
     if (showSettingsDialog) {
         var showChangePinDialog by remember { mutableStateOf(false) }
-        var settingsVibeCategory by remember { mutableStateOf(VibeCategory.ALL) }
-        var vibesListExpanded by remember { mutableStateOf(true) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
-        val activeAnim by ThemeManager.currentAnimation.collectAsState()
-
-        val settingsFilteredVibes = remember(settingsVibeCategory) {
-            if (settingsVibeCategory == VibeCategory.ALL) {
-                AppTheme.values().toList()
-            } else {
-                AppTheme.values().filter { it.vibeCategory == settingsVibeCategory }
-            }
-        }
 
         val signatureFeaturedVibes = remember {
             listOf(
@@ -1855,7 +1844,10 @@ fun HomeScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { vibesListExpanded = !vibesListExpanded },
+                                    .clickable {
+                                        showThemesDialog = true
+                                        showSettingsDialog = false
+                                    },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1875,15 +1867,19 @@ fun HomeScreen(
                                                 "Vibes & 2D Cartoon Themes (${AppTheme.values().size} Vibes)",
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = if (currentLang == AppLanguage.ARABIC)
-                                                "اختر DarkWood أو Fighting أو Cinematic أو Girl أو 2D Cartoon"
+                                                "اضغط لتصفح كل الأجواء في الاستوديو الكامل"
                                             else
-                                                "Pick DarkWood, Fighting, Cinematic, Girl, 2D Cartoon & more",
+                                                "Tap to browse all vibes in the full studio",
                                             color = appTheme.textMutedColor,
-                                            fontSize = 11.sp
+                                            fontSize = 11.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
@@ -1951,170 +1947,6 @@ fun HomeScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Category Filter Chips inside Settings
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                items(VibeCategory.values().toList()) { cat ->
-                                    val isSelectedCat = settingsVibeCategory == cat
-                                    Surface(
-                                        onClick = { settingsVibeCategory = cat },
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = if (isSelectedCat) appTheme.primaryColor.copy(alpha = 0.22f) else appTheme.surfaceColor,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (isSelectedCat) appTheme.primaryColor else appTheme.cardBorderColor
-                                        ),
-                                        modifier = Modifier.testTag("settings_vibe_cat_${cat.id}")
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(text = cat.emoji, fontSize = 11.sp)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn,
-                                                color = if (isSelectedCat) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                                fontSize = 11.sp,
-                                                fontWeight = if (isSelectedCat) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (vibesListExpanded) {
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // Interactive List of Vibes inside Settings so user can pick any one directly
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    settingsFilteredVibes.forEach { vibe ->
-                                        val isVibeSelected = activeTheme == vibe
-                                        val vibeName = if (currentLang == AppLanguage.ARABIC) vibe.titleAr else vibe.titleEn
-                                        val vibeDesc = if (currentLang == AppLanguage.ARABIC) vibe.subtitleAr else vibe.subtitleEn
-
-                                        Surface(
-                                            onClick = { ThemeManager.setTheme(vibe, context) },
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (isVibeSelected) vibe.primaryColor.copy(alpha = 0.18f) else appTheme.surfaceColor,
-                                            border = BorderStroke(
-                                                width = if (isVibeSelected) 1.5.dp else 1.dp,
-                                                color = if (isVibeSelected) vibe.primaryColor else appTheme.cardBorderColor
-                                            ),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .testTag("settings_vibe_item_${vibe.id}")
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.weight(1f)
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(30.dp)
-                                                            .clip(CircleShape)
-                                                            .background(vibe.backgroundColor)
-                                                            .border(1.dp, vibe.primaryColor.copy(alpha = 0.7f), CircleShape),
-                                                        contentAlignment = Alignment.Center
-                                                    ) {
-                                                        Text(text = vibe.vibeEmoji, fontSize = 14.sp)
-                                                    }
-
-                                                    Spacer(modifier = Modifier.width(10.dp))
-
-                                                    Column(modifier = Modifier.weight(1f)) {
-                                                        Text(
-                                                            text = vibeName,
-                                                            color = appTheme.textPrimaryColor,
-                                                            fontSize = 12.5.sp,
-                                                            fontWeight = if (isVibeSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                        Text(
-                                                            text = vibeDesc,
-                                                            color = appTheme.textMutedColor,
-                                                            fontSize = 10.5.sp,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                    }
-                                                }
-
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                                ) {
-                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.primaryColor))
-                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.secondaryColor))
-                                                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(vibe.accentColor))
-                                                    if (isVibeSelected) {
-                                                        Spacer(modifier = Modifier.width(4.dp))
-                                                        Icon(
-                                                            imageVector = Icons.Default.Check,
-                                                            contentDescription = "Selected Vibe",
-                                                            tint = vibe.primaryColor,
-                                                            modifier = Modifier.size(16.dp)
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // 2D Scene Animation Style quick row inside Settings
-                                Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "نمط المشهد الكرتوني الخلفي 2D:" else "2D Background Scene Style:",
-                                    color = appTheme.textMutedColor,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    items(BgAnimationMode.values().toList()) { animMode ->
-                                        val isAnimSelected = activeAnim == animMode
-                                        Surface(
-                                            onClick = { ThemeManager.setAnimation(animMode, context) },
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = if (isAnimSelected) appTheme.accentColor.copy(alpha = 0.22f) else appTheme.surfaceColor,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (isAnimSelected) appTheme.accentColor else appTheme.cardBorderColor
-                                            ),
-                                            modifier = Modifier.testTag("settings_anim_chip_${animMode.id}")
-                                        ) {
-                                            Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) animMode.titleAr else animMode.titleEn,
-                                                color = if (isAnimSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                                fontSize = 11.sp,
-                                                fontWeight = if (isAnimSelected) FontWeight.Bold else FontWeight.Normal,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
                         }
                     }
 
