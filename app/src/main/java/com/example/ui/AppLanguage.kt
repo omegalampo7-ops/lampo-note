@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.example.monetization.findActivity
 import com.example.ui.i18n.AppStringsAr
 import com.example.ui.i18n.AppStringsDe
 import com.example.ui.i18n.AppStringsDefinition
@@ -360,6 +361,7 @@ fun ProvideAppLanguage(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalAppLanguage provides currentLang,
         LocalLayoutDirection provides layoutDir,
+        com.example.monetization.LocalAppActivity provides baseContext.findActivity(),
         androidx.compose.ui.platform.LocalContext provides localizedContext
     ) {
         content()
