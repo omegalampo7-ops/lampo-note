@@ -1771,7 +1771,7 @@ fun HomeScreen(
     if (showSettingsDialog) {
         var showChangePinDialog by remember { mutableStateOf(false) }
         var settingsVibeCategory by remember { mutableStateOf(VibeCategory.ALL) }
-        var vibesListExpanded by remember { mutableStateOf(true) }
+        var vibesListExpanded by remember { mutableStateOf(false) }
         val activeTheme by ThemeManager.currentTheme.collectAsState()
         val activeAnim by ThemeManager.currentAnimation.collectAsState()
 
@@ -1875,7 +1875,9 @@ fun HomeScreen(
                                                 "Vibes & 2D Cartoon Themes (${AppTheme.values().size} Vibes)",
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = if (currentLang == AppLanguage.ARABIC)
@@ -1883,7 +1885,9 @@ fun HomeScreen(
                                             else
                                                 "Pick DarkWood, Fighting, Cinematic, Girl, 2D Cartoon & more",
                                             color = appTheme.textMutedColor,
-                                            fontSize = 11.sp
+                                            fontSize = 11.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
