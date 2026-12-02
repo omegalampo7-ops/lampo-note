@@ -357,4 +357,31 @@ interface AppStringsDefinition {
     fun noRulesYet(): String
     fun noVoiceInstalled(lang: String): String
     fun defaultEngineNote(): String
+
+    // Writer tools & reader (batch 3)
+    fun wtBookPageTheme(): String
+    fun wtBookPageThemeDesc(): String
+    fun wtPageAppearance(): String
+    fun wtPageAppearanceDesc(): String
+    fun wtFontFamily(): String
+    fun wtStickersLibrary(): String
+    fun wtStickersHint(n: String): String
+    fun wtClearAll(): String
+    fun wtAssistantStats(): String
+    fun wtAssistantStatsDesc(): String
+    fun wtQuickKeys(): String
+    fun wtGeminiMuse(): String
+    fun wtGeminiMuseDesc(): String
+    fun wtAnalyzeDesc(): String
+    fun wtMuseStarters(): String
+    fun wtMuseStartersDesc(): String
+    fun wtAmbient(): String
+    fun wtAmbientDesc(): String
+    fun wtDeepBoost(): String
+    fun wtDocProps(): String
+    fun wtDocPropsDesc(): String
+    fun rdReadFromHere(): String
+    fun rdSavedAnnotations(n: String): String
+    fun rdNoAnnotations(): String
+    fun rdNotePrefix(n: String): String
 }
