@@ -1,6 +1,8 @@
 package com.example.ui.dialogs
 
 import androidx.compose.foundation.background
+import com.example.ui.strings
+import com.example.ui.LocalAppLanguage
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -219,7 +221,7 @@ fun SecurityVaultDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = StardustMuted)
             ) {
-                Text("Cancel")
+                Text(LocalAppLanguage.current.strings().cancel())
             }
         }
     )

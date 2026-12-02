@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import android.widget.Toast
+import com.example.ui.strings
+import com.example.ui.LocalAppLanguage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -789,7 +791,7 @@ fun ReaderScreen(
                     OutlinedTextField(
                         value = annotationInput,
                         onValueChange = { annotationInput = it },
-                        label = { Text("Add personal note or reflection") },
+                        label = { Text(LocalAppLanguage.current.strings().addReflectionLabel()) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = currentTheme.primaryColor,
@@ -820,12 +822,12 @@ fun ReaderScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primaryColor)
                 ) {
-                    Text("Save", color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
+                    Text(LocalAppLanguage.current.strings().save(), color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { selectedParagraphForAnnotation = null }) {
-                    Text("Close", color = currentTheme.textMutedColor)
+                    Text(LocalAppLanguage.current.strings().close(), color = currentTheme.textMutedColor)
                 }
             }
         )

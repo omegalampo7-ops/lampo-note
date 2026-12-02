@@ -1,6 +1,7 @@
 package com.example.ui.dialogs
 
 import android.content.Context
+import com.example.ui.strings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -655,7 +656,7 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Font Size", color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text(LocalAppLanguage.current.strings().fontSizeTitle(), color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("${customAppearance.fontSizeSp.toInt()} sp", color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
@@ -699,7 +700,7 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Page Margin", color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text(LocalAppLanguage.current.strings().pageMarginTitle(), color = appTheme.textPrimaryColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("${customAppearance.marginPaddingDp} dp", color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }

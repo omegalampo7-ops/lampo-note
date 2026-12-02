@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.ClipData
+import com.example.ui.strings
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -2011,12 +2012,12 @@ fun NoteEditorScreen(
     if (showAddSpeakerDialog) {
         AlertDialog(
             onDismissRequest = { showAddSpeakerDialog = false },
-            title = { Text("Add Speaker", color = appTheme.textPrimaryColor) },
+            title = { Text(LocalAppLanguage.current.strings().addSpeakerTitle(), color = appTheme.textPrimaryColor) },
             text = {
                 OutlinedTextField(
                     value = newSpeakerInput,
                     onValueChange = { newSpeakerInput = it },
-                    label = { Text("Speaker Name") },
+                    label = { Text(LocalAppLanguage.current.strings().speakerNameLabel()) },
                     singleLine = true
                 )
             },
@@ -2033,12 +2034,12 @@ fun NoteEditorScreen(
                     newSpeakerInput = ""
                     showAddSpeakerDialog = false
                 }) {
-                    Text("Add", color = appTheme.primaryColor)
+                    Text(LocalAppLanguage.current.strings().add(), color = appTheme.primaryColor)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddSpeakerDialog = false }) {
-                    Text("Cancel", color = appTheme.textMutedColor)
+                    Text(LocalAppLanguage.current.strings().cancel(), color = appTheme.textMutedColor)
                 }
             }
         )
