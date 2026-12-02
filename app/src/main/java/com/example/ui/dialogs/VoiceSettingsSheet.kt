@@ -1,6 +1,8 @@
 package com.example.ui.dialogs
 
 import android.widget.Toast
+import com.example.ui.strings
+import com.example.ui.LocalAppLanguage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -324,12 +326,12 @@ fun VoiceSettingsSheet(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primaryColor)
                 ) {
-                    Text("Save", color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
+                    Text(LocalAppLanguage.current.strings().save(), color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddPronunciationDialog = false }) {
-                    Text("Cancel", color = currentTheme.textMutedColor)
+                    Text(LocalAppLanguage.current.strings().cancel(), color = currentTheme.textMutedColor)
                 }
             }
         )
