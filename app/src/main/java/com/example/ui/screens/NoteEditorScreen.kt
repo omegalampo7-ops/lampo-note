@@ -933,6 +933,13 @@ fun NoteEditorScreen(
                             }
                         }
                     }
+
+                    // Live Focus Countdown & Word Tracking Ribbon (lives in the top bar so it never overlaps the note title)
+                    FocusRibbonBar(
+                        audioEngine = audioEngine,
+                        onExpandFocusSheet = { showPomodoroSheet = true },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         ) { innerPadding ->
@@ -940,7 +947,8 @@ fun NoteEditorScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .imePadding(),
                 contentAlignment = Alignment.TopCenter
             ) {
                 BookPageSurface(
@@ -1634,13 +1642,6 @@ fun NoteEditorScreen(
                     }
                 }
 
-                // Live Focus Countdown & Word Tracking Ribbon
-                FocusRibbonBar(
-                    audioEngine = audioEngine,
-                    onExpandFocusSheet = { showPomodoroSheet = true },
-                    modifier = Modifier.align(Alignment.TopCenter)
-                )
-
                 // Floating Word Suggestions Bar anchored right above the keyboard without altering Scaffold padding
                 AnimatedVisibility(
                     visible = !isReaderMode && wordSuggestionsEnabled && currentSuggestions.isNotEmpty(),
@@ -1651,7 +1652,6 @@ fun NoteEditorScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .imePadding()
                             .navigationBarsPadding()
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                             .testTag("bar_word_suggestions"),
