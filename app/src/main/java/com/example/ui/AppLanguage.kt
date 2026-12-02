@@ -13,6 +13,8 @@ import com.example.ui.i18n.AppStringsAr
 import com.example.ui.i18n.AppStringsDe
 import com.example.ui.i18n.AppStringsDefinition
 import com.example.ui.i18n.AppStringsEn
+import com.example.ui.i18n.AppStringsEs
+import com.example.ui.i18n.AppStringsFr
 import com.example.ui.i18n.AppStringsJa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,8 +46,8 @@ fun AppLanguage.strings(): AppStringsDefinition = when (this) {
     AppLanguage.ARABIC -> AppStringsAr
     AppLanguage.JAPANESE -> AppStringsJa
     AppLanguage.GERMAN -> AppStringsDe
-    AppLanguage.SPANISH -> AppStringsEn
-    AppLanguage.FRENCH -> AppStringsEn
+    AppLanguage.SPANISH -> AppStringsEs
+    AppLanguage.FRENCH -> AppStringsFr
 }
 
 object LocaleManager {
