@@ -72,7 +72,7 @@ fun AiUnlockDialog(
     val rewardedAdStatus by MonetizationManager.rewardedAdStatus.collectAsState()
     val rewardedAdError by MonetizationManager.rewardedAdError.collectAsState()
     var localAdMessage by remember { mutableStateOf<String?>(null) }
-    val activity = context as? Activity
+    val activity = context.findActivity()
 
     LaunchedEffect(Unit) {
         if (!MonetizationManager.isRewardedAdReady &&
