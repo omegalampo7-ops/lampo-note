@@ -543,6 +543,11 @@ fun HomeScreen(
                                 .testTag("input_search_notes")
                         )
 
+                        if (notes.isNotEmpty() && searchQuery.isBlank()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            com.example.ui.components.WritingPulseCard(notes = notes)
+                        }
+
                         Spacer(modifier = Modifier.height(10.dp))
 
                         // Organized Lists Filter Row

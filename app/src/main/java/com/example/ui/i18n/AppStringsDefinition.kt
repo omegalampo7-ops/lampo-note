@@ -384,4 +384,10 @@ interface AppStringsDefinition {
     fun rdSavedAnnotations(n: String): String
     fun rdNoAnnotations(): String
     fun rdNotePrefix(n: String): String
+
+    // Writing pulse card
+    fun pulseTitle(): String
+    fun pulseStreak(): String
+    fun pulseWords(): String
+    fun pulseNotes(): String
 }
