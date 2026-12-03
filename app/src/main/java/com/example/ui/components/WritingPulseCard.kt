@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.data.model.NoteEntity
 import com.example.ui.LocalAppLanguage
 import com.example.ui.strings
@@ -165,5 +167,42 @@ private fun PulseStat(value: String, label: String) {
             color = theme.textMutedColor,
             fontSize = 10.sp
         )
+    }
+}
+
+@Composable
+fun RevisitNoteCard(notes: List<NoteEntity>, onOpen: (NoteEntity) -> Unit, modifier: Modifier = Modifier) {
+    val theme = LocalAppTheme.current
+    val s = LocalAppLanguage.current.strings()
+    val cutoff = System.currentTimeMillis() - 7L * 86_400_000L
+    val candidate = remember(notes) {
+        notes.filter { !it.isLocked && it.content.isNotBlank() && it.updatedAt < cutoff }
+            .minByOrNull { it.updatedAt }
+    } ?: return
+    val days = ((System.currentTimeMillis() - candidate.updatedAt) / 86_400_000L).toInt()
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = theme.cardColor),
+        border = BorderStroke(1.dp, theme.cardBorderColor),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onOpen(candidate) }
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = s.revisitTitle(days),
+                color = theme.textMutedColor,
+                fontSize = 11.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = candidate.title.ifBlank { candidate.content.trim().take(40) },
+                color = theme.primaryColor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

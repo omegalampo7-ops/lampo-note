@@ -411,4 +411,6 @@ interface AppStringsDefinition {
     fun sortOldest(): String
     fun sortAz(): String
     fun sortLongest(): String
+
+    fun revisitTitle(d: Int): String
 }
