@@ -211,6 +211,7 @@ fun HomeScreen(
     var noteToEditTags by remember { mutableStateOf<NoteEntity?>(null) }
 
     // Filter notes with multi-criteria: Folder/List, Tag, and Text/Tag Search
+    var sortMode by remember { mutableStateOf(0) }
     val filteredNotes = notes.filter { note ->
         val matchesList = if (selectedListId == -1L) true else note.listId == selectedListId
         val noteTagsList = TagHelper.parseTags(note.tagsJson)
@@ -224,6 +225,13 @@ fun HomeScreen(
             noteTagsList.any { it.contains(cleanSearch, ignoreCase = true) }
         }
         matchesList && matchesTag && matchesSearch
+    }.let { list ->
+        when (sortMode) {
+            1 -> list.sortedBy { it.updatedAt }
+            2 -> list.sortedBy { it.title.lowercase() }
+            3 -> list.sortedByDescending { it.content.length }
+            else -> list.sortedByDescending { it.updatedAt }
+        }
     }
 
     DeepSpaceOceanBackground(lowPowerMode = lowPowerMode) {
@@ -546,6 +554,35 @@ fun HomeScreen(
                         if (notes.isNotEmpty() && searchQuery.isBlank()) {
                             Spacer(modifier = Modifier.height(10.dp))
                             com.example.ui.components.WritingPulseCard(notes = notes)
+                        }
+
+                        if (notes.size > 1) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val sortStrings = LocalAppLanguage.current.strings()
+                            val sortLabels = listOf(sortStrings.sortNewest(), sortStrings.sortOldest(), sortStrings.sortAz(), sortStrings.sortLongest())
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                sortLabels.forEachIndexed { idx, label ->
+                                    val selectedSort = sortMode == idx
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(if (selectedSort) appTheme.primaryColor.copy(alpha = 0.25f) else appTheme.cardColor)
+                                            .clickable { sortMode = idx }
+                                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            color = if (selectedSort) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selectedSort) FontWeight.Bold else FontWeight.Normal,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))

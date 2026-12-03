@@ -399,4 +399,9 @@ object AppStringsAr : AppStringsDefinition {
     override fun pulseGoalLabel(n: Int, g: Int) = "اليوم: ${n} / ${g} كلمة"
 
     override fun readMinutes(m: Int) = "${m} د قراءة"
+
+    override fun sortNewest() = "الأحدث"
+    override fun sortOldest() = "الأقدم"
+    override fun sortAz() = "أ-ي"
+    override fun sortLongest() = "الأطول"
 }

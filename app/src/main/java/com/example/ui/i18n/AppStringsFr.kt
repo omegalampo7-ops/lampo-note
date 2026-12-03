@@ -399,4 +399,9 @@ object AppStringsFr : AppStringsDefinition {
     override fun pulseGoalLabel(n: Int, g: Int) = "Aujourd'hui : ${n} / ${g} mots"
 
     override fun readMinutes(m: Int) = "${m} min de lecture"
+
+    override fun sortNewest() = "Récentes"
+    override fun sortOldest() = "Anciennes"
+    override fun sortAz() = "A-Z"
+    override fun sortLongest() = "Plus longues"
 }
