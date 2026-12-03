@@ -115,6 +115,8 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.CosmicAudioEngine
 import com.example.audio.AmbientTrack
 import com.example.audio.MusicCategory
+import com.example.audio.MusicLibraryStore
+import com.example.audio.UserMusicPlaylist
 import com.example.data.model.NoteEntity
 import com.example.data.model.NoteListEntity
 import com.example.data.repository.NoteRepository
@@ -131,6 +133,11 @@ import com.example.ui.components.DeepSpaceOceanBackground
 import com.example.ui.components.ListIconHelper
 import com.example.ui.components.getCategoryIcon
 import com.example.ui.components.getTrackIcon
+import com.example.ui.components.MusicPlaylistsSection
+import com.example.ui.components.MusicPlaylistUi
+import com.example.ui.components.PlaylistDetailSheet
+import com.example.ui.components.PlaylistDialogState
+import com.example.ui.components.PlaylistNameDialog
 import com.example.ui.dialogs.BackupExportDialog
 import com.example.ui.dialogs.CreateListDialog
 import com.example.ui.dialogs.SecurityVaultDialog
@@ -2392,12 +2399,26 @@ fun MusicPlaylistsView(
     val volume by audioEngine.volume.collectAsState()
     val boostEnabled by audioEngine.boostEnabled.collectAsState()
     val allCategories = remember { MusicCategory.values() }
+    val userPlaylists by MusicLibraryStore.playlistsFlow.collectAsState()
+    var openPlaylist by remember { mutableStateOf<MusicPlaylistUi?>(null) }
+    var playlistDialog by remember { mutableStateOf<PlaylistDialogState?>(null) }
+
+    fun persist(updated: List<UserMusicPlaylist>) = MusicLibraryStore.setPlaylists(updated)
 
     LazyColumn(
         contentPadding = PaddingValues(top = 12.dp, bottom = 100.dp, start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = modifier
     ) {
+        item {
+            MusicPlaylistsSection(
+                audioEngine = audioEngine,
+                userPlaylists = userPlaylists,
+                onOpenPlaylist = { openPlaylist = it },
+                onCreatePlaylist = { playlistDialog = PlaylistDialogState.Create }
+            )
+        }
+
         // Master Soundscape Controls Card on Main Interface
         item {
             Card(
@@ -2543,6 +2564,87 @@ fun MusicPlaylistsView(
                 isPlaying = isPlaying
             )
         }
+    }
+
+    openPlaylist?.let { playlist ->
+        PlaylistDetailSheet(
+            playlist = playlist,
+            audioEngine = audioEngine,
+            userPlaylists = userPlaylists,
+            onAddTrack = { track, playlistId ->
+                persist(
+                    userPlaylists.map { item ->
+                        if (item.id == playlistId && !item.trackNames.contains(track.name)) {
+                            item.copy(trackNames = item.trackNames + track.name)
+                        } else {
+                            item
+                        }
+                    }
+                )
+            },
+            onRemoveTrack = { target, track ->
+                persist(
+                    userPlaylists.map { item ->
+                        if (item.id == target.id) {
+                            item.copy(trackNames = item.trackNames.filter { it != track.name })
+                        } else {
+                            item
+                        }
+                    }
+                )
+                openPlaylist = playlist.copy(tracks = playlist.tracks.filter { it != track })
+            },
+            onRename = { target -> playlistDialog = PlaylistDialogState.Rename(target) },
+            onDelete = { target ->
+                persist(userPlaylists.filter { it.id != target.id })
+                openPlaylist = null
+            },
+            onOpenLibrary = { openPlaylist = null },
+            onDismiss = { openPlaylist = null }
+        )
+    }
+
+    when (val dialog = playlistDialog) {
+        PlaylistDialogState.Create -> PlaylistNameDialog(
+            initialName = "",
+            onConfirm = { name ->
+                if (name.isNotEmpty()) {
+                    val created = UserMusicPlaylist(
+                        id = "pl_" + System.currentTimeMillis(),
+                        name = name,
+                        trackNames = emptyList()
+                    )
+                    persist(userPlaylists + created)
+                    openPlaylist = MusicPlaylistUi(
+                        id = created.id,
+                        title = created.name,
+                        subtitle = currentLang.strings().tracksInList(0),
+                        icon = "MusicNote",
+                        tracks = emptyList(),
+                        isUser = true,
+                        accent = androidx.compose.ui.graphics.Color(0xFF7ED957)
+                    )
+                }
+                playlistDialog = null
+            },
+            onDismiss = { playlistDialog = null }
+        )
+        is PlaylistDialogState.Rename -> PlaylistNameDialog(
+            initialName = dialog.playlist.title,
+            onConfirm = { name ->
+                if (name.isNotEmpty()) {
+                    persist(
+                        userPlaylists.map { item ->
+                            if (item.id == dialog.playlist.id) item.copy(name = name) else item
+                        }
+                    )
+                    openPlaylist = openPlaylist?.takeIf { it.id == dialog.playlist.id }?.copy(title = name)
+                }
+                playlistDialog = null
+            },
+            onDismiss = { playlistDialog = null }
+        )
+        null -> {}
     }
 }
 

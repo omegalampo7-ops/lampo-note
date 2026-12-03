@@ -41,6 +41,9 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.MusicNote
@@ -86,6 +89,7 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.AmbientTrack
 import com.example.audio.CosmicAudioEngine
 import com.example.audio.MusicCategory
+import com.example.audio.MusicLibraryStore
 import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
@@ -106,7 +110,11 @@ fun AmbientMusicPlayerBar(
     val boostEnabled by audioEngine.boostEnabled.collectAsState()
 
     var showTrackSheet by remember { mutableStateOf(false) }
+    var showNowPlaying by remember { mutableStateOf(false) }
+    var addTrackFor by remember { mutableStateOf<AmbientTrack?>(null) }
     var showInlineVolume by remember { mutableStateOf(false) }
+    val favorites by audioEngine.favorites.collectAsState()
+    val userPlaylists by MusicLibraryStore.playlistsFlow.collectAsState()
     var selectedCategoryFilter by remember { mutableStateOf<MusicCategory?>(null) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse_eq")
@@ -177,7 +185,7 @@ fun AmbientMusicPlayerBar(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { showTrackSheet = true }
+                        .clickable { showNowPlaying = true }
                         .padding(vertical = 2.dp)
                 ) {
                     Box(
@@ -621,6 +629,34 @@ fun AmbientMusicPlayerBar(
                             )
                         }
 
+                        IconButton(
+                            onClick = { audioEngine.toggleFavorite(track) },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag("btn_library_favorite_${track.name.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = if (favorites.contains(track.name)) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = currentLang.strings().likedTracks(),
+                                tint = if (favorites.contains(track.name)) Color(0xFFFF6B8A) else appTheme.textMutedColor,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+
+                        IconButton(
+                            onClick = { addTrackFor = track },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag("btn_library_add_playlist_${track.name.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlaylistAdd,
+                                contentDescription = currentLang.strings().addToPlaylist(),
+                                tint = appTheme.textMutedColor,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+
                         if (isSelected && isPlaying) {
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
@@ -723,6 +759,37 @@ fun AmbientMusicPlayerBar(
                 )
             }
         }
+    }
+
+    if (showNowPlaying) {
+        NowPlayingSheet(
+            audioEngine = audioEngine,
+            onOpenLibrary = {
+                showNowPlaying = false
+                showTrackSheet = true
+            },
+            onDismiss = { showNowPlaying = false }
+        )
+    }
+
+    addTrackFor?.let { track ->
+        AddToPlaylistDialog(
+            track = track,
+            userPlaylists = userPlaylists,
+            onPick = { playlistId ->
+                MusicLibraryStore.setPlaylists(
+                    userPlaylists.map { playlist ->
+                        if (playlist.id == playlistId && !playlist.trackNames.contains(track.name)) {
+                            playlist.copy(trackNames = playlist.trackNames + track.name)
+                        } else {
+                            playlist
+                        }
+                    }
+                )
+                addTrackFor = null
+            },
+            onDismiss = { addTrackFor = null }
+        )
     }
 }
 

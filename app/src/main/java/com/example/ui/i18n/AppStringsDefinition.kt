@@ -98,6 +98,26 @@ interface AppStringsDefinition {
     fun playListTitle(): String
     fun tracksInList(count: Int): String
     fun quickPlay(): String
+    fun playlistsTitle(): String
+    fun allTracks(): String
+    fun likedTracks(): String
+    fun newPlaylist(): String
+    fun playlistNameHint(): String
+    fun playAll(): String
+    fun shufflePlay(): String
+    fun sleepTimer(): String
+    fun sleepTimerOff(): String
+    fun sleepTimerMinutes(minutes: Int): String
+    fun addToPlaylist(): String
+    fun removeFromPlaylist(): String
+    fun deletePlaylist(): String
+    fun renamePlaylist(): String
+    fun emptyPlaylist(): String
+    fun openLibrary(): String
+    fun nowPlayingHeader(): String
+    fun cdShuffle(): String
+    fun cdRepeatMode(): String
+    fun noPlaylistsYet(): String
 
     // Monetization & Access
     fun monetizationTitle(): String
