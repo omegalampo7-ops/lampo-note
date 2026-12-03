@@ -385,20 +385,14 @@ object AppStringsJa : AppStringsDefinition {
     override fun pulseNotes() = "ノート"
 
     // Accessibility labels
-    override fun cdLanguage() = "言語"
-    override fun cdSettings() = "設定とアクセシビリティ"
     override fun cdPomodoro() = "ポモドーロタイマー"
     override fun cdThemes() = "テーマとアニメーション"
     override fun cdTranslator() = "オフライン翻訳"
     override fun cdSync() = "同期とバックアップ"
     override fun cdPremium() = "LAMPOプレミアム"
-    override fun cdSearch() = "検索"
-    override fun cdAllNotes() = "すべてのノート"
     override fun cdCreateList() = "新しいリストを作成"
     override fun cdManageFolders() = "フォルダ管理"
     override fun cdCreateWriting() = "新しい文章を作成"
     override fun cdLocked() = "ロックされた項目"
     override fun cdOptions() = "オプション"
-    override fun cdSelected() = "選択済み"
-    override fun cdPlaying() = "再生中"
 }

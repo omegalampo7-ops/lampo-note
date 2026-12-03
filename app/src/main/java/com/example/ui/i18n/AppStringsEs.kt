@@ -385,20 +385,14 @@ object AppStringsEs : AppStringsDefinition {
     override fun pulseNotes() = "notas"
 
     // Accessibility labels
-    override fun cdLanguage() = "Idioma"
-    override fun cdSettings() = "Ajustes y accesibilidad"
     override fun cdPomodoro() = "Temporizador Pomodoro"
     override fun cdThemes() = "Temas y animaciones"
     override fun cdTranslator() = "Traductor sin conexión"
     override fun cdSync() = "Sincronización y copia"
     override fun cdPremium() = "LAMPO Premium y acceso"
-    override fun cdSearch() = "Buscar"
-    override fun cdAllNotes() = "Todas las notas"
     override fun cdCreateList() = "Crear nueva lista"
     override fun cdManageFolders() = "Gestionar carpetas"
     override fun cdCreateWriting() = "Crear nuevo escrito"
     override fun cdLocked() = "Entrada bloqueada"
     override fun cdOptions() = "Opciones"
-    override fun cdSelected() = "Seleccionado"
-    override fun cdPlaying() = "Reproduciendo"
 }

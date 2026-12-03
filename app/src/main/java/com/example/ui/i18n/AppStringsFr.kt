@@ -385,20 +385,14 @@ object AppStringsFr : AppStringsDefinition {
     override fun pulseNotes() = "notes"
 
     // Accessibility labels
-    override fun cdLanguage() = "Langue"
-    override fun cdSettings() = "Réglages et accessibilité"
     override fun cdPomodoro() = "Minuteur Pomodoro"
     override fun cdThemes() = "Thèmes et animations"
     override fun cdTranslator() = "Traducteur hors ligne"
     override fun cdSync() = "Synchro et sauvegarde"
     override fun cdPremium() = "LAMPO Premium et accès"
-    override fun cdSearch() = "Rechercher"
-    override fun cdAllNotes() = "Toutes les notes"
     override fun cdCreateList() = "Créer une liste"
     override fun cdManageFolders() = "Gérer les dossiers"
     override fun cdCreateWriting() = "Créer un nouveau texte"
     override fun cdLocked() = "Entrée verrouillée"
     override fun cdOptions() = "Options"
-    override fun cdSelected() = "Sélectionné"
-    override fun cdPlaying() = "Lecture"
 }

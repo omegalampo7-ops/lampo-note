@@ -385,20 +385,14 @@ object AppStringsAr : AppStringsDefinition {
     override fun pulseNotes() = "ملاحظات"
 
     // Accessibility labels
-    override fun cdLanguage() = "اللغة"
-    override fun cdSettings() = "الإعدادات وإمكانية الوصول"
     override fun cdPomodoro() = "مؤقت بومودورو للتركيز"
     override fun cdThemes() = "السمات والحركات"
     override fun cdTranslator() = "المترجم دون اتصال"
     override fun cdSync() = "المزامنة والنسخ الاحتياطي"
     override fun cdPremium() = "لامبو بريميوم والوصول"
-    override fun cdSearch() = "بحث"
-    override fun cdAllNotes() = "كل الملاحظات"
     override fun cdCreateList() = "إنشاء قائمة جديدة"
     override fun cdManageFolders() = "إدارة المجلدات"
     override fun cdCreateWriting() = "إنشاء كتابة جديدة"
     override fun cdLocked() = "مدخل مقفل"
     override fun cdOptions() = "خيارات"
-    override fun cdSelected() = "محدد"
-    override fun cdPlaying() = "قيد التشغيل"
 }
