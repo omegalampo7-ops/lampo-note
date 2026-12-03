@@ -556,48 +556,6 @@ fun HomeScreen(
                                 .testTag("input_search_notes")
                         )
 
-                        if (notes.isNotEmpty() && searchQuery.isBlank()) {
-                            Spacer(modifier = Modifier.height(10.dp))
-                            com.example.ui.components.WritingPulseCard(notes = notes)
-                        }
-
-                        if (notes.isNotEmpty() && searchQuery.isBlank()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            com.example.ui.components.RevisitNoteCard(
-                                notes = notes,
-                                onOpen = { n -> onOpenNote(n.id, n.listId) }
-                            )
-                        }
-
-                        if (notes.size > 1) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            val sortStrings = LocalAppLanguage.current.strings()
-                            val sortLabels = listOf(sortStrings.sortNewest(), sortStrings.sortOldest(), sortStrings.sortAz(), sortStrings.sortLongest())
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                sortLabels.forEachIndexed { idx, label ->
-                                    val selectedSort = sortMode == idx
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .background(if (selectedSort) appTheme.primaryColor.copy(alpha = 0.25f) else appTheme.cardColor)
-                                            .clickable { sortMode = idx }
-                                            .padding(horizontal = 10.dp, vertical = 5.dp)
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            color = if (selectedSort) appTheme.textPrimaryColor else appTheme.textMutedColor,
-                                            fontSize = 11.sp,
-                                            fontWeight = if (selectedSort) FontWeight.Bold else FontWeight.Normal,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         Spacer(modifier = Modifier.height(10.dp))
 
                         // Organized Lists Filter Row
@@ -951,6 +909,51 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
+                    item(key = "home_header_cards") {
+                        Column {
+                        if (notes.isNotEmpty() && searchQuery.isBlank()) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                com.example.ui.components.WritingPulseCard(notes = notes)
+                            }
+    
+                            if (notes.isNotEmpty() && searchQuery.isBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                com.example.ui.components.RevisitNoteCard(
+                                    notes = notes,
+                                    onOpen = { n -> onOpenNote(n.id, n.listId) }
+                                )
+                            }
+    
+                            if (notes.size > 1) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                val sortStrings = LocalAppLanguage.current.strings()
+                                val sortLabels = listOf(sortStrings.sortNewest(), sortStrings.sortOldest(), sortStrings.sortAz(), sortStrings.sortLongest())
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    sortLabels.forEachIndexed { idx, label ->
+                                        val selectedSort = sortMode == idx
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50))
+                                                .background(if (selectedSort) appTheme.primaryColor.copy(alpha = 0.25f) else appTheme.cardColor)
+                                                .clickable { sortMode = idx }
+                                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                color = if (selectedSort) appTheme.textPrimaryColor else appTheme.textMutedColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = if (selectedSort) FontWeight.Bold else FontWeight.Normal,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     items(filteredNotes, key = { it.id }) { note ->
                         val noteList = lists.find { it.id == note.listId }
                         var showCardMenu by remember { mutableStateOf(false) }
