@@ -404,4 +404,6 @@ interface AppStringsDefinition {
     fun cdOptions(): String
 
     fun pulseGoalLabel(n: Int, g: Int): String
+
+    fun readMinutes(m: Int): String
 }

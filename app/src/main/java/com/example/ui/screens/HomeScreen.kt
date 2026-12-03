@@ -1222,8 +1222,14 @@ fun HomeScreen(
 
                                     Spacer(modifier = Modifier.width(8.dp))
 
+                                    val readMins = remember(note.content, note.isLocked) {
+                                        if (note.isLocked) 0 else {
+                                            val w = note.content.trim().let { if (it.isEmpty()) 0 else it.split(Regex("\\s+")).size }
+                                            if (w == 0) 0 else maxOf(1, (w + 199) / 200)
+                                        }
+                                    }
                                     Text(
-                                        text = formattedDate,
+                                        text = if (readMins > 0) LocalAppLanguage.current.strings().readMinutes(readMins) + " \u2022 " + formattedDate else formattedDate,
                                         color = appTheme.textMutedColor.copy(alpha = 0.8f),
                                         fontSize = 11.sp,
                                         maxLines = 1,
