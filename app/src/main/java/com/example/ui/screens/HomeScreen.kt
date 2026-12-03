@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -2685,7 +2687,7 @@ fun MusicCategoryCard(
                                 ) {
                                     Icon(
                                         imageVector = trackIcon,
-                                        contentDescription = track.title,
+                                        contentDescription = track.displayTitle(),
                                         tint = if (isThisTrackPlaying) categoryColor else appTheme.textMutedColor,
                                         modifier = Modifier.size(15.dp)
                                     )
@@ -2695,7 +2697,7 @@ fun MusicCategoryCard(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = track.title,
+                                        text = track.displayTitle(),
                                         color = if (isThisTrackPlaying) appTheme.textPrimaryColor else appTheme.textPrimaryColor.copy(alpha = 0.88f),
                                         fontSize = 13.sp,
                                         fontWeight = if (isThisTrackPlaying) FontWeight.SemiBold else FontWeight.Normal,

@@ -1,5 +1,7 @@
 package com.example.ui.dialogs
 
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -734,7 +736,7 @@ fun PomodoroFocusSheet(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = selectedTrack.subtitle,
+                                        text = selectedTrack.displaySubtitle(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 10.5.sp,
                                         maxLines = 1,
@@ -810,7 +812,7 @@ fun PomodoroFocusSheet(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = track.title,
+                                        text = track.displayTitle(),
                                         color = if (isTrackActive) appTheme.primaryColor else appTheme.textPrimaryColor,
                                         fontSize = 11.sp,
                                         fontWeight = if (isTrackActive) FontWeight.Bold else FontWeight.Normal
