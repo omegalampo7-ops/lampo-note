@@ -290,7 +290,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Translate,
-                                        contentDescription = "Language",
+                                        contentDescription = LocalAppLanguage.current.strings().cdLanguage(),
                                         tint = appTheme.primaryColor,
                                         modifier = Modifier.size(15.dp)
                                     )
@@ -314,7 +314,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Settings,
-                                    contentDescription = "Settings & Accessibility",
+                                    contentDescription = LocalAppLanguage.current.strings().cdSettings(),
                                     tint = StardustMuted,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -344,7 +344,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Timer,
-                                    contentDescription = "Pomodoro Focus Timer",
+                                    contentDescription = LocalAppLanguage.current.strings().cdPomodoro(),
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -365,7 +365,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Palette,
-                                    contentDescription = "Themes & Animations",
+                                    contentDescription = LocalAppLanguage.current.strings().cdThemes(),
                                     tint = appTheme.accentColor,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -386,7 +386,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.GTranslate,
-                                    contentDescription = "Offline Translator",
+                                    contentDescription = LocalAppLanguage.current.strings().cdTranslator(),
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -407,7 +407,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.CloudSync,
-                                    contentDescription = "Sync & Data Backup",
+                                    contentDescription = LocalAppLanguage.current.strings().cdSync(),
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -428,7 +428,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.WorkspacePremium,
-                                    contentDescription = "LAMPO Premium & Access",
+                                    contentDescription = LocalAppLanguage.current.strings().cdPremium(),
                                     tint = appTheme.accentColor,
                                     modifier = Modifier.size(19.dp)
                                 )
@@ -523,7 +523,7 @@ fun HomeScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Search,
-                                    contentDescription = "Search",
+                                    contentDescription = LocalAppLanguage.current.strings().cdSearch(),
                                     tint = appTheme.textMutedColor,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -577,7 +577,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.AllInclusive,
-                                        contentDescription = "All Notes",
+                                        contentDescription = LocalAppLanguage.current.strings().cdAllNotes(),
                                         tint = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -648,7 +648,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
-                                        contentDescription = "Create new list",
+                                        contentDescription = LocalAppLanguage.current.strings().cdCreateList(),
                                         tint = appTheme.accentColor,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -676,7 +676,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Folder,
-                                        contentDescription = "Manage Folders",
+                                        contentDescription = LocalAppLanguage.current.strings().cdManageFolders(),
                                         tint = appTheme.textMutedColor,
                                         modifier = Modifier.size(15.dp)
                                     )
@@ -820,7 +820,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Create new writing",
+                            contentDescription = LocalAppLanguage.current.strings().cdCreateWriting(),
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -969,7 +969,7 @@ fun HomeScreen(
                                         if (note.isLocked) {
                                             Icon(
                                                 imageVector = Icons.Default.Lock,
-                                                contentDescription = "Locked entry",
+                                                contentDescription = LocalAppLanguage.current.strings().cdLocked(),
                                                 tint = appTheme.accentColor,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -1016,7 +1016,7 @@ fun HomeScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.MoreVert,
-                                                contentDescription = "Options",
+                                                contentDescription = LocalAppLanguage.current.strings().cdOptions(),
                                                 tint = appTheme.textMutedColor,
                                                 modifier = Modifier.size(18.dp)
                                             )
@@ -1439,7 +1439,7 @@ fun HomeScreen(
                                 if (isSelected) {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = LocalAppLanguage.current.strings().cdSelected(),
                                         tint = appTheme.primaryColor,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1688,7 +1688,7 @@ fun HomeScreen(
                                     if (isSelected) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Selected",
+                                            contentDescription = LocalAppLanguage.current.strings().cdSelected(),
                                             tint = theme.primaryColor,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -1745,7 +1745,7 @@ fun HomeScreen(
                                     if (isSelected) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Selected",
+                                            contentDescription = LocalAppLanguage.current.strings().cdSelected(),
                                             tint = appTheme.primaryColor,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -2536,7 +2536,7 @@ fun MusicCategoryCard(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Icon(
                                     imageVector = Icons.Default.GraphicEq,
-                                    contentDescription = "Playing",
+                                    contentDescription = LocalAppLanguage.current.strings().cdPlaying(),
                                     tint = categoryColor,
                                     modifier = Modifier.size(16.dp)
                                 )
