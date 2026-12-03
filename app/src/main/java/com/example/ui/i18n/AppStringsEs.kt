@@ -406,4 +406,7 @@ object AppStringsEs : AppStringsDefinition {
     override fun sortLongest() = "Más largas"
 
     override fun revisitTitle(d: Int) = "Vuelve a una nota de hace ${d} días"
+
+    override fun menuShare() = "Compartir"
+    override fun menuDuplicate() = "Duplicar"
 }

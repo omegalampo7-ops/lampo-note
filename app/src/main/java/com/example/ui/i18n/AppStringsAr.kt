@@ -406,4 +406,7 @@ object AppStringsAr : AppStringsDefinition {
     override fun sortLongest() = "الأطول"
 
     override fun revisitTitle(d: Int) = "عُد إلى ملاحظة من ${d} يومًا مضت"
+
+    override fun menuShare() = "مشاركة"
+    override fun menuDuplicate() = "تكرار"
 }
