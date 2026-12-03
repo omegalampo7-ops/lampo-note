@@ -383,4 +383,16 @@ object AppStringsAr : AppStringsDefinition {
     override fun pulseStreak() = "أيام متتالية"
     override fun pulseWords() = "كلمة"
     override fun pulseNotes() = "ملاحظات"
+
+    // Accessibility labels
+    override fun cdPomodoro() = "مؤقت بومودورو للتركيز"
+    override fun cdThemes() = "السمات والحركات"
+    override fun cdTranslator() = "المترجم دون اتصال"
+    override fun cdSync() = "المزامنة والنسخ الاحتياطي"
+    override fun cdPremium() = "لامبو بريميوم والوصول"
+    override fun cdCreateList() = "إنشاء قائمة جديدة"
+    override fun cdManageFolders() = "إدارة المجلدات"
+    override fun cdCreateWriting() = "إنشاء كتابة جديدة"
+    override fun cdLocked() = "مدخل مقفل"
+    override fun cdOptions() = "خيارات"
 }

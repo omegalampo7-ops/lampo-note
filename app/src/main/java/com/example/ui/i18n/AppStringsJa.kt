@@ -383,4 +383,16 @@ object AppStringsJa : AppStringsDefinition {
     override fun pulseStreak() = "連続日数"
     override fun pulseWords() = "語"
     override fun pulseNotes() = "ノート"
+
+    // Accessibility labels
+    override fun cdPomodoro() = "ポモドーロタイマー"
+    override fun cdThemes() = "テーマとアニメーション"
+    override fun cdTranslator() = "オフライン翻訳"
+    override fun cdSync() = "同期とバックアップ"
+    override fun cdPremium() = "LAMPOプレミアム"
+    override fun cdCreateList() = "新しいリストを作成"
+    override fun cdManageFolders() = "フォルダ管理"
+    override fun cdCreateWriting() = "新しい文章を作成"
+    override fun cdLocked() = "ロックされた項目"
+    override fun cdOptions() = "オプション"
 }

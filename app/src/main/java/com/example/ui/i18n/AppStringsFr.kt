@@ -383,4 +383,16 @@ object AppStringsFr : AppStringsDefinition {
     override fun pulseStreak() = "jours d'affilée"
     override fun pulseWords() = "mots"
     override fun pulseNotes() = "notes"
+
+    // Accessibility labels
+    override fun cdPomodoro() = "Minuteur Pomodoro"
+    override fun cdThemes() = "Thèmes et animations"
+    override fun cdTranslator() = "Traducteur hors ligne"
+    override fun cdSync() = "Synchro et sauvegarde"
+    override fun cdPremium() = "LAMPO Premium et accès"
+    override fun cdCreateList() = "Créer une liste"
+    override fun cdManageFolders() = "Gérer les dossiers"
+    override fun cdCreateWriting() = "Créer un nouveau texte"
+    override fun cdLocked() = "Entrée verrouillée"
+    override fun cdOptions() = "Options"
 }

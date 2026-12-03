@@ -390,4 +390,16 @@ interface AppStringsDefinition {
     fun pulseStreak(): String
     fun pulseWords(): String
     fun pulseNotes(): String
+
+    // Accessibility labels
+    fun cdPomodoro(): String
+    fun cdThemes(): String
+    fun cdTranslator(): String
+    fun cdSync(): String
+    fun cdPremium(): String
+    fun cdCreateList(): String
+    fun cdManageFolders(): String
+    fun cdCreateWriting(): String
+    fun cdLocked(): String
+    fun cdOptions(): String
 }
