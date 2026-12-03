@@ -32,6 +32,7 @@ import java.util.Calendar
 private data class PulseStats(
     val totalWords: Int,
     val streakDays: Int,
+    val todayWords: Int,
     val last7: List<Int>
 )
 
@@ -47,11 +48,15 @@ private fun dayKey(millis: Long): Long {
 
 private fun computePulse(notes: List<NoteEntity>): PulseStats {
     var words = 0
+    var todayWords = 0
+    val todayKey = dayKey(System.currentTimeMillis())
     val activeDays = HashSet<Long>()
     val perDay = HashMap<Long, Int>()
     for (n in notes) {
         val text = n.content.trim()
-        if (text.isNotEmpty()) words += text.split(Regex("\\s+")).size
+        val wc = if (text.isNotEmpty()) text.split(Regex("\\s+")).size else 0
+        words += wc
+        if (dayKey(n.updatedAt) == todayKey) todayWords += wc
         val d = dayKey(n.updatedAt)
         activeDays.add(d)
         perDay[d] = (perDay[d] ?: 0) + 1
@@ -64,7 +69,7 @@ private fun computePulse(notes: List<NoteEntity>): PulseStats {
         cursor--
     }
     val last7 = (6 downTo 0).map { perDay[today - it] ?: 0 }
-    return PulseStats(words, streak, last7)
+    return PulseStats(words, streak, todayWords, last7)
 }
 
 @Composable
@@ -116,6 +121,30 @@ fun WritingPulseCard(notes: List<NoteEntity>, modifier: Modifier = Modifier) {
                         )
                     }
                 }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            val goal = 300
+            val progress = (stats.todayWords.toFloat() / goal).coerceIn(0f, 1f)
+            Text(
+                text = s.pulseGoalLabel(stats.todayWords, goal),
+                color = theme.textMutedColor,
+                fontSize = 11.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(theme.cardBorderColor)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(theme.primaryColor)
+                )
             }
         }
     }

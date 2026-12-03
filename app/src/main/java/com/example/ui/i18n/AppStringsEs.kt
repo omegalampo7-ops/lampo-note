@@ -395,4 +395,6 @@ object AppStringsEs : AppStringsDefinition {
     override fun cdCreateWriting() = "Crear nuevo escrito"
     override fun cdLocked() = "Entrada bloqueada"
     override fun cdOptions() = "Opciones"
+
+    override fun pulseGoalLabel(n: Int, g: Int) = "Hoy: ${n} / ${g} palabras"
 }

@@ -402,4 +402,6 @@ interface AppStringsDefinition {
     fun cdCreateWriting(): String
     fun cdLocked(): String
     fun cdOptions(): String
+
+    fun pulseGoalLabel(n: Int, g: Int): String
 }

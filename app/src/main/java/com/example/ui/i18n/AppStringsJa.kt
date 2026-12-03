@@ -395,4 +395,6 @@ object AppStringsJa : AppStringsDefinition {
     override fun cdCreateWriting() = "新しい文章を作成"
     override fun cdLocked() = "ロックされた項目"
     override fun cdOptions() = "オプション"
+
+    override fun pulseGoalLabel(n: Int, g: Int) = "今日: ${n} / ${g} 語"
 }
