@@ -556,6 +556,14 @@ fun HomeScreen(
                             com.example.ui.components.WritingPulseCard(notes = notes)
                         }
 
+                        if (notes.isNotEmpty() && searchQuery.isBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            com.example.ui.components.RevisitNoteCard(
+                                notes = notes,
+                                onOpen = { n -> onOpenNote(n.id, n.listId) }
+                            )
+                        }
+
                         if (notes.size > 1) {
                             Spacer(modifier = Modifier.height(8.dp))
                             val sortStrings = LocalAppLanguage.current.strings()

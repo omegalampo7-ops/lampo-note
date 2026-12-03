@@ -404,4 +404,6 @@ object AppStringsEs : AppStringsDefinition {
     override fun sortOldest() = "Antiguas"
     override fun sortAz() = "A-Z"
     override fun sortLongest() = "Más largas"
+
+    override fun revisitTitle(d: Int) = "Vuelve a una nota de hace ${d} días"
 }
