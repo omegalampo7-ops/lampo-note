@@ -767,11 +767,11 @@ class CosmicAudioEngine {
         _queueTitle.value = title
         setShuffle(shuffled)
         val first = startTrack?.takeIf { tracks.contains(it) } ?: _queue.value.first()
-        _currentTrack.value = first
-        MusicLibraryStore.setLastTrackName(first.name)
         if (_isPlaying.value) {
-            restartStream()
+            setTrack(first)
         } else {
+            _currentTrack.value = first
+            MusicLibraryStore.setLastTrackName(first.name)
             play()
         }
     }
@@ -846,20 +846,6 @@ class CosmicAudioEngine {
             if (token != playToken || !_isPlaying.value) return@Thread
             _currentTrack.value = track
             MusicLibraryStore.setLastTrackName(track.name)
-            fadeTarget = 1f
-        }.apply { isDaemon = true }.start()
-    }
-
-    private fun restartStream() {
-        val token = playToken
-        fadeTarget = 0f
-        Thread {
-            try {
-                Thread.sleep(200)
-            } catch (e: InterruptedException) {
-                return@Thread
-            }
-            if (token != playToken || !_isPlaying.value) return@Thread
             fadeTarget = 1f
         }.apply { isDaemon = true }.start()
     }

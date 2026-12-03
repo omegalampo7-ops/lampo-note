@@ -77,6 +77,7 @@ import com.example.audio.AmbientTrack
 import com.example.audio.CosmicAudioEngine
 import com.example.audio.RepeatMode as AudioRepeatMode
 import com.example.audio.UserMusicPlaylist
+import com.example.audio.displaySubtitle
 import com.example.audio.displayTitle
 import com.example.ui.AppLanguage
 import com.example.ui.LocalAppLanguage
