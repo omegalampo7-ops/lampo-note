@@ -409,4 +409,7 @@ object AppStringsAr : AppStringsDefinition {
 
     override fun menuShare() = "مشاركة"
     override fun menuDuplicate() = "تكرار"
+
+    override fun noteDeletedMsg() = "تم حذف الملاحظة"
+    override fun undoLabel() = "تراجع"
 }
