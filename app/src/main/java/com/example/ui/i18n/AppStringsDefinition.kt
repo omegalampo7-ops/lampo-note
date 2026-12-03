@@ -416,4 +416,7 @@ interface AppStringsDefinition {
 
     fun menuShare(): String
     fun menuDuplicate(): String
+
+    fun noteDeletedMsg(): String
+    fun undoLabel(): String
 }

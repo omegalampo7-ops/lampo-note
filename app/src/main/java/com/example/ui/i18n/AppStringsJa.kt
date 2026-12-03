@@ -409,4 +409,7 @@ object AppStringsJa : AppStringsDefinition {
 
     override fun menuShare() = "共有"
     override fun menuDuplicate() = "複製"
+
+    override fun noteDeletedMsg() = "ノートを削除しました"
+    override fun undoLabel() = "元に戻す"
 }

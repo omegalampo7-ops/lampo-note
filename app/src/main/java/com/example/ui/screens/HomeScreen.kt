@@ -215,6 +215,7 @@ fun HomeScreen(
 
     // Filter notes with multi-criteria: Folder/List, Tag, and Text/Tag Search
     var sortMode by remember { mutableStateOf(0) }
+    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     val filteredNotes = notes.filter { note ->
         val matchesList = if (selectedListId == -1L) true else note.listId == selectedListId
         val noteTagsList = TagHelper.parseTags(note.tagsJson)
@@ -240,6 +241,7 @@ fun HomeScreen(
     DeepSpaceOceanBackground(lowPowerMode = lowPowerMode) {
         Scaffold(
             containerColor = Color.Transparent,
+            snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
             topBar = {
                 Column(
                     modifier = Modifier
@@ -1161,8 +1163,18 @@ fun HomeScreen(
                                                 },
                                                 onClick = {
                                                     showCardMenu = false
-                                                    scope.launch { repository.deleteNote(note.id) }
-                                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم حذف الملاحظة" else "Note deleted", Toast.LENGTH_SHORT).show()
+                                                    val deletedStrings = currentLang.strings()
+                                                    scope.launch {
+                                                        repository.deleteNote(note.id)
+                                                        val res = snackbarHostState.showSnackbar(
+                                                            message = deletedStrings.noteDeletedMsg(),
+                                                            actionLabel = deletedStrings.undoLabel(),
+                                                            duration = androidx.compose.material3.SnackbarDuration.Long
+                                                        )
+                                                        if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                                                            repository.insertOrUpdateNote(note.copy(id = 0))
+                                                        }
+                                                    }
                                                 }
                                             )
                                         }

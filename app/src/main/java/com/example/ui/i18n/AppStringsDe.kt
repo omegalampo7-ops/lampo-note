@@ -409,4 +409,7 @@ object AppStringsDe : AppStringsDefinition {
 
     override fun menuShare() = "Teilen"
     override fun menuDuplicate() = "Duplizieren"
+
+    override fun noteDeletedMsg() = "Notiz gelöscht"
+    override fun undoLabel() = "Rückgängig"
 }
