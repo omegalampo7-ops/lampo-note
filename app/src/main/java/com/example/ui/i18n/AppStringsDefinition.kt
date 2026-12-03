@@ -413,4 +413,7 @@ interface AppStringsDefinition {
     fun sortLongest(): String
 
     fun revisitTitle(d: Int): String
+
+    fun menuShare(): String
+    fun menuDuplicate(): String
 }

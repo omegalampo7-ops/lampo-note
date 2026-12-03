@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
@@ -1121,6 +1122,38 @@ fun HomeScreen(
                                                     Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم نسخ Markdown إلى الحافظة" else "Copied Markdown to clipboard", Toast.LENGTH_SHORT).show()
                                                 }
                                             )
+                                            if (!note.isLocked) {
+                                                DropdownMenuItem(
+                                                    text = { Text(LocalAppLanguage.current.strings().menuShare(), color = appTheme.textPrimaryColor) },
+                                                    leadingIcon = {
+                                                        Icon(Icons.Default.Share, contentDescription = null, tint = appTheme.primaryColor)
+                                                    },
+                                                    onClick = {
+                                                        showCardMenu = false
+                                                        com.example.ui.export.ShareExportHelper.shareText(context, note.title, note.content)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text(LocalAppLanguage.current.strings().menuDuplicate(), color = appTheme.textPrimaryColor) },
+                                                    leadingIcon = {
+                                                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = appTheme.accentColor)
+                                                    },
+                                                    onClick = {
+                                                        showCardMenu = false
+                                                        scope.launch {
+                                                            val now = System.currentTimeMillis()
+                                                            repository.insertOrUpdateNote(
+                                                                note.copy(
+                                                                    id = 0,
+                                                                    title = note.title + " (2)",
+                                                                    createdAt = now,
+                                                                    updatedAt = now
+                                                                )
+                                                            )
+                                                        }
+                                                    }
+                                                )
+                                            }
                                             DropdownMenuItem(
                                                 text = { Text(AppStrings.deleteNote(currentLang), color = DeepCoral) },
                                                 leadingIcon = {
