@@ -399,4 +399,9 @@ object AppStringsJa : AppStringsDefinition {
     override fun pulseGoalLabel(n: Int, g: Int) = "今日: ${n} / ${g} 語"
 
     override fun readMinutes(m: Int) = "読了${m}分"
+
+    override fun sortNewest() = "新しい順"
+    override fun sortOldest() = "古い順"
+    override fun sortAz() = "50音順"
+    override fun sortLongest() = "長い順"
 }

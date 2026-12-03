@@ -406,4 +406,9 @@ interface AppStringsDefinition {
     fun pulseGoalLabel(n: Int, g: Int): String
 
     fun readMinutes(m: Int): String
+
+    fun sortNewest(): String
+    fun sortOldest(): String
+    fun sortAz(): String
+    fun sortLongest(): String
 }
