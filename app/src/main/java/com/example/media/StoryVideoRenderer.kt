@@ -23,7 +23,7 @@ import java.nio.ByteBuffer
 import java.util.Locale
 import kotlin.math.sin
 
-enum class StoryVideoStyle { TYPEWRITER, CINEMATIC_SCROLL, COSMIC_GLOW }
+enum class StoryVideoStyle { TYPEWRITER, CINEMATIC_SCROLL, COSMIC_GLOW, SCENE }
 
 enum class StoryVideoRatio(val width: Int, val height: Int, val labelEn: String, val labelAr: String) {
     LANDSCAPE(1280, 720, "16:9 Cinema", "16:9 سينمائي"),
@@ -72,6 +72,12 @@ object StoryVideoRenderer {
         val w = width.toFloat()
         val h = height.toFloat()
         val pad = w * 0.075f
+        if (spec.style == StoryVideoStyle.SCENE) {
+            val script = SceneParser.parse(spec.content)
+            if (script == null) SceneAnimator.drawHint(canvas, w, h, spec.isArabic)
+            else SceneAnimator.drawFrame(canvas, script, p, w, h)
+            return
+        }
 
         val bg = Paint().apply {
             shader = LinearGradient(
@@ -186,6 +192,7 @@ object StoryVideoRenderer {
             else -> {
                 val local = ((p - 0.16f) / (0.93f - 0.16f)).coerceIn(0f, 1f)
                 when (spec.style) {
+                    StoryVideoStyle.SCENE -> {}
                     StoryVideoStyle.TYPEWRITER -> {
                         val text = spec.displayContent
                         val total = text.length.coerceAtLeast(1)
