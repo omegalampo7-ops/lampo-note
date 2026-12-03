@@ -1,5 +1,7 @@
 package com.example.ui.dialogs
 
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import android.content.Context
 import com.example.ui.strings
 import android.widget.Toast
@@ -1043,7 +1045,7 @@ fun WriterToolsSheet(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = track.title,
+                                            text = track.displayTitle(),
                                             color = if (isTrackActive) appTheme.primaryColor else appTheme.textPrimaryColor,
                                             fontSize = 11.sp,
                                             fontWeight = if (isTrackActive) FontWeight.Bold else FontWeight.Normal
@@ -1482,7 +1484,7 @@ fun WriterToolsSheet(
                                             border = BorderStroke(1.dp, if (isTrackSelected) appTheme.primaryColor else appTheme.cardBorderColor)
                                         ) {
                                             Text(
-                                                text = track.title,
+                                                text = track.displayTitle(),
                                                 color = if (isTrackSelected) appTheme.primaryColor else appTheme.textPrimaryColor,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isTrackSelected) FontWeight.Bold else FontWeight.Normal,

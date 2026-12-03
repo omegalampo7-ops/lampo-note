@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -583,7 +585,7 @@ fun AmbientMusicPlayerBar(
                         ) {
                             Icon(
                                 imageVector = iconVector,
-                                contentDescription = track.title,
+                                contentDescription = track.displayTitle(),
                                 tint = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -594,7 +596,7 @@ fun AmbientMusicPlayerBar(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = track.title,
+                                    text = track.displayTitle(),
                                     color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                     fontSize = 14.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -612,7 +614,7 @@ fun AmbientMusicPlayerBar(
                                 )
                             }
                             Text(
-                                text = track.subtitle,
+                                text = track.displaySubtitle(),
                                 color = appTheme.textMutedColor.copy(alpha = 0.8f),
                                 fontSize = 11.sp,
                                 maxLines = 2
