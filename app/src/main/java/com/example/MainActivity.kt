@@ -50,6 +50,8 @@ class MainActivity : ComponentActivity() {
         com.example.monetization.MonetizationManager.requestConsentAndInitialize(this)
         com.example.engine.WordSuggestionEngine.init(applicationContext)
 
+        com.example.audio.MusicLibraryStore.init(applicationContext)
+
         val database = AppDatabase.getInstance(applicationContext)
         val repository = NoteRepository(database.noteDao())
         audioEngine = CosmicAudioEngine()
