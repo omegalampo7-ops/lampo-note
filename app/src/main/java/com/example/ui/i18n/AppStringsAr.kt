@@ -395,4 +395,6 @@ object AppStringsAr : AppStringsDefinition {
     override fun cdCreateWriting() = "إنشاء كتابة جديدة"
     override fun cdLocked() = "مدخل مقفل"
     override fun cdOptions() = "خيارات"
+
+    override fun pulseGoalLabel(n: Int, g: Int) = "اليوم: ${n} / ${g} كلمة"
 }
