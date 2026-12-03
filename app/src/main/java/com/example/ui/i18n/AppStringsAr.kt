@@ -397,4 +397,6 @@ object AppStringsAr : AppStringsDefinition {
     override fun cdOptions() = "خيارات"
 
     override fun pulseGoalLabel(n: Int, g: Int) = "اليوم: ${n} / ${g} كلمة"
+
+    override fun readMinutes(m: Int) = "${m} د قراءة"
 }

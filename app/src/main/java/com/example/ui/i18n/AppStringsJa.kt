@@ -397,4 +397,6 @@ object AppStringsJa : AppStringsDefinition {
     override fun cdOptions() = "オプション"
 
     override fun pulseGoalLabel(n: Int, g: Int) = "今日: ${n} / ${g} 語"
+
+    override fun readMinutes(m: Int) = "読了${m}分"
 }
