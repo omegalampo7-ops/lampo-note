@@ -50,6 +50,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.runtime.Composable
@@ -92,7 +93,7 @@ import kotlinx.coroutines.launch
  * Bottom sheet component that triggers an AI text suggestion generator
  * using Gemini to help finish or expand upon the current note content.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AiNoteSuggestionBottomSheet(
     assistant: GeminiWritingAssistant,
