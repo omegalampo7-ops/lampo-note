@@ -42,7 +42,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -221,6 +224,7 @@ fun tutorialGuideDesc(lang: AppLanguage): String = when (lang) {
  * state (one remembered page index, no animations that can stall) so it can
  * never freeze on any device. Skippable at every step and safe on back press.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TutorialSheet(
     onClose: () -> Unit
@@ -249,6 +253,10 @@ fun TutorialSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                // Dialog content lives in its own window, so the resource-id
+                // mapping from MainActivity does not reach it; opt in again here
+                // or uiautomator cannot see any testTag inside the tutorial.
+                .semantics { testTagsAsResourceId = true }
                 .testTag("tutorial_overlay")
         ) {
             Column(
