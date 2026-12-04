@@ -1332,6 +1332,7 @@ fun WriterToolsSheet(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .testTag("card_tools_ai_expand")
                                 .clickable {
                                     onDismiss()
                                     onTriggerAiExpand()
@@ -1361,7 +1362,7 @@ fun WriterToolsSheet(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "✨ Gemini: Finish & Expand Note",
+                                        text = if (com.example.ai.AiAvailability.hasModel) "✨ Gemini: Finish & Expand Note" else if (LocalAppLanguage.current == AppLanguage.ARABIC) "✨ أفكار الكتابة: إكمال وتوسيع" else "✨ Writing ideas: finish & expand",
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Bold

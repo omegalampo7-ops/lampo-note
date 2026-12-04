@@ -231,6 +231,25 @@ with open('/tmp/shots/tour.log', 'a') as f:
     f.write(f"CHECK {label}: {'PRESENT' if present else 'ABSENT'}\n")
 PY
 }
+checkGone() {
+  dump
+  python3 - "$1" "$2" <<'PYX'
+import sys, xml.etree.ElementTree as ET
+label, needle = sys.argv[1], sys.argv[2].lower()
+present = False
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+    for node in root.iter('node'):
+        for attr in ('text', 'content-desc'):
+            if needle in (node.get(attr) or '').lower():
+                present = True; break
+        if present: break
+except Exception:
+    pass
+with open('/tmp/shots/tour.log', 'a') as f:
+    f.write("CHECK-GONE %s: %s\n" % (label, 'STILL-PRESENT' if present else 'GONE'))
+PYX
+}
 shot() { $ADB exec-out screencap -p > $OUT/$1.png; echo "SHOT $1" >> $OUT/tour.log; cp /tmp/ui.xml $OUT/ui-$1.xml 2>/dev/null; }
 snap() { dump; shot $1; }
 back() { $ADB shell input keyevent 4; sleep 2; }
@@ -267,18 +286,43 @@ prove_styles() {
   check "$tag-no-scene-text" "$5"
 }
 
+# Keyless build: the writing-ideas sheet must build its plan from the note's own
+# words instead of printing one fixed paragraph for every note.
+prove_companion() {
+  local tag="$1"
+  tapText "Companion Demo" 5
+  tapImplId "btn_writer_tools" inexact 3
+  tapTabId "tab_tools_ai"
+  dumpTexts "ai-tab-$tag"
+  tapImplId "card_tools_ai_expand" inexact 5
+  sleep 2
+  tapImplId "chip_mode_ideas" inexact 2
+  tapImplId "btn_ai_generate" inexact 4
+  $ADB shell input swipe 540 1500 540 800 400; sleep 2
+  $ADB shell input swipe 540 1500 540 800 400; sleep 2
+  snap "companion-$tag"
+  check "$tag-own-word-latin" "lamp"
+  check "$tag-own-word-arabic" "المصباح"
+  checkGone "$tag-old-fixed-paragraph" "anchor settling gently into the deep ocean floor"
+  checkGone "$tag-old-fixed-paragraph-ar" "لتطفو فوق أمواج المحيط السرمدي"
+  back; sleep 1; back; sleep 1
+}
+
 # ---- English pass
 set_lang en
 launch_test
 open_video_sheet en
 prove_styles en "typewriter" "cinematic scroll" "cosmic glow" "scene animation"
 back; sleep 1; back; sleep 1
+prove_companion en
 
 # ---- Arabic pass
 set_lang ar
 launch_test
 open_video_sheet ar
 prove_styles ar "آلة كاتبة" "تمرير سينمائي" "توهج كوني" "مشهد متحرك"
+back; sleep 1; back; sleep 1
+prove_companion ar
 
 if [ "$SWEEP_ON" = "1" ]; then
   echo "STEP sweep" >> $OUT/tour.log

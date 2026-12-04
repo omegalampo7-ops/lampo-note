@@ -195,6 +195,16 @@ abstract class AppDatabase : RoomDatabase() {
 
             dao.insertNote(
                 NoteEntity(
+                    title = "Companion Demo",
+                    content = if (java.util.Locale.getDefault().language == "ar") "المصباح على المكتب يومض حين يأتي المد. أحتفظ بقائمة أشياء أريد إنهاءها قبل الشتاء، والمصباح أولها." else "The lamp on the desk flickers when the tide comes in. I keep a list of things I want to finish before winter, and the lamp is the first of them.",
+                    listId = ideasListId,
+                    mood = "Focused",
+                    tagsJson = """["Ideas"]"""
+                )
+            )
+
+            dao.insertNote(
+                NoteEntity(
                     title = "Video Demo",
                     content = if (java.util.Locale.getDefault().language == "ar") "رجل يمشي ٣ خطوات ثم يقفز مرتين" else "The robot waves, then dances 3 times",
                     listId = ideasListId,

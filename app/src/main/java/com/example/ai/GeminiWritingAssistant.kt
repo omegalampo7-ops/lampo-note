@@ -353,7 +353,7 @@ class GeminiWritingAssistant {
 
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
             val currentLang = com.example.ui.LocaleManager.currentLanguage.value
-            return@withContext getOfflineFallback(mode, currentLang, safeTitle, safeContent)
+            return@withContext getOfflineFallback(mode, currentLang, currentTitle, currentContent, customInstruction)
         }
 
         try {
@@ -425,7 +425,7 @@ class GeminiWritingAssistant {
             if (response.isNotBlank()) {
                 response
             } else {
-                getOfflineFallback(mode, currentLang, safeTitle, safeContent)
+                getOfflineFallback(mode, currentLang, currentTitle, currentContent, customInstruction)
             }
         } catch (e: Exception) {
             val currentLang = com.example.ui.LocaleManager.currentLanguage.value
@@ -437,8 +437,12 @@ class GeminiWritingAssistant {
         mode: AiSuggestionMode,
         lang: com.example.ui.AppLanguage,
         title: String,
-        content: String
+        content: String,
+        customInstruction: String? = null
     ): String {
+        // Keyless build: build the idea from the note's own words first, and keep
+        // the fixed paragraphs only for an empty note or a language without them.
+        OfflineCompanion.suggest(mode, lang, title, content, customInstruction)?.let { return it }
         return when (lang) {
             com.example.ui.AppLanguage.ARABIC -> when (mode) {
                 AiSuggestionMode.FINISH_NOTE ->

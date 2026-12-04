@@ -201,7 +201,7 @@ fun AiNoteSuggestionBottomSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = AppStrings.cdGeminiAi(),
+                            contentDescription = if (com.example.ai.AiAvailability.hasModel) AppStrings.cdGeminiAi() else (if (currentLang == AppLanguage.ARABIC) "أفكار كتابة" else "Writing ideas"),
                             tint = BioluminescentCyan,
                             modifier = Modifier.size(24.dp)
                         )
@@ -620,7 +620,8 @@ fun AiNoteSuggestionBottomSheet(
                                 IconButton(
                                     onClick = {
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        val clip = ClipData.newPlainText("Gemini Suggestion", generatedSuggestion)
+                                        val clipLabel = if (com.example.ai.AiAvailability.hasModel) "Gemini Suggestion" else "Writing ideas"
+                                        val clip = ClipData.newPlainText(clipLabel, generatedSuggestion)
                                         clipboard.setPrimaryClip(clip)
                                         lastCopied = true
                                         Toast.makeText(context, AppStrings.aiCopiedToast(currentLang), Toast.LENGTH_SHORT).show()
