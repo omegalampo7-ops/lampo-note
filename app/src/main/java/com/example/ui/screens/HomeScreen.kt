@@ -161,6 +161,8 @@ import androidx.compose.material.icons.filled.Timer
 import com.example.ui.theme.AppTheme
 import com.example.ui.theme.BgAnimationMode
 import com.example.ui.theme.ThemeManager
+import com.example.ui.settings.AppIconDialog
+import com.example.ui.settings.AppIconSettingsRow
 import com.example.ui.theme.VibeCategory
 import com.example.ui.theme.titleFor
 import com.example.ui.theme.subtitleFor
@@ -223,6 +225,7 @@ fun HomeScreen(
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showAppIconDialog by remember { mutableStateOf(false) }
     // The guide opens on a launch that has not seen it yet. It is held in
     // rememberSaveable so a rotation keeps it on screen, but the seen flag is
     // re-checked once per screen so a restored state cannot reopen a guide the
@@ -1914,6 +1917,10 @@ fun HomeScreen(
     }
 
     // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
+    if (showAppIconDialog) {
+        AppIconDialog(onDismiss = { showAppIconDialog = false })
+    }
+
     if (showSettingsDialog) {
         val activeTheme by ThemeManager.currentTheme.collectAsState()
 
@@ -1962,6 +1969,8 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
+                    AppIconSettingsRow(onOpen = { showAppIconDialog = true })
+                    Spacer(modifier = Modifier.height(8.dp))
                     // Vibes & themes open in the full studio - same compact row style as every other section
                     Card(
                         colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
