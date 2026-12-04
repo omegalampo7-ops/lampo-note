@@ -472,4 +472,9 @@ object AppStringsEn : AppStringsDefinition {
     override fun showPageNumber() = "Show Page Number"
     override fun cosmicInspiration() = "Abundant Cosmic Inspiration:"
     override fun translationTitle() = "Translation"
+
+    override fun writerToolsTitle() = "Writer Tools"
+    override fun closeToolsCd() = "Close tools"
+    override fun offlineTranslatorTitle() = "Offline Translator"
+    override fun offlineTranslatorSubtitle() = "100% Offline English <-> Arabic"
 }

@@ -277,7 +277,7 @@ fun WriterToolsSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "أدوات الكاتب" else "Writer Tools",
+                        text = AppStrings.writerToolsTitle(currentLang),
                         color = appTheme.textPrimaryColor,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
@@ -294,7 +294,7 @@ fun WriterToolsSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = if (currentLang == AppLanguage.ARABIC) "إغلاق الأدوات" else "Close tools",
+                        contentDescription = AppStrings.closeToolsCd(currentLang),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(18.dp)
                     )

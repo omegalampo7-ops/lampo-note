@@ -472,4 +472,9 @@ object AppStringsAr : AppStringsDefinition {
     override fun showPageNumber() = "إظهار رقم الصفحة"
     override fun cosmicInspiration() = "إلهام كوني وافر:"
     override fun translationTitle() = "الترجمة"
+
+    override fun writerToolsTitle() = "أدوات الكاتب"
+    override fun closeToolsCd() = "إغلاق الأدوات"
+    override fun offlineTranslatorTitle() = "المترجم الفوري (بدون إنترنت)"
+    override fun offlineTranslatorSubtitle() = "ترجمة إنجليزية - عربية بدون استهلاك بيانات"
 }

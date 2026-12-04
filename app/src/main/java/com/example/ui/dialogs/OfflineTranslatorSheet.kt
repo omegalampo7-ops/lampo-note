@@ -177,7 +177,7 @@ fun OfflineTranslatorSheet(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "المترجم الفوري (بدون إنترنت)" else "Offline Translator",
+                            text = AppStrings.offlineTranslatorTitle(currentLang),
                             color = appTheme.textPrimaryColor,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -185,7 +185,7 @@ fun OfflineTranslatorSheet(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "ترجمة إنجليزية - عربية بدون استهلاك بيانات" else "100% Offline English <-> Arabic",
+                            text = AppStrings.offlineTranslatorSubtitle(currentLang),
                             color = appTheme.textMutedColor,
                             fontSize = 11.sp,
                             maxLines = 1,

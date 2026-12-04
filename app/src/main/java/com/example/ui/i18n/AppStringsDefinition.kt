@@ -481,4 +481,9 @@ interface AppStringsDefinition {
     fun showPageNumber(): String
     fun cosmicInspiration(): String
     fun translationTitle(): String
+
+    fun writerToolsTitle(): String
+    fun closeToolsCd(): String
+    fun offlineTranslatorTitle(): String
+    fun offlineTranslatorSubtitle(): String
 }
