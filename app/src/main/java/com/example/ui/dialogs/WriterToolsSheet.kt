@@ -887,7 +887,7 @@ fun WriterToolsSheet(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) mode.titleAr else mode.titleEn,
+                                        text = mode.titleFor(currentLang),
                                         color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,

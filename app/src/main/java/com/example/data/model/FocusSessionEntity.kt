@@ -6,7 +6,32 @@ import androidx.room.PrimaryKey
 enum class FocusMode(val titleEn: String, val titleAr: String, val defaultMinutes: Int) {
     WORK("Focus Sprint", "جلسة تركيز", 25),
     SHORT_BREAK("Short Rest", "استراحة قصيرة", 5),
-    LONG_BREAK("Deep Recharge", "استراحة طويلة", 15)
+    LONG_BREAK("Deep Recharge", "استراحة طويلة", 15);
+
+    fun titleFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+        com.example.ui.AppLanguage.ARABIC -> titleAr
+        com.example.ui.AppLanguage.GERMAN -> when (this) {
+            WORK -> "Fokus-Sprint"
+            SHORT_BREAK -> "Kurze Pause"
+            LONG_BREAK -> "Große Auszeit"
+        }
+        com.example.ui.AppLanguage.SPANISH -> when (this) {
+            WORK -> "Sprint de enfoque"
+            SHORT_BREAK -> "Descanso corto"
+            LONG_BREAK -> "Recarga profunda"
+        }
+        com.example.ui.AppLanguage.FRENCH -> when (this) {
+            WORK -> "Sprint de concentration"
+            SHORT_BREAK -> "Petite pause"
+            LONG_BREAK -> "Recharge profonde"
+        }
+        com.example.ui.AppLanguage.JAPANESE -> when (this) {
+            WORK -> "集中スプリント"
+            SHORT_BREAK -> "短い休憩"
+            LONG_BREAK -> "深い充電"
+        }
+        else -> titleEn
+    }
 }
 
 @Entity(tableName = "focus_sessions")
