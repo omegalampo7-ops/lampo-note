@@ -68,7 +68,10 @@ fun PrivacyPolicyDialog(
                 PolicySection(title = "1. Data Collection", body = AppStrings.privacyDataCollected(lang))
                 PolicySection(title = "2. Google AdMob Advertising", body = AppStrings.privacyAdMobSection(lang))
                 PolicySection(title = "3. Google Play Billing", body = AppStrings.privacyBillingSection(lang))
-                PolicySection(title = "4. Google Gemini AI Co-Writer", body = AppStrings.privacyGeminiAiSection(lang))
+                PolicySection(
+                    title = if (com.example.ai.AiAvailability.hasModel) "4. Google Gemini AI Co-Writer" else "4. Writing Ideas",
+                    body = if (com.example.ai.AiAvailability.hasModel) AppStrings.privacyGeminiAiSection(lang) else if (lang == com.example.ui.AppLanguage.ARABIC) "أفكار الكتابة في هذا الإصدار تُقترح داخل التطبيق نفسه، ولا يُرسَل أي نص إلى أي خدمة خارجية ولا إلى أي نموذج ذكاء اصطناعي." else "Writing ideas in this build are suggested inside the app itself. No note text is sent to any external service or AI model."
+                )
                 PolicySection(title = "5. Local Storage (Room DB)", body = AppStrings.privacyLocalStorageSection(lang))
                 PolicySection(title = "6. Data Retention", body = AppStrings.privacyRetentionSection(lang))
                 PolicySection(title = "7. Your Rights (GDPR / CCPA)", body = AppStrings.privacyRightsSection(lang))

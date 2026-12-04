@@ -1316,13 +1316,13 @@ fun WriterToolsSheet(
                     ToolsSection.AI -> {
                         // 5. AI Muse
                         Text(
-                            text = LocalAppLanguage.current.strings().wtGeminiMuse(),
+                            text = if (com.example.ai.AiAvailability.hasModel) LocalAppLanguage.current.strings().wtGeminiMuse() else if (LocalAppLanguage.current == AppLanguage.ARABIC) "أفكار كتابة" else "Writing ideas",
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = LocalAppLanguage.current.strings().wtGeminiMuseDesc(),
+                            text = if (com.example.ai.AiAvailability.hasModel) LocalAppLanguage.current.strings().wtGeminiMuseDesc() else if (LocalAppLanguage.current == AppLanguage.ARABIC) "أفكار ونهايات مقترحة من التطبيق، بلا نموذج ذكاء اصطناعي" else "Suggested ideas and endings from the app, without an AI model",
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)

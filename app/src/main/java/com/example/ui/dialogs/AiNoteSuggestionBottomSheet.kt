@@ -121,14 +121,18 @@ fun AiNoteSuggestionBottomSheet(
     )
 
     fun runGeneration() {
-        val state = MonetizationManager.state.value
-        if (!state.isAiAccessActive) {
-            Toast.makeText(context, "AI pass expired. Watch 2 ads to unlock for 24 hours.", Toast.LENGTH_LONG).show()
-            return
-        }
-        if (!MonetizationManager.consumeAiUsage()) {
-            Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
-            return
+        // Without a model in the build this sheet produces the app's own canned ideas,
+        // so it must not ask for ads or a daily allowance in exchange for them.
+        if (com.example.ai.AiAvailability.hasModel) {
+            val state = MonetizationManager.state.value
+            if (!state.isAiAccessActive) {
+                Toast.makeText(context, "AI pass expired. Watch 2 ads to unlock for 24 hours.", Toast.LENGTH_LONG).show()
+                return
+            }
+            if (!MonetizationManager.consumeAiUsage()) {
+                Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
+                return
+            }
         }
         scope.launch {
             isGenerating = true
@@ -205,7 +209,7 @@ fun AiNoteSuggestionBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = AppStrings.aiSheetTitle(currentLang),
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiSheetTitle(currentLang) else if (currentLang == AppLanguage.ARABIC) "أفكار كتابة من التطبيق" else "Writing ideas from the app",
                             color = StarWhite,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -287,7 +291,7 @@ fun AiNoteSuggestionBottomSheet(
 
             // Mode Selector: Finish vs Expand vs Ideas vs Custom
             Text(
-                text = if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يقدم جمناي لملاحظتك؟" else "What should Gemini do for this note?",
+                text = if (!com.example.ai.AiAvailability.hasModel) (if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يُقترح لملاحظتك؟" else "What should be suggested for this note?") else if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يقدم جمناي لملاحظتك؟" else "What should Gemini do for this note?",
                 color = StarWhite,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -538,7 +542,7 @@ fun AiNoteSuggestionBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = AppStrings.aiGenerating(currentLang),
+                        text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerating(currentLang) else if (currentLang == AppLanguage.ARABIC) "جارٍ تجهيز الأفكار..." else "Preparing ideas...",
                         color = DeepAbyssDark,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
@@ -552,7 +556,7 @@ fun AiNoteSuggestionBottomSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = AppStrings.aiGenerateBtn(currentLang),
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerateBtn(currentLang) else if (currentLang == AppLanguage.ARABIC) "اقترح أفكاراً" else "Suggest ideas",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
