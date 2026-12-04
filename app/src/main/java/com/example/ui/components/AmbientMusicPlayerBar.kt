@@ -512,7 +512,7 @@ fun AmbientMusicPlayerBar(
                     // Categorized items
                     items(MusicCategory.values()) { cat ->
                         val isSelected = selectedCategoryFilter == cat
-                        val catTitle = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn
+                        val catTitle = cat.titleFor(currentLang)
                         val trackCount = AmbientTrack.values().count { it.category == cat }
                         val catIcon = getCategoryIcon(cat)
 
@@ -614,7 +614,7 @@ fun AmbientMusicPlayerBar(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "• ${if (currentLang == AppLanguage.ARABIC) track.category.titleAr else track.category.titleEn}",
+                                    text = "• ${track.category.titleFor(currentLang)}",
                                     color = appTheme.textMutedColor.copy(alpha = 0.6f),
                                     fontSize = 10.sp,
                                     maxLines = 1,

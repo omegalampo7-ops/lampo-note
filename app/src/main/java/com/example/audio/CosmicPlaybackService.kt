@@ -25,7 +25,7 @@ class CosmicPlaybackService : Service() {
 
     companion object {
         const val CHANNEL_ID = "lampo_music_playback_channel"
-        const val CHANNEL_NAME = "LAMPO Ambient Music Playback"
+        const val CHANNEL_NAME = "LAMPO Ambient Music Playback" // system settings label, brand name kept
         const val NOTIFICATION_ID = 2001
 
         const val ACTION_START_PLAYBACK = "com.example.audio.ACTION_START_PLAYBACK"
@@ -178,8 +178,8 @@ class CosmicPlaybackService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(currentTrack.title)
-            .setContentText(com.example.ui.AppStrings.nowPlayingTitle(category = currentTrack.category.titleEn))
+            .setContentTitle(currentTrack.titleFor(com.example.ui.LocaleManager.currentLanguage.value))
+            .setContentText(com.example.ui.AppStrings.nowPlayingTitle(category = currentTrack.category.titleFor(com.example.ui.LocaleManager.currentLanguage.value)))
             .setSubText(if (isPlaying) com.example.ui.AppStrings.statusPlaying() else com.example.ui.AppStrings.statusPaused())
             .setContentIntent(openPendingIntent)
             .setOngoing(isPlaying)

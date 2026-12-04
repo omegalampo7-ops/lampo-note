@@ -17,7 +17,44 @@ enum class MusicCategory(val titleEn: String, val titleAr: String, val iconKey: 
     LOFI_CHILL("Lo-Fi & Sanctuary", "لو فاي وسكينة", "MusicNote"),
     MEDITATION_FOCUS("Focus & Theta", "تأمل وتركيز", "SelfImprovement"),
     CELESTIAL_NIGHT("Celestial Night", "الليل الكوني", "Nightlight"),
-    COSMIC_NATURE("Cosmic Nature", "الطبيعة الكونية", "WaterDrop")
+    COSMIC_NATURE("Cosmic Nature", "الطبيعة الكونية", "WaterDrop");
+
+    fun titleFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+        com.example.ui.AppLanguage.ARABIC -> titleAr
+        com.example.ui.AppLanguage.GERMAN -> when (this) {
+            SPACE -> "Weltall & Kosmos"
+            DEEP_OCEAN -> "Tiefer Ozean"
+            LOFI_CHILL -> "Lo-Fi & Rückzug"
+            MEDITATION_FOCUS -> "Fokus & Theta"
+            CELESTIAL_NIGHT -> "Himmlische Nacht"
+            COSMIC_NATURE -> "Kosmische Natur"
+        }
+        com.example.ui.AppLanguage.SPANISH -> when (this) {
+            SPACE -> "Espacio y cosmos"
+            DEEP_OCEAN -> "Océano profundo"
+            LOFI_CHILL -> "Lo-Fi y refugio"
+            MEDITATION_FOCUS -> "Enfoque y theta"
+            CELESTIAL_NIGHT -> "Noche celeste"
+            COSMIC_NATURE -> "Naturaleza cósmica"
+        }
+        com.example.ui.AppLanguage.FRENCH -> when (this) {
+            SPACE -> "Espace & cosmos"
+            DEEP_OCEAN -> "Océan profond"
+            LOFI_CHILL -> "Lo-Fi & refuge"
+            MEDITATION_FOCUS -> "Concentration & thêta"
+            CELESTIAL_NIGHT -> "Nuit céleste"
+            COSMIC_NATURE -> "Nature cosmique"
+        }
+        com.example.ui.AppLanguage.JAPANESE -> when (this) {
+            SPACE -> "宇宙とコスモス"
+            DEEP_OCEAN -> "深海"
+            LOFI_CHILL -> "ローファイと安らぎ"
+            MEDITATION_FOCUS -> "集中とシータ"
+            CELESTIAL_NIGHT -> "天空の夜"
+            COSMIC_NATURE -> "宇宙の自然"
+        }
+        else -> titleEn
+    }
 }
 
 enum class RepeatMode { OFF, ALL, ONE }

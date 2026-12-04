@@ -1702,7 +1702,7 @@ fun HomeScreen(
                         ) {
                             items(VibeCategory.values().toList()) { cat ->
                                 val isCatSelected = selectedVibeCategory == cat
-                                val catTitle = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn
+                                val catTitle = cat.titleFor(currentLang)
                                 Surface(
                                     onClick = { selectedVibeCategory = cat },
                                     shape = RoundedCornerShape(16.dp),
@@ -2735,7 +2735,7 @@ fun MusicCategoryCard(
     var expanded by remember { mutableStateOf(false) }
     val isCurrentCategoryPlaying = currentTrack.category == category && isPlaying
     val categoryIcon = remember(category) { getCategoryIcon(category) }
-    val categoryName = if (currentLang == AppLanguage.ARABIC) category.titleAr else category.titleEn
+    val categoryName = category.titleFor(currentLang)
     val tracks = remember(category) { AmbientTrack.values().filter { it.category == category } }
     val categoryColor = remember(category) {
         when (category) {

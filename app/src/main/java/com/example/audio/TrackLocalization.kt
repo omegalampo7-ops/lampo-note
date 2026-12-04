@@ -634,6 +634,15 @@ private val trackSubtitlesJa: Map<AmbientTrack, String> = mapOf(
     AmbientTrack.SACRED_SPRING to "静かな地下の水たまりに落ちる穏やかな雫",
 )
 
+fun AmbientTrack.titleFor(lang: AppLanguage): String = when (lang) {
+    AppLanguage.ARABIC -> trackTitlesAr[this] ?: title
+    AppLanguage.GERMAN -> trackTitlesDe[this] ?: title
+    AppLanguage.SPANISH -> trackTitlesEs[this] ?: title
+    AppLanguage.FRENCH -> trackTitlesFr[this] ?: title
+    AppLanguage.JAPANESE -> trackTitlesJa[this] ?: title
+    else -> title
+}
+
 @Composable
 fun AmbientTrack.displayTitle(): String = when (LocalAppLanguage.current) {
     AppLanguage.ARABIC -> trackTitlesAr[this] ?: title
