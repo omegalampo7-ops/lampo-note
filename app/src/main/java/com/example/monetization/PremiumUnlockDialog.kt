@@ -1,5 +1,7 @@
 package com.example.monetization
 
+import com.example.ui.AppStrings
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -49,14 +51,13 @@ fun PremiumUnlockDialog(
             title = { Text(title, fontWeight = FontWeight.Bold, color = appTheme.textPrimaryColor, fontSize = 16.sp) },
             text = {
                 Text(
-                    if (isArabic) "هذه الميزة متاحة مجانًا في النسخة المدعومة بالإعلانات. نسخة الداعمين بدون إعلانات قادمة لاحقًا."
-                    else "This is free in the ad-supported build. A supporter edition with no ads is planned.",
+                    AppStrings.premiumFreeInAdBuild(),
                     color = appTheme.textPrimaryColor, fontSize = 13.sp
                 )
             },
             confirmButton = {
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("premium_ok")) {
-                    Text(if (isArabic) "حسنًا" else "OK")
+                    Text(AppStrings.ok())
                 }
             }
         )
@@ -74,21 +75,20 @@ fun PremiumUnlockDialog(
         containerColor = appTheme.cardColor,
         title = {
             Text(
-                if (isArabic) "افتح: $title" else "Unlock: $title",
+                AppStrings.unlockTitle(title = "$title"),
                 fontWeight = FontWeight.Bold, color = appTheme.textPrimaryColor, fontSize = 16.sp
             )
         },
         text = {
             Column {
                 Text(
-                    if (isArabic) "شاهد إعلانًا قصيرًا لفتح هذه الميزة مجانًا لمدة ${PremiumGate.UNLOCK_HOURS} ساعة. الإعلان اختياري، ولن يتأثر شيء من كتابتك."
-                    else "Watch one short ad to unlock this free for ${PremiumGate.UNLOCK_HOURS} hours. The ad is optional and your writing is never blocked.",
+                    AppStrings.watchAdToUnlock(hours = "${PremiumGate.UNLOCK_HOURS}"),
                     color = appTheme.textPrimaryColor, fontSize = 13.sp
                 )
                 val status = message
                     ?: when (adStatus) {
-                        RewardedAdLoadStatus.LOADING -> if (isArabic) "جارٍ تحميل الإعلان..." else "Loading the ad..."
-                        RewardedAdLoadStatus.FAILED -> if (isArabic) "تعذّر تحميل الإعلان الآن. جرّب مرة أخرى." else "Could not load an ad right now. Try again."
+                        RewardedAdLoadStatus.LOADING -> AppStrings.loadingAd()
+                        RewardedAdLoadStatus.FAILED -> AppStrings.adLoadFailed()
                         else -> null
                     }
                 if (status != null) {
@@ -103,12 +103,12 @@ fun PremiumUnlockDialog(
                 onClick = {
                     val act = activity
                     if (act == null) {
-                        message = if (isArabic) "تعذّر عرض الإعلان." else "Could not show the ad."
+                        message = AppStrings.adShowFailed()
                         return@TextButton
                     }
                     if (!MonetizationManager.isRewardedAdReady) {
                         MonetizationManager.loadRewardedAd()
-                        message = if (isArabic) "الإعلان غير جاهز بعد. جرّب بعد لحظات." else "The ad is not ready yet. Try again in a moment."
+                        message = AppStrings.adNotReady()
                         return@TextButton
                     }
                     MonetizationManager.showRewardedAd(
@@ -117,22 +117,22 @@ fun PremiumUnlockDialog(
                             PremiumGate.grant(context, feature)
                             Toast.makeText(
                                 context,
-                                if (isArabic) "تم الفتح لمدة ${PremiumGate.UNLOCK_HOURS} ساعة" else "Unlocked for ${PremiumGate.UNLOCK_HOURS} hours",
+                                AppStrings.unlockedForHours(hours = "${PremiumGate.UNLOCK_HOURS}"),
                                 Toast.LENGTH_LONG
                             ).show()
                             onUnlocked()
                         },
                         onDismissedWithoutReward = {
-                            message = if (isArabic) "لم يكتمل الإعلان، لذلك لم يُفتح شيء." else "The ad did not finish, so nothing was unlocked."
+                            message = AppStrings.adNotFinishedNothing()
                         },
                         onAdFailedToShow = { message = it }
                     )
                 }
-            ) { Text(if (isArabic) "شاهد إعلانًا" else "Watch an ad") }
+            ) { Text(AppStrings.watchAnAd()) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("premium_no_thanks")) {
-                Text(if (isArabic) "لا شكرًا" else "No thanks")
+                Text(AppStrings.noThanks())
             }
         }
     )

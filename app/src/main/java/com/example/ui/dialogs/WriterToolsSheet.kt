@@ -277,7 +277,7 @@ fun WriterToolsSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "أدوات الكاتب" else "Writer Tools",
+                        text = AppStrings.writerToolsTitle(currentLang),
                         color = appTheme.textPrimaryColor,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
@@ -294,7 +294,7 @@ fun WriterToolsSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = if (currentLang == AppLanguage.ARABIC) "إغلاق الأدوات" else "Close tools",
+                        contentDescription = AppStrings.closeToolsCd(currentLang),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(18.dp)
                     )
@@ -357,7 +357,7 @@ fun WriterToolsSheet(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "فصول القصة" else "Story Chapters",
+                                    text = AppStrings.storyChaptersTitle(),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -365,7 +365,7 @@ fun WriterToolsSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "${chapters.size} فصول في هذه المخطوطة" else "${chapters.size} chapters in this manuscript",
+                                    text = AppStrings.chaptersInManuscript(count = "${chapters.size}"),
                                     color = appTheme.textMutedColor,
                                     fontSize = 12.sp,
                                     maxLines = 1,
@@ -378,7 +378,7 @@ fun WriterToolsSheet(
                             Surface(
                                 onClick = {
                                     onAddChapter()
-                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تمت إضافة فصل جديد" else "New chapter added", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, AppStrings.newChapterAdded(), Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 color = appTheme.primaryColor.copy(alpha = 0.15f),
@@ -397,7 +397,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "إضافة فصل" else "Add Chapter",
+                                        text = AppStrings.addChapter(),
                                         color = appTheme.primaryColor,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold,
@@ -441,7 +441,7 @@ fun WriterToolsSheet(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                val chPrefix = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
+                                                val chPrefix = AppStrings.chapterPrefix()
                                                 Text(
                                                     text = "$chPrefix ${chapter.number}: ${chapter.title}",
                                                     color = appTheme.textPrimaryColor,
@@ -458,7 +458,7 @@ fun WriterToolsSheet(
                                                         color = appTheme.primaryColor,
                                                     ) {
                                                         Text(
-                                                            text = if (currentLang == AppLanguage.ARABIC) "نشط" else "Active",
+                                                            text = AppStrings.activeLabel(),
                                                             color = Color.White,
                                                             fontSize = 9.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -470,11 +470,11 @@ fun WriterToolsSheet(
                                                 }
                                             }
                                             Spacer(modifier = Modifier.height(2.dp))
-                                            val wordsLabel = if (currentLang == AppLanguage.ARABIC) "كلمة" else "words"
+                                            val wordsLabel = AppStrings.wordsLabel()
                                             val statusLabel = if (chapter.isCompleted) {
-                                                if (currentLang == AppLanguage.ARABIC) "مكتمل" else "Completed"
+                                                AppStrings.completedLabel()
                                             } else {
-                                                if (currentLang == AppLanguage.ARABIC) "مسودة" else "Draft"
+                                                AppStrings.draftLabel()
                                             }
                                             Text(
                                                 text = "$chWords $wordsLabel • $statusLabel",
@@ -762,7 +762,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Ruled Notebook Lines",
+                                AppStrings.ruledLines(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -783,7 +783,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Decorative Page Border",
+                                AppStrings.pageBorder(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -804,7 +804,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Show Page Number",
+                                AppStrings.showPageNumber(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -839,16 +839,13 @@ fun WriterToolsSheet(
                         }
 
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "مؤقت التركيز والأجواء الصوتية" else "Pomodoro Focus & Atmosphere",
+                            text = AppStrings.pomodoroToolsTitle(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC)
-                                "اكتب بدون مشتتات مع مزامنة الخلفيات الصوتية التأملية التلقائية"
-                            else
-                                "Dedicate uninterrupted writing sessions with synchronized ambient soundscapes",
+                            text = AppStrings.pomodoroToolsDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -887,7 +884,7 @@ fun WriterToolsSheet(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) mode.titleAr else mode.titleEn,
+                                        text = mode.titleFor(currentLang),
                                         color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -926,10 +923,10 @@ fun WriterToolsSheet(
                                 )
 
                                 val statusLabel = when (timerState) {
-                                    TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "جاهز للبدء" else "Ready to start"
-                                    TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "جلسة تركيز نشطة..." else "Flow active..."
-                                    TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "متوقف مؤقتاً" else "Paused"
-                                    TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "اكتملت الجلسة! 🎉" else "Session completed! 🎉"
+                                    TimerState.IDLE -> AppStrings.readyToStart()
+                                    TimerState.RUNNING -> AppStrings.flowActiveFocus()
+                                    TimerState.PAUSED -> AppStrings.pausedLabel()
+                                    TimerState.FINISHED -> AppStrings.sessionCompleted()
                                 }
 
                                 Text(
@@ -999,10 +996,10 @@ fun WriterToolsSheet(
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = when (timerState) {
-                                                TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "إيقاف مؤقت" else "Pause"
-                                                TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "استئناف" else "Resume"
-                                                TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "بدء الجلسة" else "Start"
-                                                TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "تكرار" else "Restart"
+                                                TimerState.RUNNING -> AppStrings.pauseLabel()
+                                                TimerState.PAUSED -> AppStrings.resumeLabel()
+                                                TimerState.IDLE -> AppStrings.startLabel()
+                                                TimerState.FINISHED -> AppStrings.restartLabel()
                                             },
                                             color = Color.White,
                                             fontSize = 13.sp,
@@ -1020,7 +1017,7 @@ fun WriterToolsSheet(
                                             border = BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.5f))
                                         ) {
                                             Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) "توسيع" else "Expand",
+                                                text = AppStrings.expandLabel(),
                                                 color = appTheme.primaryColor,
                                                 fontSize = 11.5.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -1036,7 +1033,7 @@ fun WriterToolsSheet(
 
                         // Soundscape selection
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "مزامنة الصوت المحيطي" else "Ambient Soundscape Sync",
+                            text = AppStrings.ambientSyncTitleShort(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1614,9 +1611,9 @@ fun WriterToolsSheet(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = if (isLocked) {
-                                                if (currentLang == AppLanguage.ARABIC) "خزينة خاصة مقفلة" else "Private Vault Locked"
+                                                AppStrings.vaultLocked()
                                             } else {
-                                                if (currentLang == AppLanguage.ARABIC) "صفحة عامة" else "Public Page"
+                                                AppStrings.publicPage()
                                             },
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 13.sp,
@@ -1626,9 +1623,9 @@ fun WriterToolsSheet(
                                         )
                                         Text(
                                             text = if (isLocked) {
-                                                if (currentLang == AppLanguage.ARABIC) "تتطلب رمز PIN للفتح" else "Requires PIN to open"
+                                                AppStrings.requiresPin()
                                             } else {
-                                                if (currentLang == AppLanguage.ARABIC) "مفتوحة" else "Unlocked"
+                                                AppStrings.unlockedLabel()
                                             },
                                             color = appTheme.textMutedColor,
                                             fontSize = 11.sp,
@@ -1652,7 +1649,7 @@ fun WriterToolsSheet(
 
                         // Mood selection
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "وسم المزاج" else "Mood Tag",
+                            text = AppStrings.moodTag(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
@@ -1699,7 +1696,7 @@ fun WriterToolsSheet(
 
                         // Notebook / List Assignment
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "مجموعة الدفاتر" else "Notebook Collection",
+                            text = AppStrings.notebookCollection(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
@@ -1746,7 +1743,7 @@ fun WriterToolsSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "وسوم الملاحظة" else "Note Tags",
+                                text = AppStrings.noteTags(),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -1761,7 +1758,7 @@ fun WriterToolsSheet(
                                     modifier = Modifier.testTag("btn_sheet_edit_tags")
                                 ) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "تعديل الوسوم" else "Edit Tags",
+                                        text = AppStrings.editTags(),
                                         color = appTheme.primaryColor,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
@@ -1774,7 +1771,7 @@ fun WriterToolsSheet(
 
                         if (tags.isEmpty()) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "لا توجد وسوم مرتبطة بهذه الملاحظة بعد" else "No tags linked to this note yet",
+                                text = AppStrings.noTagsLinked(),
                                 color = appTheme.textMutedColor,
                                 fontSize = 11.5.sp,
                                 modifier = Modifier.padding(bottom = 6.dp)
@@ -1806,13 +1803,13 @@ fun WriterToolsSheet(
                     ToolsSection.EXPORT -> {
                         // 8. Reader Mode & Export
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "وضع القراءة والنشر" else "Reader Mode & Publishing",
+                            text = AppStrings.readerPublishingTitle(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "اقرأ بصوت الراوي الذكي أو صدّر عملك" else "Read with voice narrator or export your work",
+                            text = AppStrings.readerPublishingDesc(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -1836,7 +1833,7 @@ fun WriterToolsSheet(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "فتح في وضع قارئ الكتب" else "Open in Book Reader Mode",
+                                text = AppStrings.openBookReader(),
                                 color = if (appTheme.isLight) Color.White else appTheme.backgroundColor,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold
@@ -1870,7 +1867,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "مشاركة النص" else "Share Text",
+                                        text = AppStrings.shareText(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 12.sp
                                     )
@@ -1901,7 +1898,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "صورة الصفحة" else "Page Image",
+                                        text = AppStrings.pageImage(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 12.sp
                                     )
@@ -1939,7 +1936,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "تصدير PDF" else "Export PDF",
+                                        text = AppStrings.exportPdfOption(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 12.sp
                                     )
@@ -1967,7 +1964,7 @@ fun WriterToolsSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "تصدير Markdown" else "Markdown",
+                                        text = AppStrings.markdownOption(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 12.sp
                                     )
@@ -2008,13 +2005,13 @@ fun WriterToolsSheet(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "🎬 توليد فيديو القصة" else "🎬 Generate Story Video",
+                                        text = AppStrings.generateStoryVideo(),
                                         color = appTheme.textPrimaryColor,
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "إنشاء عرض سينمائي متحرك يعرض ما كتبته مع الموسيقى" else "Create animated presentation of what you wrote with music",
+                                        text = AppStrings.storyVideoDesc(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 11.sp
                                     )
@@ -2026,13 +2023,13 @@ fun WriterToolsSheet(
                     ToolsSection.VIDEO -> {
                         // Dedicated Video Generator Section
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "توليد فيديو القصة والملاحظة" else "Story Video Generator",
+                            text = AppStrings.storyVideoTitle(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "عرض ما كتبته في فيديو متحرك مع أبعاد متعددة وموسيقى تأملية" else "Present what you wrote in an animated video with custom aspect ratios & music",
+                            text = AppStrings.storyVideoSubtitle(),
                             color = appTheme.textMutedColor,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 12.dp)
@@ -2077,7 +2074,7 @@ fun WriterToolsSheet(
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) "استوديو توليد الفيديو المتحرك" else "Animated Story Video Studio",
+                                                text = AppStrings.videoStudioTitle(),
                                                 color = Color.White,
                                                 fontSize = 14.5.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -2085,7 +2082,7 @@ fun WriterToolsSheet(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) "عرض ما كتبته كلمة بكلمة مع مؤثرات سينمائية" else "Animates your written words with cinematic motion",
+                                                text = AppStrings.videoStudioDesc(),
                                                 color = Color.White.copy(alpha = 0.65f),
                                                 fontSize = 11.sp,
                                                 maxLines = 2,
@@ -2108,12 +2105,12 @@ fun WriterToolsSheet(
                                         modifier = Modifier.padding(12.dp)
                                     ) {
                                         val displayTitle = if (noteTitle.isNotBlank()) noteTitle else {
-                                            if (currentLang == AppLanguage.ARABIC) "ملاحظة جديدة" else "Untitled Story"
+                                            AppStrings.untitledStory()
                                         }
                                         val displaySample = if (noteContent.isNotBlank()) {
                                             if (noteContent.length > 90) noteContent.take(90) + "..." else noteContent
                                         } else {
-                                            if (currentLang == AppLanguage.ARABIC) "صفحة هادئة تروي أفكاراً عميقة وتأملات خيالية..." else "A calm page capturing deep thoughts and imaginations..."
+                                            AppStrings.calmPageDesc()
                                         }
 
                                         Text(
@@ -2146,7 +2143,7 @@ fun WriterToolsSheet(
                                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "توليد وعرض فيديو القصة الآن" else "Generate & Preview Story Video Now",
+                                        text = AppStrings.generatePreviewNow(),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -2223,7 +2220,7 @@ fun WriterToolsSheet(
             onDismissRequest = { chapterToRename = null },
             title = {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "إعادة تسمية الفصل" else "Rename Chapter",
+                    text = AppStrings.renameChapterTitle(),
                     color = appTheme.textPrimaryColor
                 )
             },
@@ -2232,7 +2229,7 @@ fun WriterToolsSheet(
                     value = renameInput,
                     onValueChange = { renameInput = it },
                     label = {
-                        Text(if (currentLang == AppLanguage.ARABIC) "عنوان الفصل" else "Chapter Title")
+                        Text(AppStrings.chapterTitleLabel())
                     },
                     singleLine = true
                 )
@@ -2246,7 +2243,7 @@ fun WriterToolsSheet(
                     chapterToRename = null
                 }) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "حفظ" else "Save",
+                        text = AppStrings.save(),
                         color = appTheme.primaryColor
                     )
                 }
@@ -2254,7 +2251,7 @@ fun WriterToolsSheet(
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { chapterToRename = null }) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel",
+                        text = AppStrings.cancel(),
                         color = appTheme.textMutedColor
                     )
                 }

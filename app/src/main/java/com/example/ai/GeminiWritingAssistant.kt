@@ -1,5 +1,7 @@
 package com.example.ai
 
+import com.example.ui.AppStrings
+
 import com.example.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -348,8 +350,8 @@ class GeminiWritingAssistant {
         val isArabic = currentContent.any { it in '\u0600'..'\u06FF' } || currentTitle.any { it in '\u0600'..'\u06FF' }
         val apiKey = BuildConfig.GEMINI_API_KEY
 
-        val safeTitle = currentTitle.ifBlank { if (isArabic) "ملاحظة بدون عنوان" else "Untitled Cosmic Note" }
-        val safeContent = currentContent.ifBlank { if (isArabic) "البداية في فضاء الأفكار الهادئة." else "A quiet thought drifting through space." }
+        val safeTitle = currentTitle.ifBlank { AppStrings.untitledCosmicNote() }
+        val safeContent = currentContent.ifBlank { AppStrings.quietThoughtDefault() }
 
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
             val currentLang = com.example.ui.LocaleManager.currentLanguage.value

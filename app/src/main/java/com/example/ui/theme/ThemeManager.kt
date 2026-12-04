@@ -23,7 +23,49 @@ enum class VibeCategory(
     FIGHTING_ACTION("fighting", "Fighting & Action", "قتال وأكشن", "🥊"),
     CINEMATIC_FILM("cinematic", "Cinematic", "سينمائي", "🎬"),
     GIRL_KAWAII("girl", "Girl & Kawaii", "بناتي وكاواي", "🎀"),
-    COSMIC_CHILL("cosmic", "Cosmic & Lo-Fi", "فضاء ولو-فاي", "🌌")
+    COSMIC_CHILL("cosmic", "Cosmic & Lo-Fi", "فضاء ولو-فاي", "🌌");
+
+    /** Chip label in the app's own language, not the device language. */
+    fun titleFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+        com.example.ui.AppLanguage.ARABIC -> titleAr
+        com.example.ui.AppLanguage.GERMAN -> when (this) {
+            ALL -> "Alle Stimmungen"
+            CARTOON_2D -> "2D-Cartoon"
+            DARK_WOOD -> "Dunkles Holz & Mystik"
+            FIGHTING_ACTION -> "Kampf & Action"
+            CINEMATIC_FILM -> "Filmisch"
+            GIRL_KAWAII -> "Mädchen & Kawaii"
+            COSMIC_CHILL -> "Kosmisch & Lo-Fi"
+        }
+        com.example.ui.AppLanguage.SPANISH -> when (this) {
+            ALL -> "Todas las vibras"
+            CARTOON_2D -> "Dibujo 2D"
+            DARK_WOOD -> "Madera oscura y mística"
+            FIGHTING_ACTION -> "Lucha y acción"
+            CINEMATIC_FILM -> "Cinemático"
+            GIRL_KAWAII -> "Chicas y kawaii"
+            COSMIC_CHILL -> "Cósmico y Lo-Fi"
+        }
+        com.example.ui.AppLanguage.FRENCH -> when (this) {
+            ALL -> "Toutes les ambiances"
+            CARTOON_2D -> "Dessin 2D"
+            DARK_WOOD -> "Bois sombre et mysticisme"
+            FIGHTING_ACTION -> "Combat et action"
+            CINEMATIC_FILM -> "Cinématographique"
+            GIRL_KAWAII -> "Filles et kawaii"
+            COSMIC_CHILL -> "Cosmique et Lo-Fi"
+        }
+        com.example.ui.AppLanguage.JAPANESE -> when (this) {
+            ALL -> "すべての雰囲気"
+            CARTOON_2D -> "2Dアニメ"
+            DARK_WOOD -> "ダークウッドと神秘"
+            FIGHTING_ACTION -> "格闘とアクション"
+            CINEMATIC_FILM -> "シネマティック"
+            GIRL_KAWAII -> "ガーリー＆カワイイ"
+            COSMIC_CHILL -> "コズミック＆ローファイ"
+        }
+        else -> titleEn
+    }
 }
 
 enum class VibeSceneStyle {

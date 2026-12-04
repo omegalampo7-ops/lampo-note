@@ -589,7 +589,7 @@ fun NoteEditorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = if (currentLang == AppLanguage.ARABIC) "حفظ ورجوع" else "Save and go back",
+                                contentDescription = AppStrings.saveAndBack(),
                                 tint = appTheme.textPrimaryColor
                             )
                         }
@@ -616,7 +616,7 @@ fun NoteEditorScreen(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "القراءة" else "Reader",
+                                        text = AppStrings.readerLabel(),
                                         color = appTheme.primaryColor,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold,
@@ -625,7 +625,7 @@ fun NoteEditorScreen(
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                        text = AppStrings.wordCountSuffix(wordCount = "$wordCount"),
                                         color = appTheme.textMutedColor,
                                         fontSize = 10.5.sp,
                                         maxLines = 1,
@@ -682,7 +682,7 @@ fun NoteEditorScreen(
                                         Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = appTheme.primaryColor, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "استماع" else "Listen",
+                                            text = AppStrings.listenLabel(),
                                             color = appTheme.primaryColor,
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -705,7 +705,7 @@ fun NoteEditorScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "خروج" else "Exit",
+                                            text = AppStrings.exitLabel(),
                                             color = Color.White,
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Bold,
@@ -732,7 +732,7 @@ fun NoteEditorScreen(
                                 ) {
                                     Text(
                                         text = if (hasChapters && activeChapter != null) {
-                                            val chLabel = if (currentLang == AppLanguage.ARABIC) "فصل" else "Ch."
+                                            val chLabel = AppStrings.chapterPrefix()
                                             "$chLabel \u200E${activeChapter.number}/${chapters.size}\u200E"
                                         } else {
                                             writingType.getLocalizedDisplayName(currentLang)
@@ -745,7 +745,7 @@ fun NoteEditorScreen(
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) " • $wordCount كلمة" else " • $wordCount words",
+                                        text = AppStrings.wordCountSuffix(wordCount = "$wordCount"),
                                         color = appTheme.textMutedColor,
                                         fontSize = 11.sp,
                                         maxLines = 1,
@@ -760,13 +760,13 @@ fun NoteEditorScreen(
                                     }
                                     val statusLabel = when (autoSaveStatus) {
                                         AutoSaveStatus.PENDING, AutoSaveStatus.SAVING ->
-                                            if (currentLang == AppLanguage.ARABIC) "جاري الحفظ..." else "Saving..."
+                                            AppStrings.savingLabel()
                                         AutoSaveStatus.SAVED ->
-                                            if (currentLang == AppLanguage.ARABIC) "محفوظ ✓" else "Saved ✓"
+                                            AppStrings.savedLabel()
                                         AutoSaveStatus.ERROR ->
-                                            if (currentLang == AppLanguage.ARABIC) "إعادة الحفظ" else "Retry Save"
+                                            AppStrings.retrySave()
                                         AutoSaveStatus.IDLE ->
-                                            if (currentLang == AppLanguage.ARABIC) "تلقائي" else "Auto"
+                                            AppStrings.autoLabel()
                                     }
                                     Box(
                                         modifier = Modifier
@@ -807,7 +807,7 @@ fun NoteEditorScreen(
                                 Surface(
                                     onClick = {
                                         isReaderMode = true
-                                        Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تفعيل وضع القراءة بدون مشتتات" else "Reader Mode enabled", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, AppStrings.readerModeEnabled(), Toast.LENGTH_SHORT).show()
                                     },
                                     shape = RoundedCornerShape(16.dp),
                                     color = appTheme.primaryColor.copy(alpha = 0.22f),
@@ -826,7 +826,7 @@ fun NoteEditorScreen(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "قراءة" else "Read",
+                                            text = AppStrings.readLabel(),
                                             color = appTheme.primaryColor,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
@@ -858,7 +858,7 @@ fun NoteEditorScreen(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "ترجمة" else "Translate",
+                                            text = AppStrings.translateLabel(),
                                             color = appTheme.accentColor,
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -890,7 +890,7 @@ fun NoteEditorScreen(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (isFocusActive) formattedFocus else (if (currentLang == AppLanguage.ARABIC) "تركيز" else "Focus"),
+                                            text = if (isFocusActive) formattedFocus else (AppStrings.focusLabel()),
                                             color = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
                                             fontSize = 11.5.sp,
                                             fontWeight = if (isFocusActive) FontWeight.Bold else FontWeight.SemiBold,
@@ -923,7 +923,7 @@ fun NoteEditorScreen(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "أدوات" else "Tools",
+                                            text = AppStrings.toolsLabel(),
                                             color = appTheme.textPrimaryColor,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -1004,13 +1004,13 @@ fun NoteEditorScreen(
                                     if (noteTitle.isEmpty()) {
                                         Text(
                                             text = when (writingType) {
-                                                WritingType.STORY -> if (currentLang == AppLanguage.ARABIC) "عنوان القصة..." else "Story Title..."
-                                                WritingType.POETRY -> if (currentLang == AppLanguage.ARABIC) "عنوان القصيدة..." else "Poem Title..."
-                                                WritingType.CONVERSATION -> if (currentLang == AppLanguage.ARABIC) "عنوان الحوار..." else "Conversation Title..."
-                                                WritingType.SCRIPT -> if (currentLang == AppLanguage.ARABIC) "عنوان السيناريو أو المشهد..." else "Scene or Screenplay Title..."
-                                                WritingType.PLANNING -> if (currentLang == AppLanguage.ARABIC) "خطة المشروع أو الأهداف..." else "Project / Goal Plan..."
-                                                WritingType.IDEAS -> if (currentLang == AppLanguage.ARABIC) "الفكرة الإبداعية..." else "Creative Idea..."
-                                                WritingType.DIARY -> if (currentLang == AppLanguage.ARABIC) "مذكرة اليوم..." else "Journal Entry..."
+                                                WritingType.STORY -> AppStrings.storyTitleHint()
+                                                WritingType.POETRY -> AppStrings.poemTitleHint()
+                                                WritingType.CONVERSATION -> AppStrings.conversationTitleHint()
+                                                WritingType.SCRIPT -> AppStrings.scriptTitleHint()
+                                                WritingType.PLANNING -> AppStrings.planTitleHint()
+                                                WritingType.IDEAS -> AppStrings.ideaTitleHint()
+                                                WritingType.DIARY -> AppStrings.journalTitleHint()
                                                 else -> AppStrings.titlePlaceholder(currentLang)
                                             },
                                             color = currentBookTheme.textColor.copy(alpha = 0.35f),
@@ -1166,7 +1166,7 @@ fun NoteEditorScreen(
                                         )
                                         Spacer(modifier = Modifier.width(2.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "وسم" else "Tag",
+                                            text = AppStrings.tagLabel(),
                                             color = currentBookTheme.accentColor,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold
@@ -1214,7 +1214,7 @@ fun NoteEditorScreen(
 
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "أبيات شعرية محفوظة" else "Poetic Stanzas Preserved",
+                                        text = AppStrings.poeticStanzas(),
                                         color = currentBookTheme.textColor.copy(alpha = 0.5f),
                                         fontSize = 11.sp,
                                         fontStyle = FontStyle.Italic,
@@ -1253,7 +1253,7 @@ fun NoteEditorScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(3.dp))
                                                 Text(
-                                                    text = if (currentLang == AppLanguage.ARABIC) "متحدث" else "Speaker",
+                                                    text = AppStrings.speakerLabel(),
                                                     color = currentBookTheme.accentColor,
                                                     fontSize = 10.5.sp,
                                                     fontWeight = FontWeight.Bold
@@ -1388,7 +1388,7 @@ fun NoteEditorScreen(
                                         Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(13.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "إضافة عنصر للقائمة" else "Add Checklist Item",
+                                            text = AppStrings.addChecklistItem(),
                                             color = currentBookTheme.accentColor,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
@@ -1411,7 +1411,7 @@ fun NoteEditorScreen(
                                         Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "شرارة إبداعية" else "Creative Spark",
+                                            text = AppStrings.creativeSpark(),
                                             color = currentBookTheme.accentColor,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1428,7 +1428,7 @@ fun NoteEditorScreen(
                                             hasChapters = true
                                             chapters = listOf(BookChapter(number = 1, title = "Chapter 1", content = noteContent))
                                             saveNote(typeToSave = WritingType.STORY, hasChaptersToSave = true, chaptersToSave = chapters)
-                                            Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تحويل الفكرة إلى قصة متعددة الفصول!" else "Converted idea into a multi-chapter Story!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, AppStrings.convertedToStory(), Toast.LENGTH_SHORT).show()
                                         },
                                         shape = RoundedCornerShape(10.dp),
                                         color = currentBookTheme.accentColor.copy(alpha = 0.15f),
@@ -1438,7 +1438,7 @@ fun NoteEditorScreen(
                                             Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = null, tint = currentBookTheme.accentColor, modifier = Modifier.size(12.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
                                             Text(
-                                                text = if (currentLang == AppLanguage.ARABIC) "تحويل لقصة" else "Convert to Story",
+                                                text = AppStrings.convertToStory(),
                                                 color = currentBookTheme.accentColor,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -1493,7 +1493,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.ChevronLeft,
-                                            contentDescription = if (currentLang == AppLanguage.ARABIC) "الفصل السابق" else "Previous chapter",
+                                            contentDescription = AppStrings.cdPreviousChapter(),
                                             tint = if (currentChapterIndex > 0) currentBookTheme.accentColor else currentBookTheme.textColor.copy(alpha = 0.2f)
                                         )
                                     }
@@ -1506,7 +1506,7 @@ fun NoteEditorScreen(
                                             .padding(horizontal = 6.dp)
                                     ) {
                                         Text(
-                                            text = "${if (currentLang == AppLanguage.ARABIC) "فصل" else "Chapter"} ${activeChapter.number}: ${activeChapter.title}",
+                                            text = "${AppStrings.chapterLabel()} ${activeChapter.number}: ${activeChapter.title}",
                                             color = currentBookTheme.titleColor,
                                             fontSize = 12.5.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1514,7 +1514,7 @@ fun NoteEditorScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${countWordsFast(activeChapter.content)} ${if (currentLang == AppLanguage.ARABIC) "كلمة" else "words"} • ${if (activeChapter.isCompleted) (if (currentLang == AppLanguage.ARABIC) "مكتمل" else "Completed") else (if (currentLang == AppLanguage.ARABIC) "قيد الكتابة" else "Writing")}",
+                                            text = "${countWordsFast(activeChapter.content)} ${AppStrings.wordsLabel()} • ${if (activeChapter.isCompleted) (AppStrings.completedLabel()) else (AppStrings.writingLabel())}",
                                             color = currentBookTheme.textColor.copy(alpha = 0.55f),
                                             fontSize = 10.sp,
                                             maxLines = 1,
@@ -1534,7 +1534,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.ChevronRight,
-                                            contentDescription = if (currentLang == AppLanguage.ARABIC) "الفصل التالي" else "Next chapter",
+                                            contentDescription = AppStrings.cdNextChapter(),
                                             tint = if (currentChapterIndex < chapters.lastIndex) currentBookTheme.accentColor else currentBookTheme.textColor.copy(alpha = 0.2f)
                                         )
                                     }
@@ -1665,13 +1665,13 @@ fun NoteEditorScreen(
                                     if (contentTextFieldValue.text.isEmpty()) {
                                         Text(
                                             text = when (writingType) {
-                                                WritingType.STORY -> if (currentLang == AppLanguage.ARABIC) "ابدأ كتابة أحداث القصة أو الفصل الأول..." else "Begin chapter one... Describe the world, the characters, or the inciting moment."
-                                                WritingType.POETRY -> if (currentLang == AppLanguage.ARABIC) "البيت الأول...\nالبيت الثاني...\n\nالمقطع الثاني..." else "Line one...\nLine two...\n\nStanza two..."
-                                                WritingType.CONVERSATION -> if (currentLang == AppLanguage.ARABIC) "ابدأ الحوار والحديث..." else "Tap a speaker above to begin dialogue."
-                                                WritingType.SCRIPT -> if (currentLang == AppLanguage.ARABIC) "صف المشهد والشخصيات والأجواء..." else "Describe the scene setting and characters."
-                                                WritingType.PLANNING -> if (currentLang == AppLanguage.ARABIC) "حدد الأهداف والمهام الرئيسية والخطوات..." else "Outline goals, milestones, and actionable tasks."
-                                                WritingType.IDEAS -> if (currentLang == AppLanguage.ARABIC) "سجل الخواطر والإلهامات والأفكار..." else "Capture the thoughts, inspiration, or key points."
-                                                WritingType.DIARY -> if (currentLang == AppLanguage.ARABIC) "اكتب مشاعرك وأفكار وذكريات اليوم..." else "Write today's thoughts, emotions, and memories..."
+                                                WritingType.STORY -> AppStrings.chapterOnePlaceholder()
+                                                WritingType.POETRY -> AppStrings.poemPlaceholder()
+                                                WritingType.CONVERSATION -> AppStrings.dialoguePlaceholder()
+                                                WritingType.SCRIPT -> AppStrings.scenePlaceholder()
+                                                WritingType.PLANNING -> AppStrings.planPlaceholder()
+                                                WritingType.IDEAS -> AppStrings.ideaPlaceholder()
+                                                WritingType.DIARY -> AppStrings.journalPlaceholder()
                                                 else -> AppStrings.contentPlaceholder(currentLang)
                                             },
                                             color = currentBookTheme.textColor.copy(alpha = 0.35f),
@@ -1717,7 +1717,7 @@ fun NoteEditorScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "إنهاء الفصل ${activeChapter.number} والبدء بالتالي" else "Finish Chapter ${activeChapter.number} & Begin Next",
+                                        text = AppStrings.finishChapterNext(number = "${activeChapter.number}"),
                                         color = currentBookTheme.accentColor,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
@@ -2157,7 +2157,7 @@ fun NoteEditorScreen(
                     noteContent = newContent
                     saveNote(contentToSave = newContent)
                 }
-                Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم إدراج الترجمة في الملاحظة" else "Translation inserted into note!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, AppStrings.translationInserted(), Toast.LENGTH_SHORT).show()
             }
         )
     }
