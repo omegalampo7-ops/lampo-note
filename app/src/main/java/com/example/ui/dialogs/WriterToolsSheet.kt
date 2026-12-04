@@ -762,7 +762,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Ruled Notebook Lines",
+                                AppStrings.ruledLines(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -783,7 +783,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Decorative Page Border",
+                                AppStrings.pageBorder(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -804,7 +804,7 @@ fun WriterToolsSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Show Page Number",
+                                AppStrings.showPageNumber(currentLang),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 maxLines = 1,

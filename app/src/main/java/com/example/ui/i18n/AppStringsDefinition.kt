@@ -458,4 +458,27 @@ interface AppStringsDefinition {
     fun cdDeleteFolder(): String
     fun cdChangeFolder(): String
     fun cdAddTag(): String
+
+    // Monetization, ad gate & page decorations (added in the all-language audit)
+    fun hubTitle(): String
+    fun activePassesHeader(): String
+    fun standardFree(): String
+    fun timeLeft(time: String): String
+    fun aiCoWriter(): String
+    fun inactive(): String
+    fun aiLeftToday(remaining: Int, limit: Int): String
+    fun adNoContext(): String
+    fun adDismissedEarly(): String
+    fun rewardedFailed(): String
+    fun playVersionOnly(): String
+    fun bannersDisabledForever(): String
+    fun adStep(index: Int, done: Boolean): String
+    fun aiDailyLimitInfo(limit: Int): String
+    fun loadingRewarded(): String
+    fun adNotFinished(): String
+    fun ruledLines(): String
+    fun pageBorder(): String
+    fun showPageNumber(): String
+    fun cosmicInspiration(): String
+    fun translationTitle(): String
 }

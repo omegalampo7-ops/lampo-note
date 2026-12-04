@@ -157,7 +157,7 @@ fun MonetizationHubSheet(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "LAMPO • Calm Writing Experience",
+                            text = AppStrings.hubTitle(currentLang),
                             fontSize = 11.sp,
                             color = appTheme.textMutedColor,
                             maxLines = 1,
@@ -208,7 +208,7 @@ fun MonetizationHubSheet(
 
             // CURRENT STATUS SUMMARY CARDS
             Text(
-                text = "ACTIVE PASSES & ACCESS",
+                text = AppStrings.activePassesHeader(currentLang),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
@@ -253,8 +253,8 @@ fun MonetizationHubSheet(
                         Text(
                             text = when {
                                 monetizationState.isPermanentPremium -> AppStrings.permanentAdFreeActive(currentLang)
-                                monetizationState.isAdFree -> "${monetizationState.formatRemainingTime(monetizationState.remainingAdFreeMillis)} left"
-                                else -> "Standard Free"
+                                monetizationState.isAdFree -> AppStrings.timeLeft(currentLang, monetizationState.formatRemainingTime(monetizationState.remainingAdFreeMillis))
+                                else -> AppStrings.standardFree(currentLang)
                             },
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -286,7 +286,7 @@ fun MonetizationHubSheet(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "AI Co-Writer",
+                                text = AppStrings.aiCoWriter(currentLang),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = appTheme.textPrimaryColor,
@@ -296,9 +296,9 @@ fun MonetizationHubSheet(
                         }
                         Text(
                             text = if (monetizationState.isAiAccessActive) {
-                                "${monetizationState.remainingAiRequestsToday} / ${monetizationState.aiDailyLimit} left today"
+                                AppStrings.aiLeftToday(currentLang, monetizationState.remainingAiRequestsToday, monetizationState.aiDailyLimit)
                             } else {
-                                "Inactive"
+                                AppStrings.inactive(currentLang)
                             },
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -306,7 +306,7 @@ fun MonetizationHubSheet(
                         )
                         if (monetizationState.isAiAccessActive) {
                             Text(
-                                text = "${monetizationState.formatRemainingTime(monetizationState.remainingAiAccessMillis)} left",
+                                text = AppStrings.timeLeft(currentLang, monetizationState.formatRemainingTime(monetizationState.remainingAiAccessMillis)),
                                 fontSize = 10.sp,
                                 color = appTheme.textMutedColor
                             )
@@ -365,7 +365,7 @@ fun MonetizationHubSheet(
                         Button(
                             onClick = {
                                 if (activity == null) {
-                                    adStatusMessage = "Cannot display ad in current context."
+                                    adStatusMessage = AppStrings.adNoContext(currentLang)
                                     return@Button
                                 }
                                 adStatusMessage = null
@@ -376,7 +376,7 @@ fun MonetizationHubSheet(
                                         Toast.makeText(context, AppStrings.adsDisabledToast(currentLang), Toast.LENGTH_LONG).show()
                                     },
                                     onDismissedWithoutReward = {
-                                        adStatusMessage = "Ad dismissed early. Finish watching to earn 24h ad-free."
+                                        adStatusMessage = AppStrings.adDismissedEarly(currentLang)
                                     },
                                     onAdFailedToShow = { msg ->
                                         adStatusMessage = msg
@@ -411,7 +411,7 @@ fun MonetizationHubSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = adStatusMessage ?: rewardedAdError ?: "Rewarded ad failed to load.",
+                                    text = adStatusMessage ?: rewardedAdError ?: AppStrings.rewardedFailed(currentLang),
                                     fontSize = 11.sp,
                                     color = appTheme.textMutedColor,
                                     modifier = Modifier.weight(1f)
@@ -567,11 +567,7 @@ fun MonetizationHubSheet(
 
                         val activeBillingMsg = when {
                             isPurchasing -> AppStrings.billingPurchasing(currentLang)
-                            !isPlayBillingAvailable -> if (currentLang == AppLanguage.ARABIC) {
-                                "متاح في نسخة Google Play"
-                            } else {
-                                "Available in the Google Play version"
-                            }
+                            !isPlayBillingAvailable -> AppStrings.playVersionOnly(currentLang)
                             purchaseStatusMessage != null -> purchaseStatusMessage
                             billingState is BillingState.Error -> (billingState as BillingState.Error).message.takeIf { it.isNotBlank() }
                             else -> null
@@ -615,7 +611,7 @@ fun MonetizationHubSheet(
                                 color = appTheme.textPrimaryColor
                             )
                             Text(
-                                text = "All banner ads permanently disabled on this device.",
+                                text = AppStrings.bannersDisabledForever(currentLang),
                                 fontSize = 11.sp,
                                 color = appTheme.textMutedColor
                             )
@@ -693,7 +689,7 @@ fun MonetizationHubSheet(
                                         )
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
-                                            text = "Ad $stepIndex",
+                                            text = AppStrings.adStep(currentLang, stepIndex, false),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isCompleted) Color.Black else appTheme.textMutedColor,
@@ -711,7 +707,7 @@ fun MonetizationHubSheet(
                     Button(
                         onClick = {
                             if (activity == null) {
-                                adStatusMessage = "Cannot display ad in current context."
+                                adStatusMessage = AppStrings.adNoContext(currentLang)
                                 return@Button
                             }
                             adStatusMessage = null

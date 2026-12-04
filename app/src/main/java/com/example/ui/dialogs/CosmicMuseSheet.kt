@@ -456,7 +456,7 @@ fun CosmicMuseSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Abundant Cosmic Inspiration:",
+                                text = AppStrings.cosmicInspiration(currentLang),
                                 color = NebulaViolet,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
