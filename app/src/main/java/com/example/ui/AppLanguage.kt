@@ -294,7 +294,6 @@ object AppStrings {
     // Writer Tools
     fun fontSizeLabel(lang: AppLanguage = LocaleManager.currentLanguage.value, sp: Int) = lang.strings().fontSizeLabel(sp)
     fun lineSpacingLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().lineSpacingLabel()
-    fun writerToolsTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().writerToolsTitle()
     fun paperTextureLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().paperTextureLabel()
 
     // Voice & Pronunciation
@@ -696,8 +695,6 @@ object AppStrings {
     fun markdownOption(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().markdownOption()
     fun addChecklistItem(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().addChecklistItem()
     fun renameChapterTitle(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().renameChapterTitle()
-    fun untitledStory(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().untitledStory()
-    fun pauseLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().pauseLabel()
     fun chapterTitleLabel(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().chapterTitleLabel()
     fun exportAllCopyJson(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().exportAllCopyJson()
     fun add(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().add()

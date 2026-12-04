@@ -329,7 +329,7 @@ fun PomodoroFocusSheet(
             ) {
                 val cycleInRound = (completedCycles % 4)
                 Text(
-                    text = AppStrings.sprintOf("${cycleInRound + 1}"),
+                    text = AppStrings.sprintOf(cycle = "${cycleInRound + 1}"),
                     color = appTheme.textMutedColor,
                     fontSize = 11.sp,
                     maxLines = 2,
@@ -444,7 +444,7 @@ fun PomodoroFocusSheet(
                     if (focusMode == FocusMode.WORK && wordsAdded > 0) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = AppStrings.wordsWritten("$wordsAdded"),
+                            text = AppStrings.wordsWritten(wordsAdded = "$wordsAdded"),
                             color = appTheme.primaryColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium

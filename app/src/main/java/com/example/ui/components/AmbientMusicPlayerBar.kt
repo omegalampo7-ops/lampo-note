@@ -501,7 +501,7 @@ fun AmbientMusicPlayerBar(
                                 .padding(horizontal = 14.dp, vertical = 7.dp)
                         ) {
                             Text(
-                                text = AppStrings.allPlaylists("${AmbientTrack.values().size}"),
+                                text = AppStrings.allPlaylists(count = "${AmbientTrack.values().size}"),
                                 color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal

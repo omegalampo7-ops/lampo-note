@@ -75,14 +75,14 @@ fun PremiumUnlockDialog(
         containerColor = appTheme.cardColor,
         title = {
             Text(
-                AppStrings.unlockTitle("$title"),
+                AppStrings.unlockTitle(title = "$title"),
                 fontWeight = FontWeight.Bold, color = appTheme.textPrimaryColor, fontSize = 16.sp
             )
         },
         text = {
             Column {
                 Text(
-                    AppStrings.watchAdToUnlock("${PremiumGate.UNLOCK_HOURS}"),
+                    AppStrings.watchAdToUnlock(hours = "${PremiumGate.UNLOCK_HOURS}"),
                     color = appTheme.textPrimaryColor, fontSize = 13.sp
                 )
                 val status = message
@@ -117,7 +117,7 @@ fun PremiumUnlockDialog(
                             PremiumGate.grant(context, feature)
                             Toast.makeText(
                                 context,
-                                AppStrings.unlockedForHours("${PremiumGate.UNLOCK_HOURS}"),
+                                AppStrings.unlockedForHours(hours = "${PremiumGate.UNLOCK_HOURS}"),
                                 Toast.LENGTH_LONG
                             ).show()
                             onUnlocked()

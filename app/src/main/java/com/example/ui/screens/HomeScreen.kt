@@ -1629,7 +1629,7 @@ fun HomeScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = AppStrings.themeVibesList("${AppTheme.values().size}"),
+                            text = AppStrings.themeVibesList(count = "${AppTheme.values().size}"),
                             color = appTheme.textMutedColor,
                             fontSize = 11.sp
                         )
@@ -1660,7 +1660,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = AppStrings.vibesCount("${AppTheme.values().size}"),
+                                text = AppStrings.vibesCount(count = "${AppTheme.values().size}"),
                                 color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 13.sp,
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
@@ -2818,7 +2818,7 @@ fun MusicCategoryCard(
                             }
                         }
                         Text(
-                            text = AppStrings.tracksCount("${tracks.size}"),
+                            text = AppStrings.tracksCount(count = "${tracks.size}"),
                             color = appTheme.textMutedColor,
                             fontSize = 11.5.sp,
                             maxLines = 1,

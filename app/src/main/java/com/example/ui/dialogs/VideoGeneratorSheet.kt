@@ -503,7 +503,7 @@ fun VideoGeneratorSheet(
 
             lastExportPath?.let { path ->
                 Text(
-                    text = AppStrings.videoSavedAt("$path"),
+                    text = AppStrings.videoSavedAt(path = "$path"),
                     color = appTheme.textMutedColor, fontSize = 10.5.sp,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                 )

@@ -625,7 +625,7 @@ fun NoteEditorScreen(
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Text(
-                                        text = AppStrings.wordCountSuffix("$wordCount"),
+                                        text = AppStrings.wordCountSuffix(wordCount = "$wordCount"),
                                         color = appTheme.textMutedColor,
                                         fontSize = 10.5.sp,
                                         maxLines = 1,
@@ -745,7 +745,7 @@ fun NoteEditorScreen(
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Text(
-                                        text = AppStrings.wordCountSuffix("$wordCount"),
+                                        text = AppStrings.wordCountSuffix(wordCount = "$wordCount"),
                                         color = appTheme.textMutedColor,
                                         fontSize = 11.sp,
                                         maxLines = 1,
@@ -1717,7 +1717,7 @@ fun NoteEditorScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = AppStrings.finishChapterNext("${activeChapter.number}"),
+                                        text = AppStrings.finishChapterNext(number = "${activeChapter.number}"),
                                         color = currentBookTheme.accentColor,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold

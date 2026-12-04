@@ -365,7 +365,7 @@ fun WriterToolsSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = AppStrings.chaptersInManuscript("${chapters.size}"),
+                                    text = AppStrings.chaptersInManuscript(count = "${chapters.size}"),
                                     color = appTheme.textMutedColor,
                                     fontSize = 12.sp,
                                     maxLines = 1,

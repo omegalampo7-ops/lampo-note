@@ -182,7 +182,7 @@ fun ManageFoldersDialog(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = AppStrings.notesCountLabel("$noteCount"),
+                                            text = AppStrings.notesCountLabel(noteCount = "$noteCount"),
                                             color = appTheme.textMutedColor,
                                             fontSize = 11.5.sp,
                                             maxLines = 1,
@@ -288,7 +288,7 @@ fun ManageFoldersDialog(
             },
             text = {
                 Text(
-                    text = AppStrings.deleteFolderConfirm("${target.name}"),
+                    text = AppStrings.deleteFolderConfirm(name = "${target.name}"),
                     color = appTheme.textMutedColor,
                     fontSize = 13.sp
                 )

@@ -321,7 +321,7 @@ fun OfflineTranslatorSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = AppStrings.lexiconInstalled("${state.size}"),
+                                        text = AppStrings.lexiconInstalled(size = "${state.size}"),
                                         color = Color(0xFF4CAF50),
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
@@ -372,7 +372,7 @@ fun OfflineTranslatorSheet(
                                 Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = AppStrings.downloadFullPack("${LanguagePackManager.PACK_SIZE_MB}"),
+                                    text = AppStrings.downloadFullPack(sizeMb = "${LanguagePackManager.PACK_SIZE_MB}"),
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
