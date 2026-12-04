@@ -407,6 +407,35 @@ prove_styles ar "آلة كاتبة" "تمرير سينمائي" "توهج كون
 back; sleep 1; back; sleep 1
 prove_companion ar
 
+# ---- German / Spanish / French / Japanese passes (i18n audit proof)
+# The video sheet and its style names are routed through AppStrings in every
+# language; these passes prove the converted strings render natively.
+prove_lang_sheet() {
+  local tag="$1"
+  open_video_sheet "$tag"
+  prove_styles "$tag" "$2" "$3" "$4" "scene animation"
+  check "$tag-sheet-title" "$5"
+  check "$tag-export-btn" "$6"
+  snap "sheet-$tag"
+  back; sleep 1; back; sleep 1
+}
+
+set_lang de
+launch_test
+prove_lang_sheet de "Schreibmaschine" "Cinematisches Scrollen" "Kosmisches Glühen" "Story-Video-Generator" "exportieren & teilen"
+
+set_lang es
+launch_test
+prove_lang_sheet es "Máquina de escribir" "Desplazamiento cinematográfico" "Resplandor cósmico" "Generador de video de historia" "Exportar y compartir"
+
+set_lang fr
+launch_test
+prove_lang_sheet fr "Machine à écrire" "Défilement cinématographique" "Lueur cosmique" "Générateur de vidéo d'histoire" "Exporter et partager"
+
+set_lang ja
+launch_test
+prove_lang_sheet ja "タイプライター" "シネマティックスクロール" "宇宙の輝き" "ストーリー動画ジェネレーター" "エクスポートして共有"
+
 if [ "$SWEEP_ON" = "1" ]; then
   echo "STEP sweep" >> $OUT/tour.log
   SWEEP_MODE="${SWEEP_MODE:-full}"
