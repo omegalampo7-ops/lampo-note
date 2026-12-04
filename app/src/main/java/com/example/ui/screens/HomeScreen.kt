@@ -162,6 +162,9 @@ import com.example.ui.theme.AppTheme
 import com.example.ui.theme.BgAnimationMode
 import com.example.ui.theme.ThemeManager
 import com.example.ui.theme.VibeCategory
+import com.example.ui.theme.titleFor
+import com.example.ui.theme.subtitleFor
+import com.example.ui.theme.descriptionFor
 import com.example.ui.components.FocusRibbonBar
 import com.example.ui.dialogs.PomodoroFocusSheet
 import com.example.ui.theme.DeepAbyssDark
