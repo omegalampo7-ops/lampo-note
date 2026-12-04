@@ -1,9 +1,11 @@
-import subprocess, re, time, json, os, random, hashlib, sys
+import subprocess, re, time, json, os, random, hashlib, sys, signal
 import xml.etree.ElementTree as ET
 ADB = os.environ['ANDROID_HOME'] + '/platform-tools/adb'
 PKG = 'com.aistudio.spaceocean.rvmpxq'
 OUT = os.environ.get('OUT', '/tmp/shots')
 random.seed(int(os.environ.get('SEED','7')))
+SHARD_INDEX = int(os.environ.get('SHARD_INDEX', '0'))
+SHARD_COUNT = max(1, int(os.environ.get('SHARD_COUNT', '1')))
 results = []   # (path, status, detail)
 t0 = time.time()
 
@@ -16,6 +18,28 @@ def sh(cmd, timeout=40):
 def log(msg):
     with open(OUT + '/sweep.log', 'a') as f:
         f.write(f'[{int(time.time()-t0)}s] {msg}\n')
+
+STATE = None  # path to the resumable state file, set in main
+LAST_TRIED = set()  # kept in sync by crawl so the summary can persist progress
+
+def load_state():
+    if STATE and os.path.exists(STATE):
+        try:
+            d = json.load(open(STATE))
+            return d
+        except Exception:
+            return {}
+    return {}
+
+def save_state(tried, results):
+    if not STATE:
+        return
+    try:
+        json.dump({'tried': [list(k) for k in tried],
+                   'results': results,
+                   'saved_at': int(time.time())}, open(STATE, 'w'), ensure_ascii=False)
+    except Exception as e:
+        log(f'state save failed: {e}')
 
 def dump():
     for _ in range(3):
@@ -296,7 +320,14 @@ def scripted(mode):
 # ---------- crawler ----------
 SKIP = re.compile(r'(share|مشاركة|Teilen|Compartir|Partager|共有)', re.I)
 def crawl(mode, budget):
-    tried = set()
+    global LAST_TRIED
+    st = load_state()
+    tried = set(tuple(k) for k in st.get('tried', []))
+    LAST_TRIED = tried
+    for r in st.get('results', []):
+        if isinstance(r, list) and len(r) == 3 and tuple(r) not in [tuple(x) for x in results]:
+            results.append(tuple(r))
+    log(f'crawl {mode}: resuming with {len(tried)} tried actions and {len(results)} recorded results')
     n_actions = 0
     stuck = 0
     relaunch()
@@ -318,6 +349,8 @@ def crawl(mode, budget):
                 continue
             if key in tried:
                 continue
+            if SHARD_COUNT > 1 and (hash(str(key)) % SHARD_COUNT) != SHARD_INDEX:
+                continue
             cands.append((key, n))
         if not cands:
             # nothing new here: scroll once to reveal, then back out
@@ -331,6 +364,7 @@ def crawl(mode, budget):
             if stuck > 3:
                 relaunch(); stuck = 0
                 tried = set(k for k in tried if k[0] == 'edit')  # allow revisiting after restart
+                LAST_TRIED = tried
                 if n_actions > budget // 2 and not cands: break
             continue
         stuck = 0
@@ -349,6 +383,7 @@ def crawl(mode, budget):
             act = f'tap "{label}" @({n["cx"]},{n["cy"]})'
         n_actions += 1
         time.sleep(1.3)
+        save_state(LAST_TRIED, results)
         c = crash_check()
         if c:
             record(f'[{mode}] crawl {act}', 'CRASH', f'{c[0]} @ {c[1]}')
@@ -361,18 +396,33 @@ def crawl(mode, budget):
             results.append((f'[{mode}] crawl {act}', 'pass', ''))
     log(f'crawl {mode}: {n_actions} actions')
 
-if __name__ == '__main__':
-    mode = sys.argv[1]
-    budget = int(sys.argv[2])
-    sh(['logcat', '-b', 'all', '-c'])
-    scripted(mode)
-    crawl(mode, budget)
+def write_summary(mode):
     json.dump(results, open(f'{OUT}/sweep-{mode}.json', 'w'), ensure_ascii=False)
     npass = sum(1 for r in results if r[1] == 'pass')
     ncr = [r for r in results if r[1] == 'CRASH']
     nf = [r for r in results if r[1] in ('NOT-FOUND', 'FAIL')]
     with open(f'{OUT}/sweep-{mode}.txt', 'w') as f:
-        f.write(f'mode={mode} total={len(results)} pass={npass} crash={len(ncr)} notfound_or_fail={len(nf)}\n')
+        f.write(f'mode={mode} shard={SHARD_INDEX}/{SHARD_COUNT} total={len(results)} pass={npass} '
+                f'crash={len(ncr)} notfound_or_fail={len(nf)}\n')
         for r in results:
             if r[1] != 'pass':
                 f.write(f'{r[1]}: {r[0]} {r[2]}\n')
+
+def _bail(signum, frame):
+    raise SystemExit(0)
+
+if __name__ == '__main__':
+    mode = sys.argv[1]
+    budget = int(sys.argv[2])
+    STATE = f'{OUT}/state-{mode}-shard{SHARD_INDEX}.json'
+    signal.signal(signal.SIGTERM, _bail)
+    signal.signal(signal.SIGINT, _bail)
+    sh(['logcat', '-b', 'all', '-c'])
+    try:
+        scripted(mode)
+        crawl(mode, budget)
+    finally:
+        # Always leave usable numbers, even when the job is killed at the cap.
+        save_state(LAST_TRIED, results)
+        write_summary(mode)
+        log(f'wrote summary for {mode} shard {SHARD_INDEX}/{SHARD_COUNT}: {len(results)} results')
