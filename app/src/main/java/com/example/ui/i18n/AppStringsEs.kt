@@ -473,7 +473,6 @@ object AppStringsEs : AppStringsDefinition {
     override fun cosmicInspiration() = "Abundante inspiración cósmica:"
     override fun translationTitle() = "Traducción"
 
-    override fun writerToolsTitle() = "Herramientas de escritura"
     override fun closeToolsCd() = "Cerrar herramientas"
     override fun offlineTranslatorTitle() = "Traductor sin conexión"
     override fun offlineTranslatorSubtitle() = "100% sin conexión Inglés <-> Árabe"

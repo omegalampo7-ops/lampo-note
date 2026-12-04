@@ -473,7 +473,6 @@ object AppStringsJa : AppStringsDefinition {
     override fun cosmicInspiration() = "豊かな宇宙のひらめき:"
     override fun translationTitle() = "翻訳"
 
-    override fun writerToolsTitle() = "ライターツール"
     override fun closeToolsCd() = "ツールを閉じる"
     override fun offlineTranslatorTitle() = "オフライン翻訳"
     override fun offlineTranslatorSubtitle() = "100%オフライン 英語<->アラビア語"
