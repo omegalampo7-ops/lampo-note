@@ -12,7 +12,7 @@ publish() {
   cd "$GITHUB_WORKSPACE" || return 0
   git config user.name "ci"; git config user.email "ci@example.com"
   echo "STEP publish" >> $OUT/script.log
-  BRANCH=scene-removal-out
+  BRANCH=i18n-a11y-out
   : > /tmp/entries.txt
   for f in $OUT/*; do
     [ -f "$f" ] || continue
