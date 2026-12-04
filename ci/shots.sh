@@ -95,6 +95,16 @@ PY
   sleep ${3:-3}
 }
 tapText() { tapImpl "$1" inexact "${2:-3}"; }
+# Try the tap, then scroll the note list and retry: seeded demo notes can sit
+# below the fold when another seed is newer.
+tapTextScroll() {
+  local needle="$1" tries="${2:-6}" i
+  for i in $(seq 1 "$tries"); do
+    if tapImpl "$needle" inexact 1; then return 0; fi
+    $ADB shell input swipe 540 1400 540 700 400; sleep 2
+  done
+  return 1
+}
 tapExact() { tapImpl "$1" exact "${2:-3}"; }
 # Vertical centre of the tools-sheet tab row, taken from whichever tab label is
 # currently on screen. RTL reverses the row, so swipes are tried in both
@@ -265,7 +275,7 @@ echo "TOUR scene-removal" >> $OUT/tour.log
 # Everything after that is addressed by testTag, never by label.
 open_video_sheet() {
   local tag="$1"
-  tapText "Video Demo" 5
+  tapTextScroll "Video Demo" 6
   tapImplId "btn_writer_tools" inexact 3
   tapTabId "tab_tools_video"
   dumpTexts "video-tab-$tag"
@@ -290,7 +300,7 @@ prove_styles() {
 # words instead of printing one fixed paragraph for every note.
 prove_companion() {
   local tag="$1"
-  tapText "Companion Demo" 5
+  tapTextScroll "Companion Demo" 6
   tapImplId "btn_writer_tools" inexact 3
   tapTabId "tab_tools_ai"
   dumpTexts "ai-tab-$tag"
