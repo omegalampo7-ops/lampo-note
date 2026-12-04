@@ -65,6 +65,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -89,7 +91,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun VideoGeneratorSheet(
     noteTitle: String,
@@ -116,13 +118,8 @@ fun VideoGeneratorSheet(
 
     // Video length is fixed once per note so the timer, the preview and the export agree.
     val durationSeconds = remember(noteContent, selectedStyle) {
-        val scene = if (selectedStyle == StoryVideoStyle.SCENE) com.example.media.SceneParser.parse(noteContent) else null
-        if (selectedStyle == StoryVideoStyle.SCENE) {
-            ((scene?.durationMs ?: 4000) / 1000f).coerceIn(3f, 60f)
-        } else {
-            val words = noteContent.split(Regex("\\s+")).count { it.isNotBlank() }
-            (words * 0.5f).coerceIn(8f, 30f)
-        }
+        val words = noteContent.split(Regex("\\s+")).count { it.isNotBlank() }
+        (words * 0.5f).coerceIn(8f, 30f)
     }
 
     val spec = remember(noteTitle, noteContent, writingType, selectedRatio, selectedStyle, isArabic, durationSeconds, withMusic) {
@@ -169,7 +166,9 @@ fun VideoGeneratorSheet(
         sheetState = sheetState,
         containerColor = appTheme.surfaceColor,
         tonalElevation = 8.dp,
-        modifier = Modifier.testTag("video_generator_sheet")
+        modifier = Modifier
+            .testTag("video_generator_sheet")
+            .semantics { testTagsAsResourceId = true }
     ) {
         Column(
             modifier = Modifier
@@ -400,14 +399,15 @@ fun VideoGeneratorSheet(
                         StoryVideoStyle.TYPEWRITER -> if (isArabic) "آلة كاتبة" else "Typewriter"
                         StoryVideoStyle.CINEMATIC_SCROLL -> if (isArabic) "تمرير سينمائي" else "Cinematic Scroll"
                         StoryVideoStyle.COSMIC_GLOW -> if (isArabic) "توهج كوني" else "Cosmic Glow"
-                        StoryVideoStyle.SCENE -> if (isArabic) "مشهد متحرك" else "Scene Animation"
                     }
                     Surface(
                         onClick = { selectedStyle = style; progress = 0f; isPlaying = true },
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) appTheme.accentColor.copy(alpha = 0.22f) else appTheme.cardColor,
                         border = BorderStroke(1.dp, if (selected) appTheme.accentColor else appTheme.cardBorderColor),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("style_${style.name.lowercase()}")
                     ) {
                         Text(
                             text = label,
