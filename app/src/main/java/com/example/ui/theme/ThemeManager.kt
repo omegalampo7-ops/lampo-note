@@ -1288,3 +1288,123 @@ object ThemeManager {
         }
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// Background animation names and descriptions in the app's own language.
+// English and Arabic come from the enum; the other four are written here so a
+// German, Spanish, French or Japanese user never sees a half-translated list.
+// ---------------------------------------------------------------------------
+fun BgAnimationMode.titleFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+    com.example.ui.AppLanguage.ARABIC -> titleAr
+    com.example.ui.AppLanguage.GERMAN -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "2D-Stimmungsszene (automatisch)"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "2D-Cartoon-Wolken & Sterne"
+        BgAnimationMode.FIREFLY_WOODS -> "DarkWood Glühwürmchen & Nebel"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Kampf-Ki-Flammen & Speedlines"
+        BgAnimationMode.CINEMATIC_LENS -> "Kinoprojektor & Bokeh"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Mädchen-2D-Herzen & Bänder"
+        BgAnimationMode.COSMIC_ORBIT -> "Kosmischer Orbit & Partikel"
+        BgAnimationMode.OCEAN_WAVES -> "Tiefsee-Strömungen"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Sternenlicht-Drift"
+        BgAnimationMode.PULSING_AURORA -> "Atmende Himmels-Aurora"
+        BgAnimationMode.STATIC_ZEN -> "Stillstand-Zen (Akkuschoner)"
+    }
+    com.example.ui.AppLanguage.SPANISH -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "Escena de ambiente 2D (automática)"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "Nubes y estrellas de dibujo 2D"
+        BgAnimationMode.FIREFLY_WOODS -> "Luciérnagas y niebla del bosque oscuro"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Llamas de ki y líneas de velocidad"
+        BgAnimationMode.CINEMATIC_LENS -> "Proyector de cine y bokeh"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Corazones y cintas 2D"
+        BgAnimationMode.COSMIC_ORBIT -> "Órbita cósmica y partículas"
+        BgAnimationMode.OCEAN_WAVES -> "Corrientes del océano profundo"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Deriva de luz estelar"
+        BgAnimationMode.PULSING_AURORA -> "Aurora celestial que respira"
+        BgAnimationMode.STATIC_ZEN -> "Zen estático (ahorro de batería)"
+    }
+    com.example.ui.AppLanguage.FRENCH -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "Scène d'ambiance 2D (automatique)"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "Nuages et étoiles cartoon 2D"
+        BgAnimationMode.FIREFLY_WOODS -> "Lucioles et brume de bois sombre"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Flammes de ki et lignes de vitesse"
+        BgAnimationMode.CINEMATIC_LENS -> "Projecteur de cinéma et bokeh"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Cœurs et rubans 2D"
+        BgAnimationMode.COSMIC_ORBIT -> "Orbite cosmique et particules"
+        BgAnimationMode.OCEAN_WAVES -> "Courants des grands fonds"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Dérive de lumière stellaire"
+        BgAnimationMode.PULSING_AURORA -> "Aurore céleste respirante"
+        BgAnimationMode.STATIC_ZEN -> "Zen statique (économie de batterie)"
+    }
+    com.example.ui.AppLanguage.JAPANESE -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "2Dムードシーン（自動）"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "2Dアニメの雲と星"
+        BgAnimationMode.FIREFLY_WOODS -> "ダークウッドの蛍と霧"
+        BgAnimationMode.FIGHTING_KI_AURA -> "闘気の炎とスピード線"
+        BgAnimationMode.CINEMATIC_LENS -> "シネマ映写機とボケ"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "ガーリーな2Dハートとリボン"
+        BgAnimationMode.COSMIC_ORBIT -> "宇宙の軌道と粒子"
+        BgAnimationMode.OCEAN_WAVES -> "深海の流れ"
+        BgAnimationMode.STARLIGHT_DRIFT -> "星光のドリフト"
+        BgAnimationMode.PULSING_AURORA -> "呼吸する天のオーロラ"
+        BgAnimationMode.STATIC_ZEN -> "静止の禅（省電力）"
+    }
+    else -> titleEn
+}
+
+fun BgAnimationMode.descriptionFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+    com.example.ui.AppLanguage.ARABIC -> descriptionAr
+    com.example.ui.AppLanguage.GERMAN -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "Zeichnet live 2D-Cartoon, DarkWood-Bäume, Kampf-Aura, Kinostrahlen oder Mädchen-Herzen passend zu deiner Stimmung"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "Verspielte cel-shadierte 2D-Wölkchen, kräftige Konturen und hüpfende Cartoon-Sterne"
+        BgAnimationMode.FIREFLY_WOODS -> "2D-Silhouetten verwunschener Wälder mit ziehendem Nebel und leuchtenden Laternen-Glühwürmchen"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Aufsteigende Anime-Kampfenergie, glühende Funken und Speedlines"
+        BgAnimationMode.CINEMATIC_LENS -> "Anamorphe Breitbild-Lichtstrahlen, Lens Flare und schwebendes Film-Bokeh"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Schwebende 2D-Cartoon-Herzen, Bänder, magische Zauberstab-Funken und Pastellwolken"
+        BgAnimationMode.COSMIC_ORBIT -> "Funkelnde Sterne, Nebelstaub und wogende Ozeanwellen"
+        BgAnimationMode.OCEAN_WAVES -> "Rhythmische Wellenbewegungen und tiefe biolumineszente Gluten"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Langsam schwebender Sternenstaub ohne schnelle Bewegung"
+        BgAnimationMode.PULSING_AURORA -> "Sanftes meditatives Farbatmen"
+        BgAnimationMode.STATIC_ZEN -> "Ruhige, gleichmäßige Farbfläche für minimale CPU-Last und reinen Minimalismus"
+    }
+    com.example.ui.AppLanguage.SPANISH -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "Dibuja en vivo dibujo 2D, árboles de bosque oscuro, aura de lucha, haces de cine o corazones según tu ambiente"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "Nubes 2D con sombreado cel, contornos marcados y estrellas de dibujo saltarinas"
+        BgAnimationMode.FIREFLY_WOODS -> "Siluetas 2D de bosque retorcido con niebla a la deriva y luciérnagas farol"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Energía de combate anime ascendente, chispas ardientes y líneas de velocidad"
+        BgAnimationMode.CINEMATIC_LENS -> "Haces de luz anamórficos, destellos de lente y bokeh cinematográfico flotante"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Corazones 2D flotantes, cintas, destellos de varita mágica y nubes pastel"
+        BgAnimationMode.COSMIC_ORBIT -> "Estrellas titilantes, motas de nebulosa y olas ondulantes"
+        BgAnimationMode.OCEAN_WAVES -> "Ondulaciones rítmicas y resplandores bioluminiscentes profundos"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Polvo estelar flotando lento y sereno sin movimiento rápido"
+        BgAnimationMode.PULSING_AURORA -> "Respiración cromática suave y meditativa"
+        BgAnimationMode.STATIC_ZEN -> "Lienzo de degradado suave y fijo para un consumo mínimo de CPU"
+    }
+    com.example.ui.AppLanguage.FRENCH -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "Dessine en direct un dessin animé 2D, des arbres de bois sombre, une aura de combat, des faisceaux de cinéma ou des cœurs selon votre ambiance"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "Nuages 2D en cel-shading, contours marqués et étoiles cartoon bondissantes"
+        BgAnimationMode.FIREFLY_WOODS -> "Silhouettes 2D de forêt torsadée, brume dérivante et lucioles lanternes"
+        BgAnimationMode.FIGHTING_KI_AURA -> "Énergie de combat anime montante, étincelles ardentes et lignes de vitesse"
+        BgAnimationMode.CINEMATIC_LENS -> "Faisceaux anamorphiques, reflets d'objectif et bokeh de film flottant"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "Cœurs cartoon 2D flottants, rubans, étincelles de baguette magique et nuages pastel"
+        BgAnimationMode.COSMIC_ORBIT -> "Étoiles scintillantes, grains de nébuleuse et vagues ondulantes"
+        BgAnimationMode.OCEAN_WAVES -> "Ondulations rythmiques et lueurs bioluminescentes profondes"
+        BgAnimationMode.STARLIGHT_DRIFT -> "Poussière stellaire flottant lentement, sans mouvement rapide"
+        BgAnimationMode.PULSING_AURORA -> "Respiration chromatique douce et méditative"
+        BgAnimationMode.STATIC_ZEN -> "Toile en dégradé lisse et fixe pour un minimum de CPU"
+    }
+    com.example.ui.AppLanguage.JAPANESE -> when (this) {
+        BgAnimationMode.SCENE_VIBE_2D -> "選んだ雰囲気に合わせて、2Dアニメ、ダークウッドの木々、闘気、映画の光、ガーリーなハートを描きます"
+        BgAnimationMode.CARTOON_BOUNCE_2D -> "セル調のふわふわ2D雲、太い輪郭、跳ねるアニメの星"
+        BgAnimationMode.FIREFLY_WOODS -> "霧が流れる2Dのねじれた森のシルエットと、提灯のように光る蛍"
+        BgAnimationMode.FIGHTING_KI_AURA -> "立ち上るアニメの闘気、燃える火花、アクションのスピード線"
+        BgAnimationMode.CINEMATIC_LENS -> "アナモルフィックな光の筋、レンズフレア、浮かぶフィルムのボケ"
+        BgAnimationMode.GIRL_SPARKLE_HEARTS -> "浮かぶ2Dハート、リボン、魔法の杖のきらめき、パステルの雲"
+        BgAnimationMode.COSMIC_ORBIT -> "またたく星、星雲のかけら、うねる海の波"
+        BgAnimationMode.OCEAN_WAVES -> "リズミカルな波のうねりと深い生物発光の輝き"
+        BgAnimationMode.STARLIGHT_DRIFT -> "速い動きのない、ゆっくり静かに漂う星屑"
+        BgAnimationMode.PULSING_AURORA -> "穏やかで瞑想的な色彩の呼吸"
+        BgAnimationMode.STATIC_ZEN -> "CPU負荷を最小に抑える、動かない滑らかなグラデーション"
+    }
+    else -> descriptionEn
+}

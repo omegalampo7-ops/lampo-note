@@ -1835,8 +1835,8 @@ fun HomeScreen(
                         // Background Animations List
                         BgAnimationMode.values().forEach { anim ->
                             val isSelected = anim == activeAnim
-                            val title = if (currentLang == AppLanguage.ARABIC) anim.titleAr else anim.titleEn
-                            val desc = if (currentLang == AppLanguage.ARABIC) anim.descriptionAr else anim.descriptionEn
+                            val title = anim.titleFor(currentLang)
+                            val desc = anim.descriptionFor(currentLang)
 
                             Card(
                                 colors = CardDefaults.cardColors(
