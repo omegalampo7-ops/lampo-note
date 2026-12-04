@@ -201,7 +201,7 @@ fun AiNoteSuggestionBottomSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = if (com.example.ai.AiAvailability.hasModel) AppStrings.cdGeminiAi() else (if (currentLang == AppLanguage.ARABIC) "أفكار كتابة" else "Writing ideas"),
+                            contentDescription = if (com.example.ai.AiAvailability.hasModel) AppStrings.cdGeminiAi() else (AppStrings.writingIdeas()),
                             tint = BioluminescentCyan,
                             modifier = Modifier.size(24.dp)
                         )
@@ -209,7 +209,7 @@ fun AiNoteSuggestionBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiSheetTitle(currentLang) else if (currentLang == AppLanguage.ARABIC) "أفكار كتابة من التطبيق" else "Writing ideas from the app",
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiSheetTitle(currentLang) else AppStrings.writingIdeasFromApp(),
                             color = StarWhite,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -252,7 +252,7 @@ fun AiNoteSuggestionBottomSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (currentNoteTitle.isNotBlank()) currentNoteTitle else if (currentLang == AppLanguage.ARABIC) "ملاحظة بدون عنوان" else "Untitled Note",
+                            text = if (currentNoteTitle.isNotBlank()) currentNoteTitle else AppStrings.untitledNote(),
                             color = StarWhite,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -261,7 +261,7 @@ fun AiNoteSuggestionBottomSheet(
                         val snippet = if (currentNoteContent.isNotBlank()) {
                             currentNoteContent.replace("\n", " ").take(65) + if (currentNoteContent.length > 65) "..." else ""
                         } else {
-                            if (currentLang == AppLanguage.ARABIC) "لا يوجد محتوى بعد (سيتم بدء الملاحظة)" else "No content yet (will generate starter ideas)"
+                            AppStrings.noContentStarter()
                         }
                         Text(
                             text = snippet,
@@ -291,7 +291,7 @@ fun AiNoteSuggestionBottomSheet(
 
             // Mode Selector: Finish vs Expand vs Ideas vs Custom
             Text(
-                text = if (!com.example.ai.AiAvailability.hasModel) (if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يُقترح لملاحظتك؟" else "What should be suggested for this note?") else if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يقدم جمناي لملاحظتك؟" else "What should Gemini do for this note?",
+                text = if (!com.example.ai.AiAvailability.hasModel) (AppStrings.aiSuggestPrompt()) else AppStrings.aiGeminiPrompt(),
                 color = StarWhite,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -489,10 +489,10 @@ fun AiNoteSuggestionBottomSheet(
                 items(tones) { tone ->
                     val isSelected = selectedTone == tone
                     val displayTone = when (tone) {
-                        "Cosmic & Poetic" -> if (currentLang == AppLanguage.ARABIC) "كوني وشعري" else "Cosmic & Poetic"
-                        "Deep & Reflective" -> if (currentLang == AppLanguage.ARABIC) "عميق وتأملي" else "Deep & Reflective"
-                        "Clear & Concise" -> if (currentLang == AppLanguage.ARABIC) "واضح وموجز" else "Clear & Concise"
-                        "Creative Story" -> if (currentLang == AppLanguage.ARABIC) "قصصي وسردي" else "Creative Story"
+                        "Cosmic & Poetic" -> AppStrings.styleCosmicPoetic()
+                        "Deep & Reflective" -> AppStrings.styleDeepReflective()
+                        "Clear & Concise" -> AppStrings.styleClearConcise()
+                        "Creative Story" -> AppStrings.styleCreativeStory()
                         else -> tone
                     }
 
@@ -542,7 +542,7 @@ fun AiNoteSuggestionBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerating(currentLang) else if (currentLang == AppLanguage.ARABIC) "جارٍ تجهيز الأفكار..." else "Preparing ideas...",
+                        text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerating(currentLang) else AppStrings.aiPreparingIdeas(),
                         color = DeepAbyssDark,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
@@ -556,7 +556,7 @@ fun AiNoteSuggestionBottomSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerateBtn(currentLang) else if (currentLang == AppLanguage.ARABIC) "اقترح أفكاراً" else "Suggest ideas",
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerateBtn(currentLang) else AppStrings.aiSuggestIdeas(),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )

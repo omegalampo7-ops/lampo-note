@@ -162,13 +162,13 @@ private fun WritingTypePickerContent(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن تكتب؟" else "What do you want to write?",
+                    text = AppStrings.whatToWrite(),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = appTheme.textPrimaryColor
                 )
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "اختر تنسيقاً لتخصيص التخطيط، والخط، والأدوات المناسبة" else "Select a format to tailor layout, typography, and tools",
+                    text = AppStrings.selectFormatDesc(),
                     fontSize = 12.5.sp,
                     color = appTheme.textMutedColor
                 )
@@ -311,20 +311,20 @@ private fun StoryStructureConfigContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = if (currentLang == AppLanguage.ARABIC) "الرجوع لأنواع الكتابة" else "Back to writing types",
+                    contentDescription = AppStrings.backToWritingTypes(),
                     tint = appTheme.textPrimaryColor
                 )
             }
             Spacer(modifier = Modifier.width(6.dp))
             Column {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "هيكل القصة" else "Story Structure",
+                    text = AppStrings.storyStructure(),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = appTheme.textPrimaryColor
                 )
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "كيف تريد هيكلة وتنظيم قصتك؟" else "How do you want to structure your story?",
+                    text = AppStrings.structurePrompt(),
                     fontSize = 12.sp,
                     color = appTheme.textMutedColor
                 )
@@ -355,7 +355,7 @@ private fun StoryStructureConfigContent(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescription = if (currentLang == AppLanguage.ARABIC) "فصول" else "Chapters",
+                        contentDescription = AppStrings.chaptersLabel(),
                         tint = Color.White,
                         modifier = Modifier.size(26.dp)
                     )
@@ -366,7 +366,7 @@ private fun StoryStructureConfigContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "فصول" else "Chapters",
+                            text = AppStrings.chaptersLabel(),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = appTheme.textPrimaryColor
@@ -377,7 +377,7 @@ private fun StoryStructureConfigContent(
                             color = appTheme.primaryColor.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "موصى به للروايات" else "RECOMMENDED FOR NOVELS",
+                                text = AppStrings.recommendedNovels(),
                                 fontSize = 9.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = appTheme.primaryColor,
@@ -387,7 +387,7 @@ private fun StoryStructureConfigContent(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "قسم قصتك إلى فصول معنونة مع خيار 'إنهاء الفصل' وترقيم متسلسل وأدوات إدارة الفصول." else "Divide your story into titled chapters with 'Finish Chapter', sequential numbering, and chapter management tools.",
+                        text = AppStrings.chaptersDesc(),
                         fontSize = 12.5.sp,
                         color = appTheme.textMutedColor,
                         lineHeight = 17.sp
@@ -420,7 +420,7 @@ private fun StoryStructureConfigContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoStories,
-                        contentDescription = if (currentLang == AppLanguage.ARABIC) "بدون فصول" else "No Chapters",
+                        contentDescription = AppStrings.noChapters(),
                         tint = appTheme.textPrimaryColor,
                         modifier = Modifier.size(24.dp)
                     )
@@ -430,14 +430,14 @@ private fun StoryStructureConfigContent(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "بدون فصول" else "No Chapters",
+                        text = AppStrings.noChapters(),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = appTheme.textPrimaryColor
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "سرد مستمر متصل للقصص القصيرة والمقالات والخيال المستقل بدون تجزئة." else "One continuous flowing narrative for short stories, essays, and standalone fiction.",
+                        text = AppStrings.noChaptersDesc(),
                         fontSize = 12.5.sp,
                         color = appTheme.textMutedColor,
                         lineHeight = 17.sp

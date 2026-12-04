@@ -202,7 +202,7 @@ fun OfflineTranslatorSheet(
                     border = androidx.compose.foundation.BorderStroke(1.dp, appTheme.accentColor.copy(alpha = 0.35f))
                 ) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "بدون إنترنت 100%" else "100% Offline",
+                        text = AppStrings.offlineFullBadge(),
                         color = appTheme.accentColor,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -248,13 +248,13 @@ fun OfflineTranslatorSheet(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "قاموس اللغات الكامل (عربي ⇄ إنجليزي)" else "Full Bilingual Lexicon (AR ⇄ EN)",
+                                    text = AppStrings.fullLexiconTitle(),
                                     color = appTheme.textPrimaryColor,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "حمّل بالإنترنت لتتمكن من الترجمة أوفلاين للأبد" else "Download with internet to use 100% offline anytime",
+                                    text = AppStrings.lexiconDownloadDesc(),
                                     color = appTheme.textMutedColor,
                                     fontSize = 10.5.sp
                                 )
@@ -273,7 +273,7 @@ fun OfflineTranslatorSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "جاري تنزيل القاموس الكامل..." else "Downloading offline dictionary...",
+                                        text = AppStrings.downloadingDictionary(),
                                         color = appTheme.primaryColor,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Medium,
@@ -321,7 +321,7 @@ fun OfflineTranslatorSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "القاموس الكامل محمّل ومتاح بدون نت (${state.size})" else "Full Lexicon Installed & Offline Ready (${state.size})",
+                                        text = AppStrings.lexiconInstalled("${state.size}"),
                                         color = Color(0xFF4CAF50),
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
@@ -336,7 +336,7 @@ fun OfflineTranslatorSheet(
                                     onClick = {
                                         LanguagePackManager.downloadLanguagePack(context) {
                                             doTranslate()
-                                            Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تحديث القاموس بنجاح" else "Language pack updated!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, AppStrings.packUpdated(), Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                     shape = RoundedCornerShape(8.dp),
@@ -344,7 +344,7 @@ fun OfflineTranslatorSheet(
                                     border = androidx.compose.foundation.BorderStroke(1.dp, appTheme.primaryColor.copy(alpha = 0.35f))
                                 ) {
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "تحديث الحزمة" else "Update Pack",
+                                        text = AppStrings.updatePack(),
                                         color = appTheme.primaryColor,
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
@@ -360,7 +360,7 @@ fun OfflineTranslatorSheet(
                                 onClick = {
                                     LanguagePackManager.downloadLanguagePack(context) {
                                         doTranslate()
-                                        Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم تثبيت القاموس بنجاح" else "Offline Language Pack installed!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, AppStrings.packInstalled(), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = appTheme.primaryColor),
@@ -372,7 +372,7 @@ fun OfflineTranslatorSheet(
                                 Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "تحميل حزمة اللغات بدون نت (${LanguagePackManager.PACK_SIZE_MB})" else "Download Full Offline Pack (${LanguagePackManager.PACK_SIZE_MB})",
+                                    text = AppStrings.downloadFullPack("${LanguagePackManager.PACK_SIZE_MB}"),
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -400,14 +400,14 @@ fun OfflineTranslatorSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     val fromLabel = if (direction == OfflineTranslatorEngine.Direction.EN_TO_AR) {
-                        if (currentLang == AppLanguage.ARABIC) "الإنجليزية (EN)" else "English (إنجليزية)"
+                        AppStrings.englishLabel()
                     } else {
-                        if (currentLang == AppLanguage.ARABIC) "العربية (AR)" else "Arabic (عربية)"
+                        AppStrings.arabicLabel()
                     }
                     val toLabel = if (direction == OfflineTranslatorEngine.Direction.EN_TO_AR) {
-                        if (currentLang == AppLanguage.ARABIC) "العربية (AR)" else "Arabic (عربية)"
+                        AppStrings.arabicLabel()
                     } else {
-                        if (currentLang == AppLanguage.ARABIC) "الإنجليزية (EN)" else "English (إنجليزية)"
+                        AppStrings.englishLabel()
                     }
 
                     Text(
@@ -470,7 +470,7 @@ fun OfflineTranslatorSheet(
 
             // Quick Phrase Starters
             Text(
-                text = if (currentLang == AppLanguage.ARABIC) "عبارات سريعة:" else "Quick phrases:",
+                text = AppStrings.quickPhrases(),
                 color = appTheme.textMutedColor,
                 fontSize = 11.5.sp
             )
@@ -587,9 +587,9 @@ fun OfflineTranslatorSheet(
                         ) {
                             Text(
                                 text = if (direction == OfflineTranslatorEngine.Direction.EN_TO_AR) {
-                                    if (currentLang == AppLanguage.ARABIC) "الترجمة العربية" else "Arabic Translation"
+                                    AppStrings.arabicTranslation()
                                 } else {
-                                    if (currentLang == AppLanguage.ARABIC) "الترجمة الإنجليزية" else "English Translation"
+                                    AppStrings.englishTranslation()
                                 },
                                 color = appTheme.accentColor,
                                 fontSize = 11.5.sp,
@@ -626,7 +626,7 @@ fun OfflineTranslatorSheet(
                                     onClick = {
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                         clipboard?.setPrimaryClip(ClipData.newPlainText("Translation", translatedText))
-                                        Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم نسخ الترجمة" else "Translation copied!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, AppStrings.translationCopied(), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.size(32.dp)
                                 ) {
@@ -667,7 +667,7 @@ fun OfflineTranslatorSheet(
                                 Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "إدراج في الملاحظة الحالية" else "Insert into Current Note",
+                                    text = AppStrings.insertIntoNote(),
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )

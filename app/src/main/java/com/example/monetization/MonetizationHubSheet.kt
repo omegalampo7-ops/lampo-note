@@ -834,7 +834,7 @@ fun MonetizationHubSheet(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "استعادة المشتريات" else "Restore Purchases",
+                        text = AppStrings.restorePurchases(),
                         fontSize = 11.5.sp,
                         color = appTheme.textMutedColor,
                         maxLines = 1,

@@ -718,7 +718,7 @@ fun HomeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "المجلدات" else "Folders",
+                                        text = AppStrings.foldersLabel(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium
@@ -763,7 +763,7 @@ fun HomeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (currentLang == AppLanguage.ARABIC) "جميع الوسوم" else "All Tags",
+                                        text = AppStrings.allTags(),
                                         color = if (isAllSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                         fontSize = 11.5.sp,
                                         fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Normal
@@ -920,7 +920,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = if (currentLang == AppLanguage.ARABIC) "ابدأ الكتابة" else "Start Writing",
+                                    text = AppStrings.startWriting(),
                                     color = Color.White,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
@@ -1061,7 +1061,7 @@ fun HomeScreen(
                                              text = if (note.isLocked) {
                                                  AppStrings.lockedWithPin(currentLang)
                                              } else if (note.title.isBlank()) {
-                                                 if (currentLang == AppLanguage.ARABIC) "ملاحظة كتاب غير معنونة" else "Untitled Book Note"
+                                                 AppStrings.untitledBookNote()
                                              } else if (currentLang == AppLanguage.ARABIC && note.title == "The Deep Ocean of Stars") {
                                                  "محيط النجوم العميق"
                                              } else if (currentLang == AppLanguage.ARABIC && note.title == "Cosmic Vision & Ideas") {
@@ -1123,7 +1123,7 @@ fun HomeScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text(if (currentLang == AppLanguage.ARABIC) "تعديل الوسوم" else "Edit Tags", color = appTheme.textPrimaryColor) },
+                                                text = { Text(AppStrings.editTags(), color = appTheme.textPrimaryColor) },
                                                 leadingIcon = {
                                                     Icon(Icons.Default.Tag, contentDescription = null, tint = appTheme.primaryColor)
                                                 },
@@ -1133,7 +1133,7 @@ fun HomeScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text(if (currentLang == AppLanguage.ARABIC) "نقل إلى مجلد" else "Move to Folder", color = appTheme.textPrimaryColor) },
+                                                text = { Text(AppStrings.moveToFolder(), color = appTheme.textPrimaryColor) },
                                                 leadingIcon = {
                                                     Icon(Icons.Default.Folder, contentDescription = null, tint = appTheme.accentColor)
                                                 },
@@ -1152,7 +1152,7 @@ fun HomeScreen(
                                                     val md = repository.exportNoteAsMarkdown(note, noteList?.name ?: "General")
                                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                     clipboard.setPrimaryClip(ClipData.newPlainText(note.title, md))
-                                                    Toast.makeText(context, if (currentLang == AppLanguage.ARABIC) "تم نسخ Markdown إلى الحافظة" else "Copied Markdown to clipboard", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, AppStrings.markdownCopied(), Toast.LENGTH_SHORT).show()
                                                 }
                                             )
                                             if (!note.isLocked) {
@@ -1285,7 +1285,7 @@ fun HomeScreen(
                                             border = androidx.compose.foundation.BorderStroke(0.8.dp, appTheme.primaryColor.copy(alpha = 0.4f))
                                         ) {
                                             Text(
-                                                text = if (cardWritingType == WritingType.STORY && note.hasChapters) (if (currentLang == AppLanguage.ARABIC) "قصة • فصول" else "Story • Chapters") else cardWritingType.getLocalizedDisplayName(currentLang),
+                                                text = if (cardWritingType == WritingType.STORY && note.hasChapters) (AppStrings.storyChaptersTab()) else cardWritingType.getLocalizedDisplayName(currentLang),
                                                 color = appTheme.primaryColor,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.SemiBold,
@@ -1408,7 +1408,7 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = { noteToMove = null },
             containerColor = appTheme.surfaceColor,
-            title = { Text(if (currentLang == AppLanguage.ARABIC) "نقل إلى قائمة" else "Move to List", color = appTheme.textPrimaryColor, fontWeight = FontWeight.Bold) },
+            title = { Text(AppStrings.moveToListAction(), color = appTheme.textPrimaryColor, fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     lists.forEach { l ->
@@ -1621,7 +1621,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "الأجواء والثيمات الكرتونية 2D" else "2D Cartoon Themes & Vibes",
+                            text = AppStrings.cartoonThemesTitle(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
@@ -1629,10 +1629,7 @@ fun HomeScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC)
-                                "DarkWood • Fighting • Cinematic • Girl • 2D Cartoon (${AppTheme.values().size} ثيم)"
-                            else
-                                "DarkWood • Fighting • Cinematic • Girl • 2D Cartoon (${AppTheme.values().size} Vibes)",
+                            text = AppStrings.themeVibesList("${AppTheme.values().size}"),
                             color = appTheme.textMutedColor,
                             fontSize = 11.sp
                         )
@@ -1663,7 +1660,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "الأجواء (${AppTheme.values().size})" else "Vibes (${AppTheme.values().size})",
+                                text = AppStrings.vibesCount("${AppTheme.values().size}"),
                                 color = if (selectedTab == 0) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 13.sp,
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
@@ -2438,7 +2435,7 @@ fun HomeScreen(
                     val targetListId = if (selectedListId > 0L) selectedListId else 1L
                     val newNoteId = repository.insertOrUpdateNote(
                         NoteEntity(
-                            title = if (currentLang == AppLanguage.ARABIC) "ملاحظة مترجمة" else "Translated Note",
+                            title = AppStrings.translatedNote(),
                             content = translatedText,
                             listId = targetListId,
                             createdAt = System.currentTimeMillis(),
@@ -2821,7 +2818,7 @@ fun MusicCategoryCard(
                             }
                         }
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "${tracks.size} مسارات • سنثسايزر تأملي" else "${tracks.size} tracks • Ambient Synthesizer",
+                            text = AppStrings.tracksCount("${tracks.size}"),
                             color = appTheme.textMutedColor,
                             fontSize = 11.5.sp,
                             maxLines = 1,

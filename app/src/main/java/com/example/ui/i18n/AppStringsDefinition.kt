@@ -486,4 +486,239 @@ interface AppStringsDefinition {
     fun closeToolsCd(): String
     fun offlineTranslatorTitle(): String
     fun offlineTranslatorSubtitle(): String
+
+    // i18n audit batch (inline pairs)
+    fun restorePurchases(): String
+    fun allPlaylists(count: String): String
+    fun writingIdeas(): String
+    fun writingIdeasFromApp(): String
+    fun untitledNote(): String
+    fun noContentStarter(): String
+    fun aiSuggestPrompt(): String
+    fun aiGeminiPrompt(): String
+    fun styleCosmicPoetic(): String
+    fun styleDeepReflective(): String
+    fun styleClearConcise(): String
+    fun styleCreativeStory(): String
+    fun aiPreparingIdeas(): String
+    fun aiSuggestIdeas(): String
+    fun syncBackupTitle(): String
+    fun syncRealtimeActive(): String
+    fun offlineAccessGuaranteed(): String
+    fun exportOptions(): String
+    fun backupCopiedFull(): String
+    fun backupCopied(): String
+    fun importBackup(): String
+    fun pasteBackupHint(): String
+    fun backupImported(): String
+    fun dataImported(): String
+    fun backupParseFailed(): String
+    fun styleCosmicScifi(): String
+    fun styleDeepOcean(): String
+    fun styleCreativeIdeas(): String
+    fun styleMidnightPeace(): String
+    fun stylePhilosophy(): String
+    fun styleFocusFlow(): String
+    fun createOrganisedList(): String
+    fun editListTitle(): String
+    fun listNameLabel(): String
+    fun listNameExample(): String
+    fun accentColor(): String
+    fun listNameRequired(): String
+    fun manageFoldersTitle(): String
+    fun manageFoldersSubtitle(): String
+    fun notesCountLabel(noteCount: String): String
+    fun createNewFolder(): String
+    fun deleteFolder(): String
+    fun deleteFolderConfirm(name: String): String
+    fun offlineFullBadge(): String
+    fun fullLexiconTitle(): String
+    fun lexiconDownloadDesc(): String
+    fun downloadingDictionary(): String
+    fun lexiconInstalled(size: String): String
+    fun packUpdated(): String
+    fun updatePack(): String
+    fun packInstalled(): String
+    fun downloadFullPack(sizeMb: String): String
+    fun englishLabel(): String
+    fun arabicLabel(): String
+    fun quickPhrases(): String
+    fun arabicTranslation(): String
+    fun englishTranslation(): String
+    fun translationCopied(): String
+    fun insertIntoNote(): String
+    fun pomodoroTitle(): String
+    fun pomodoroSubtitle(): String
+    fun focusingOn(): String
+    fun sprintOf(cycle: String): String
+    fun readyToStart(): String
+    fun flowActive(): String
+    fun pausedLabel(): String
+    fun sessionCompleted(): String
+    fun wordsWritten(wordsAdded: String): String
+    fun pauseFlow(): String
+    fun resumeLabel(): String
+    fun startFocus(): String
+    fun nextSession(): String
+    fun ambientSyncTitle(): String
+    fun ambientSyncDesc(): String
+    fun curatedSoundscapes(): String
+    fun tagPickerTitle(): String
+    fun tagPickerDesc(): String
+    fun assignedToNote(): String
+    fun noTagsAssigned(): String
+    fun availableTags(): String
+    fun noTagsInLibrary(): String
+    fun createNewTag(): String
+    fun tagExampleHint(): String
+    fun tagNameRequired(): String
+    fun tagAccentColor(): String
+    fun saveApplyTags(): String
+    fun storyChaptersTitle(): String
+    fun chaptersInManuscript(count: String): String
+    fun newChapterAdded(): String
+    fun addChapter(): String
+    fun chapterPrefix(): String
+    fun activeLabel(): String
+    fun wordsLabel(): String
+    fun completedLabel(): String
+    fun draftLabel(): String
+    fun pomodoroToolsTitle(): String
+    fun pomodoroToolsDesc(): String
+    fun flowActiveFocus(): String
+    fun pauseLabel(): String
+    fun startLabel(): String
+    fun restartLabel(): String
+    fun expandLabel(): String
+    fun ambientSyncTitleShort(): String
+    fun vaultLocked(): String
+    fun publicPage(): String
+    fun requiresPin(): String
+    fun unlockedLabel(): String
+    fun moodTag(): String
+    fun notebookCollection(): String
+    fun noteTags(): String
+    fun editTags(): String
+    fun noTagsLinked(): String
+    fun readerPublishingTitle(): String
+    fun readerPublishingDesc(): String
+    fun openBookReader(): String
+    fun shareText(): String
+    fun pageImage(): String
+    fun generateStoryVideo(): String
+    fun storyVideoDesc(): String
+    fun storyVideoTitle(): String
+    fun storyVideoSubtitle(): String
+    fun videoStudioTitle(): String
+    fun videoStudioDesc(): String
+    fun untitledStory(): String
+    fun calmPageDesc(): String
+    fun generatePreviewNow(): String
+    fun whatToWrite(): String
+    fun selectFormatDesc(): String
+    fun backToWritingTypes(): String
+    fun storyStructure(): String
+    fun structurePrompt(): String
+    fun chaptersLabel(): String
+    fun recommendedNovels(): String
+    fun chaptersDesc(): String
+    fun noChapters(): String
+    fun noChaptersDesc(): String
+    fun foldersLabel(): String
+    fun allTags(): String
+    fun startWriting(): String
+    fun untitledBookNote(): String
+    fun moveToFolder(): String
+    fun markdownCopied(): String
+    fun storyChaptersTab(): String
+    fun moveToListAction(): String
+    fun cartoonThemesTitle(): String
+    fun themeVibesList(count: String): String
+    fun vibesCount(count: String): String
+    fun translatedNote(): String
+    fun tracksCount(count: String): String
+    fun saveAndBack(): String
+    fun readerLabel(): String
+    fun wordCountSuffix(wordCount: String): String
+    fun listenLabel(): String
+    fun exitLabel(): String
+    fun savingLabel(): String
+    fun savedLabel(): String
+    fun retrySave(): String
+    fun autoLabel(): String
+    fun readerModeEnabled(): String
+    fun readLabel(): String
+    fun translateLabel(): String
+    fun focusLabel(): String
+    fun toolsLabel(): String
+    fun storyTitleHint(): String
+    fun poemTitleHint(): String
+    fun conversationTitleHint(): String
+    fun scriptTitleHint(): String
+    fun planTitleHint(): String
+    fun ideaTitleHint(): String
+    fun journalTitleHint(): String
+    fun tagLabel(): String
+    fun poeticStanzas(): String
+    fun speakerLabel(): String
+    fun convertedToStory(): String
+    fun chapterLabel(): String
+    fun writingLabel(): String
+    fun chapterOnePlaceholder(): String
+    fun poemPlaceholder(): String
+    fun dialoguePlaceholder(): String
+    fun scenePlaceholder(): String
+    fun planPlaceholder(): String
+    fun ideaPlaceholder(): String
+    fun journalPlaceholder(): String
+    fun finishChapterNext(number: String): String
+    fun translationInserted(): String
+    fun untitledCosmicNote(): String
+    fun quietThoughtDefault(): String
+    fun calmPageStoryDesc(): String
+    fun premiumFreeInAdBuild(): String
+    fun unlockTitle(title: String): String
+    fun watchAdToUnlock(hours: String): String
+    fun loadingAd(): String
+    fun adLoadFailed(): String
+    fun adShowFailed(): String
+    fun adNotReady(): String
+    fun unlockedForHours(hours: String): String
+    fun adNotFinishedNothing(): String
+    fun watchAnAd(): String
+    fun noThanks(): String
+    fun stickerImageReadFailed(): String
+    fun drawSomethingFirst(): String
+    fun drawingSaveFailed(): String
+    fun createStickerTitle(): String
+    fun stickerTextEmoji(): String
+    fun stickerPhoto(): String
+    fun stickerDraw(): String
+    fun stickerTypeHint(): String
+    fun stickerPickOne(): String
+    fun stickerPhotoDesc(): String
+    fun stickerChoosePhoto(): String
+    fun stickerClear(): String
+    fun stickerDrawHint(): String
+    fun stickerTypeFirst(): String
+    fun addSticker(): String
+    fun dragHandle(): String
+    fun videoGenTitle(): String
+    fun videoGenSubtitle(): String
+    fun videoPreview(): String
+    fun replayLabel(): String
+    fun playLabel(): String
+    fun aspectRatioLabel(): String
+    fun animationStyleLabel(): String
+    fun styleTypewriter(): String
+    fun styleCinematicScroll(): String
+    fun styleCosmicGlow(): String
+    fun ambientMusicIncluded(): String
+    fun noMusic(): String
+    fun renderingVideo(): String
+    fun videoSavedAt(path: String): String
+    fun shareStoryVideo(): String
+    fun videoSavedToMovies(): String
+    fun videoExportFailedPrefix(): String
+    fun exportShareStoryVideo(): String
 }

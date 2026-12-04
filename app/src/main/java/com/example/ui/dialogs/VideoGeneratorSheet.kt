@@ -1,5 +1,7 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
@@ -171,7 +173,7 @@ fun VideoGeneratorSheet(
         dragHandle = {
             BottomSheetDefaults.DragHandle(
                 modifier = Modifier.semantics {
-                    contentDescription = if (isArabic) "مقبض السحب" else "Drag handle"
+                    contentDescription = AppStrings.dragHandle()
                 }
             )
         },
@@ -204,17 +206,17 @@ fun VideoGeneratorSheet(
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = if (isArabic) "توليد فيديو القصة" else "Story Video Generator",
+                            text = AppStrings.videoGenTitle(),
                             color = appTheme.textPrimaryColor, fontSize = 17.sp, fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (isArabic) "عرض متحرك وسينمائي لما كتبته" else "Animated video of what you wrote",
+                            text = AppStrings.videoGenSubtitle(),
                             color = appTheme.textMutedColor, fontSize = 11.5.sp
                         )
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Close, if (isArabic) "إغلاق" else "Close", tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, AppStrings.close(), tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -244,7 +246,7 @@ fun VideoGeneratorSheet(
                         if (current != null) {
                             Image(
                                 bitmap = current.asImageBitmap(),
-                                contentDescription = if (isArabic) "معاينة الفيديو" else "Video preview",
+                                contentDescription = AppStrings.videoPreview(),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize().testTag("img_video_frame")
                             )
@@ -319,7 +321,7 @@ fun VideoGeneratorSheet(
                                     onClick = { progress = 0f; isPlaying = true },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Replay, if (isArabic) "إعادة التشغيل" else "Replay", tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Replay, AppStrings.replayLabel(), tint = Color.White, modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
                                     onClick = {
@@ -334,7 +336,7 @@ fun VideoGeneratorSheet(
                                 ) {
                                     Icon(
                                         if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                        if (isPlaying) (if (isArabic) "إيقاف مؤقت" else "Pause") else (if (isArabic) "تشغيل" else "Play"),
+                                        if (isPlaying) (AppStrings.pauseLabel()) else (AppStrings.playLabel()),
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -368,7 +370,7 @@ fun VideoGeneratorSheet(
             Spacer(Modifier.height(14.dp))
 
             Text(
-                text = if (isArabic) "أبعاد الفيديو (حجم الشاشة):" else "Aspect Ratio (Screen Format):",
+                text = AppStrings.aspectRatioLabel(),
                 color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(6.dp))
@@ -397,7 +399,7 @@ fun VideoGeneratorSheet(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = if (isArabic) "أسلوب التحريك والعرض:" else "Animation & Visual Style:",
+                text = AppStrings.animationStyleLabel(),
                 color = appTheme.textPrimaryColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(6.dp))
@@ -405,9 +407,9 @@ fun VideoGeneratorSheet(
                 StoryVideoStyle.values().forEach { style ->
                     val selected = selectedStyle == style
                     val label = when (style) {
-                        StoryVideoStyle.TYPEWRITER -> if (isArabic) "آلة كاتبة" else "Typewriter"
-                        StoryVideoStyle.CINEMATIC_SCROLL -> if (isArabic) "تمرير سينمائي" else "Cinematic Scroll"
-                        StoryVideoStyle.COSMIC_GLOW -> if (isArabic) "توهج كوني" else "Cosmic Glow"
+                        StoryVideoStyle.TYPEWRITER -> AppStrings.styleTypewriter()
+                        StoryVideoStyle.CINEMATIC_SCROLL -> AppStrings.styleCinematicScroll()
+                        StoryVideoStyle.COSMIC_GLOW -> AppStrings.styleCosmicGlow()
                     }
                     Surface(
                         onClick = { selectedStyle = style; progress = 0f; isPlaying = true },
@@ -453,9 +455,9 @@ fun VideoGeneratorSheet(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = if (withMusic) {
-                            if (isArabic) "موسيقى هادئة مع الفيديو" else "Ambient music included"
+                            AppStrings.ambientMusicIncluded()
                         } else {
-                            if (isArabic) "بدون موسيقى" else "No music"
+                            AppStrings.noMusic()
                         },
                         color = if (withMusic) appTheme.accentColor else appTheme.textPrimaryColor,
                         fontSize = 12.sp,
@@ -479,7 +481,7 @@ fun VideoGeneratorSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isArabic) "جاري تصدير الفيديو وبناء المشاهد..." else "Rendering video...",
+                                text = AppStrings.renderingVideo(),
                                 color = appTheme.primaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -501,7 +503,7 @@ fun VideoGeneratorSheet(
 
             lastExportPath?.let { path ->
                 Text(
-                    text = if (isArabic) "تم حفظ الفيديو: $path" else "Saved video: $path",
+                    text = AppStrings.videoSavedAt("$path"),
                     color = appTheme.textMutedColor, fontSize = 10.5.sp,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                 )
@@ -547,12 +549,12 @@ fun VideoGeneratorSheet(
                             context.startActivity(
                                 Intent.createChooser(
                                     share,
-                                    if (isArabic) "مشاركة فيديو القصة" else "Share story video"
+                                    AppStrings.shareStoryVideo()
                                 )
                             )
                             Toast.makeText(
                                 context,
-                                if (isArabic) "تم إنشاء الفيديو وحفظه في مجلد الأفلام" else "Video created and saved to Movies",
+                                AppStrings.videoSavedToMovies(),
                                 Toast.LENGTH_LONG
                             ).show()
                         } catch (c: CancellationException) {
@@ -562,7 +564,7 @@ fun VideoGeneratorSheet(
                             isExporting = false
                             Toast.makeText(
                                 context,
-                                (if (isArabic) "تعذّر تصدير الفيديو: " else "Video export failed: ") + (t.message ?: t.javaClass.simpleName),
+                                (AppStrings.videoExportFailedPrefix()) + (t.message ?: t.javaClass.simpleName),
                                 Toast.LENGTH_LONG
                             ).show()
                         }
@@ -575,7 +577,7 @@ fun VideoGeneratorSheet(
                 Icon(Icons.Default.Share, null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (isArabic) "تصدير ومشاركة فيديو القصة" else "Export & Share Story Video",
+                    text = AppStrings.exportShareStoryVideo(),
                     color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold
                 )
             }

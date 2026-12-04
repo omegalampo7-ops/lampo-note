@@ -1,5 +1,7 @@
 package com.example.media
 
+import com.example.ui.AppStrings
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -42,12 +44,11 @@ data class StoryVideoSpec(
     val withMusic: Boolean
 ) {
     val displayTitle: String
-        get() = title.ifBlank { if (isArabic) "ملاحظة جديدة" else "Untitled Story" }
+        get() = title.ifBlank { AppStrings.untitledStory() }
 
     val displayContent: String
         get() = content.ifBlank {
-            if (isArabic) "صفحة هادئة تروي أفكاراً عميقة وتأملات خيالية في أعماق الفضاء والمحيط."
-            else "A calm page holding deep thoughts and quiet imagination, drifting between the ocean and the stars."
+            AppStrings.calmPageStoryDesc()
         }
 }
 

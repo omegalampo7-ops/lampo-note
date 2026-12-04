@@ -1,5 +1,7 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
+
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -112,7 +114,7 @@ private fun CreateStickerDialogContent(
             if (def != null) {
                 onCreate(def)
             } else {
-                error = if (isArabic) "تعذّر قراءة الصورة" else "Could not read that image"
+                error = AppStrings.stickerImageReadFailed()
             }
         }
     }
@@ -120,7 +122,7 @@ private fun CreateStickerDialogContent(
     fun commitDrawing() {
         val all = strokes.toMutableList().also { if (currentStroke.isNotEmpty()) it.add(currentStroke) }
         if (all.isEmpty()) {
-            error = if (isArabic) "ارسم شيئاً أولاً" else "Draw something first"
+            error = AppStrings.drawSomethingFirst()
             return
         }
         val size = 512
@@ -148,7 +150,7 @@ private fun CreateStickerDialogContent(
         if (def != null) {
             onCreate(def)
         } else {
-            error = if (isArabic) "تعذّر حفظ الرسم" else "Could not save the drawing"
+            error = AppStrings.drawingSaveFailed()
         }
     }
 
@@ -157,7 +159,7 @@ private fun CreateStickerDialogContent(
         containerColor = theme.surfaceColor,
         title = {
             Text(
-                if (isArabic) "أنشئ ملصقاً" else "Create a sticker",
+                AppStrings.createStickerTitle(),
                 color = theme.textPrimaryColor,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp
@@ -167,9 +169,9 @@ private fun CreateStickerDialogContent(
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
-                        Triple(StickerMode.TEXT, if (isArabic) "نص أو إيموجي" else "Text / emoji", "✨"),
-                        Triple(StickerMode.PHOTO, if (isArabic) "صورة" else "Photo", "🖼️"),
-                        Triple(StickerMode.DRAW, if (isArabic) "رسم" else "Draw", "✏️")
+                        Triple(StickerMode.TEXT, AppStrings.stickerTextEmoji(), "✨"),
+                        Triple(StickerMode.PHOTO, AppStrings.stickerPhoto(), "🖼️"),
+                        Triple(StickerMode.DRAW, AppStrings.stickerDraw(), "✏️")
                     ).forEach { (m, label, icon) ->
                         val selected = mode == m
                         Surface(
@@ -198,7 +200,7 @@ private fun CreateStickerDialogContent(
                             onValueChange = { text = it.take(24); error = null },
                             placeholder = {
                                 Text(
-                                    if (isArabic) "اكتب كلمة أو إيموجي" else "Type a word or an emoji",
+                                    AppStrings.stickerTypeHint(),
                                     fontSize = 13.sp
                                 )
                             },
@@ -207,7 +209,7 @@ private fun CreateStickerDialogContent(
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            if (isArabic) "أو اختر سريعاً:" else "Or pick one:",
+                            AppStrings.stickerPickOne(),
                             color = theme.textMutedColor, fontSize = 11.5.sp
                         )
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -228,7 +230,7 @@ private fun CreateStickerDialogContent(
 
                     StickerMode.PHOTO -> {
                         Text(
-                            if (isArabic) "اختر صورة من المعرض لتصبح ملصقاً على الصفحة." else "Pick a photo from your gallery and it becomes a sticker on the page.",
+                            AppStrings.stickerPhotoDesc(),
                             color = theme.textMutedColor, fontSize = 12.sp
                         )
                         Spacer(Modifier.height(10.dp))
@@ -240,7 +242,7 @@ private fun CreateStickerDialogContent(
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = theme.primaryColor)
                         ) {
-                            Text(if (isArabic) "اختر صورة" else "Choose photo")
+                            Text(AppStrings.stickerChoosePhoto())
                         }
                     }
 
@@ -285,10 +287,10 @@ private fun CreateStickerDialogContent(
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             TextButton(onClick = { strokes.clear(); currentStroke = emptyList() }) {
-                                Text(if (isArabic) "مسح" else "Clear", color = theme.textMutedColor)
+                                Text(AppStrings.stickerClear(), color = theme.textMutedColor)
                             }
                             Text(
-                                if (isArabic) "ارسم بإصبعك" else "Draw with your finger",
+                                AppStrings.stickerDrawHint(),
                                 color = theme.textMutedColor, fontSize = 11.5.sp
                             )
                         }
@@ -310,7 +312,7 @@ private fun CreateStickerDialogContent(
                             if (def != null) {
                                 onCreate(def)
                             } else {
-                                error = if (isArabic) "اكتب شيئاً أولاً" else "Type something first"
+                                error = AppStrings.stickerTypeFirst()
                             }
                         } else {
                             commitDrawing()
@@ -318,13 +320,13 @@ private fun CreateStickerDialogContent(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = theme.accentColor)
                 ) {
-                    Text(if (isArabic) "أضف الملصق" else "Add sticker", color = Color.White)
+                    Text(AppStrings.addSticker(), color = Color.White)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(if (isArabic) "إلغاء" else "Cancel", color = theme.textMutedColor)
+                Text(AppStrings.cancel(), color = theme.textMutedColor)
             }
         }
     )
