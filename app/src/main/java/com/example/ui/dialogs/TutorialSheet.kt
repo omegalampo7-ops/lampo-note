@@ -227,7 +227,8 @@ fun tutorialGuideDesc(lang: AppLanguage): String = when (lang) {
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TutorialSheet(
-    onClose: () -> Unit
+    onFinished: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     val lang = LocalAppLanguage.current
     val appTheme = LocalAppTheme.current
@@ -243,7 +244,7 @@ fun TutorialSheet(
     val lastPage = strings.titles.size - 1
 
     Dialog(
-        onDismissRequest = onClose,
+        onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
@@ -271,7 +272,7 @@ fun TutorialSheet(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
-                        onClick = onClose,
+                        onClick = onFinished,
                         modifier = Modifier.testTag("btn_tutorial_skip")
                     ) {
                         Text(strings.skip, color = appTheme.textMutedColor, fontSize = 13.sp)
@@ -342,7 +343,7 @@ fun TutorialSheet(
                     }
 
                     Button(
-                        onClick = { if (page < lastPage) page += 1 else onClose() },
+                        onClick = { if (page < lastPage) page += 1 else onFinished() },
                         colors = ButtonDefaults.buttonColors(containerColor = appTheme.primaryColor),
                         modifier = Modifier.testTag("btn_tutorial_next")
                     ) {

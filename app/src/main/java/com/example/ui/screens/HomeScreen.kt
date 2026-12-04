@@ -2099,10 +2099,13 @@ fun HomeScreen(
     // First-launch / reopenable app guide
     if (showTutorial) {
         TutorialSheet(
-            onClose = {
+            onFinished = {
                 TutorialState.markSeen(context)
                 showTutorial = false
-            }
+            },
+            // A rotation destroys the dialog window and fires dismiss; that is
+            // not the user skipping, so the guide reappears on the next launch.
+            onDismiss = { showTutorial = false }
         )
     }
 

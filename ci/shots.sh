@@ -99,6 +99,9 @@ tapText() { tapImpl "$1" inexact "${2:-3}"; }
 # below the fold when another seed is newer.
 tapTextScroll() {
   local needle="$1" tries="${2:-6}" i
+  # Start from the top of the list (newest first), then walk downward.
+  $ADB shell input swipe 540 600 540 1800 300; sleep 1
+  $ADB shell input swipe 540 600 540 1800 300; sleep 1
   for i in $(seq 1 "$tries"); do
     if tapImpl "$needle" inexact 1; then return 0; fi
     $ADB shell input swipe 540 1400 540 700 400; sleep 2
@@ -286,8 +289,7 @@ try:
 except Exception:
     pass
 with open('/tmp/shots/tour.log', 'a') as f:
-    f.write("CHECK-ID-GONE %s: %s
-" % (label, 'STILL-PRESENT' if present else 'GONE'))
+    f.write("CHECK-ID-GONE %s: %s\n" % (label, 'STILL-PRESENT' if present else 'GONE'))
 PYZ
 }
 
@@ -372,10 +374,12 @@ prove_tutorial_reopen() {
   $ADB shell settings put system accelerometer_rotation 0
   $ADB shell settings put system user_rotation 1
   sleep 3
+  checkId "tutorial-rotate-overlay" "tutorial_overlay"
   check "tutorial-rotate-en" "Welcome to Lampo Note"
   snap "tutorial-rotated"
   $ADB shell settings put system user_rotation 0
   sleep 2
+  checkId "tutorial-rotate-back" "tutorial_overlay"
   tapIdRetry "btn_tutorial_skip"
   checkIdGone "tutorial-closed-reopen" "tutorial_overlay"
 }
