@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -102,7 +103,7 @@ fun BackupExportDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.CloudDone,
-                                contentDescription = "Sync status",
+                                contentDescription = AppStrings.cdSync(),
                                 tint = OceanTeal,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -118,7 +119,7 @@ fun BackupExportDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.WifiOff,
-                                contentDescription = "Offline ready",
+                                contentDescription = AppStrings.cdOfflineReady(),
                                 tint = StardustMuted,
                                 modifier = Modifier.size(14.dp)
                             )
@@ -161,7 +162,7 @@ fun BackupExportDialog(
                         .testTag("btn_export_json_backup")
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Download, contentDescription = "Export JSON")
+                        Icon(Icons.Default.Download, contentDescription = AppStrings.cdExportJson())
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "تصدير الكل (نسخ نسخة JSON الاحتياطية)" else "Export All (Copy JSON Backup)",
@@ -229,7 +230,7 @@ fun BackupExportDialog(
                         .testTag("btn_confirm_import")
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Upload, contentDescription = "Import JSON")
+                        Icon(Icons.Default.Upload, contentDescription = AppStrings.cdImportJson())
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (currentLang == AppLanguage.ARABIC) "استعادة من النسخة الملصوقة" else "Restore from Pasted Backup",

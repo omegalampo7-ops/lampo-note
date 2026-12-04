@@ -139,7 +139,7 @@ fun CosmicMuseSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = "Cosmic Muse",
+                        contentDescription = AppStrings.cdCosmicMuse(),
                         tint = BioluminescentCyan,
                         modifier = Modifier.size(22.dp)
                     )
@@ -233,7 +233,7 @@ fun CosmicMuseSheet(
                         )
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "New suggestion",
+                            contentDescription = AppStrings.cdNewSuggestion(),
                             tint = StardustMuted,
                             modifier = Modifier
                                 .size(20.dp)
@@ -268,7 +268,7 @@ fun CosmicMuseSheet(
                         Row(verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = Icons.Default.FormatQuote,
-                                contentDescription = "Quote",
+                                contentDescription = AppStrings.cdQuote(),
                                 tint = SolarGold,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -463,7 +463,7 @@ fun CosmicMuseSheet(
                             )
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Suggest another",
+                                contentDescription = AppStrings.cdSuggestAnother(),
                                 tint = StardustMuted,
                                 modifier = Modifier
                                     .size(18.dp)

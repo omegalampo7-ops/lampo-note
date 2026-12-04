@@ -493,7 +493,7 @@ fun WriterToolsSheet(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Edit,
-                                                    contentDescription = "Rename chapter",
+                                                    contentDescription = AppStrings.cdRenameChapter(),
                                                     tint = appTheme.textMutedColor,
                                                     modifier = Modifier.size(15.dp)
                                                 )
@@ -508,7 +508,7 @@ fun WriterToolsSheet(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Default.Delete,
-                                                        contentDescription = "Delete chapter",
+                                                        contentDescription = AppStrings.cdDeleteChapter(),
                                                         tint = Color(0xFFFF6B6B),
                                                         modifier = Modifier.size(15.dp)
                                                     )
@@ -610,14 +610,14 @@ fun WriterToolsSheet(
                                                 if (isCurrent) {
                                                     Icon(
                                                         imageVector = Icons.Default.Check,
-                                                        contentDescription = "Selected",
+                                                        contentDescription = AppStrings.cdSelected(),
                                                         tint = appTheme.primaryColor,
                                                         modifier = Modifier.size(16.dp)
                                                     )
                                                 } else if (BookPageThemeId.isPremiumTheme(themeItem.id) && !paperThemesUnlocked) {
                                                     Icon(
                                                         imageVector = Icons.Default.Lock,
-                                                        contentDescription = "Premium theme",
+                                                        contentDescription = AppStrings.cdPremium(),
                                                         tint = appTheme.textMutedColor,
                                                         modifier = Modifier.size(14.dp)
                                                     )
@@ -962,7 +962,7 @@ fun WriterToolsSheet(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Refresh,
-                                            contentDescription = "Reset",
+                                            contentDescription = AppStrings.cdReset(),
                                             tint = appTheme.textMutedColor,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1178,7 +1178,7 @@ fun WriterToolsSheet(
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Icon(
                                                 imageVector = Icons.Default.Lock,
-                                                contentDescription = "Premium pack",
+                                                contentDescription = AppStrings.cdPremium(),
                                                 tint = appTheme.textMutedColor,
                                                 modifier = Modifier.size(10.dp)
                                             )

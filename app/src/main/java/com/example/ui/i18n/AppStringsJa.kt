@@ -432,4 +432,22 @@ object AppStringsJa : AppStringsDefinition {
 
     override fun noteDeletedMsg() = "ノートを削除しました"
     override fun undoLabel() = "元に戻す"
+
+
+    override fun cdToggleTimer() = "タイマーの切り替え"
+    override fun cdResetTimer() = "タイマーをリセット"
+    override fun cdSkipStage() = "ステージをスキップ"
+    override fun cdToggleAudio() = "音声の切り替え"
+    override fun cdReset() = "リセット"
+    override fun cdRemoveTag() = "タグを削除"
+    override fun cdDeleteTagFromDatabase() = "データベースからタグを削除"
+    override fun cdSwapLanguages() = "言語を入れ替え"
+    override fun cdClear() = "クリア"
+    override fun cdPaste() = "貼り付け"
+    override fun cdPronounce() = "発音"
+    override fun cdCopyTranslation() = "翻訳をコピー"
+    override fun cdEditFolder() = "フォルダを編集"
+    override fun cdDeleteFolder() = "フォルダを削除"
+    override fun cdChangeFolder() = "フォルダを変更"
+    override fun cdAddTag() = "タグを追加"
 }

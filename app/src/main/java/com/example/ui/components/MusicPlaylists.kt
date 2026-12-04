@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.AppStrings
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -507,7 +508,7 @@ private fun MusicPlaylistCard(playlist: MusicPlaylistUi, locked: Boolean = false
             if (locked) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "Premium playlist",
+                    contentDescription = AppStrings.cdPremium(),
                     tint = appTheme.textMutedColor,
                     modifier = Modifier.size(12.dp)
                 )

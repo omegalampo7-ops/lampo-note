@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -444,7 +445,7 @@ fun OfflineTranslatorSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Default.SwapHoriz,
-                            contentDescription = "Swap Languages",
+                            contentDescription = AppStrings.cdSwapLanguages(),
                             tint = appTheme.primaryColor,
                             modifier = Modifier.size(20.dp)
                         )
@@ -527,7 +528,7 @@ fun OfflineTranslatorSheet(
                                 inputText = ""
                                 translatedText = ""
                             }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear", tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Clear, contentDescription = AppStrings.cdClear(), tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
                             }
                         }
                         IconButton(onClick = {
@@ -539,7 +540,7 @@ fun OfflineTranslatorSheet(
                                 doTranslate(pasteText)
                             }
                         }) {
-                            Icon(Icons.Default.ContentPaste, contentDescription = "Paste", tint = appTheme.primaryColor, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.ContentPaste, contentDescription = AppStrings.cdPaste(), tint = appTheme.primaryColor, modifier = Modifier.size(18.dp))
                         }
                     }
                 },
@@ -614,7 +615,7 @@ fun OfflineTranslatorSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                                        contentDescription = "Pronounce",
+                                        contentDescription = AppStrings.cdPronounce(),
                                         tint = appTheme.primaryColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -631,7 +632,7 @@ fun OfflineTranslatorSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = "Copy Translation",
+                                        contentDescription = AppStrings.cdCopyTranslation(),
                                         tint = appTheme.accentColor,
                                         modifier = Modifier.size(18.dp)
                                     )

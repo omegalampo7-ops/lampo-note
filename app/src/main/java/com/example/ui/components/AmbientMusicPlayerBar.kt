@@ -469,7 +469,7 @@ fun AmbientMusicPlayerBar(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
+                            contentDescription = AppStrings.cdPlayPause(),
                             tint = if (isPlaying) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor
                         )
                     }
@@ -660,7 +660,7 @@ fun AmbientMusicPlayerBar(
                         if (isSelected && isPlaying) {
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
-                                contentDescription = "Active Track",
+                                contentDescription = AppStrings.cdActiveTrack(),
                                 tint = appTheme.primaryColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -687,7 +687,7 @@ fun AmbientMusicPlayerBar(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Icon(
                                 imageVector = Icons.Default.Bolt,
-                                contentDescription = "Speaker Boost",
+                                contentDescription = AppStrings.cdSpeakerBoost(),
                                 tint = if (boostEnabled) appTheme.accentColor else appTheme.textMutedColor,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -730,7 +730,7 @@ fun AmbientMusicPlayerBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = "Volume",
+                        contentDescription = AppStrings.cdVolume(),
                         tint = appTheme.primaryColor,
                         modifier = Modifier.size(20.dp)
                     )
