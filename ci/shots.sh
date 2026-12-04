@@ -285,7 +285,7 @@ if [ "$SWEEP_ON" = "1" ]; then
   SWEEP_MODE="${SWEEP_MODE:-full}"
   SWEEP_BUDGET="${SWEEP_BUDGET:-100000}"
   SHARD_INDEX="${SHARD_INDEX:-$((${GITHUB_RUN_ID:-0} % 4))}" SHARD_COUNT="${SHARD_COUNT:-4}" \
-    timeout 900 python3 /tmp/sweep-run.py "$SWEEP_MODE" "$SWEEP_BUDGET" >> $OUT/sweep-stdout.log 2>&1
+    timeout 1500 python3 /tmp/sweep-run.py "$SWEEP_MODE" "$SWEEP_BUDGET" >> $OUT/sweep-stdout.log 2>&1
   echo "SWEEP exit=$?" >> $OUT/tour.log
 fi
 $ADB logcat -d -b crash > $OUT/crash.log 2>&1

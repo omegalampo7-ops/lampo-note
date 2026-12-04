@@ -61,7 +61,7 @@ def nodes(root):
         b = [int(v) for v in re.findall(r'\d+', n.get('bounds', '0,0,0,0'))]
         if len(b) != 4 or b[2] <= b[0] or b[3] <= b[1]:
             continue
-        out.append(dict(pkg=n.get('package', ''), text=n.get('text', ''), desc=n.get('content-desc', ''),
+        out.append(dict(pkg=n.get('package', ''), rid=n.get('resource-id', ''), text=n.get('text', ''), desc=n.get('content-desc', ''),
                         cls=n.get('class', ''), click=n.get('clickable') == 'true',
                         scroll=n.get('scrollable') == 'true', edit='EditText' in n.get('class', ''),
                         b=b, cx=(b[0] + b[2]) // 2, cy=(b[1] + b[3]) // 2))
@@ -135,11 +135,58 @@ def tap_text(text, wait=2.0, exact=False):
     tap(n['cx'], n['cy']); time.sleep(wait)
     return True
 
+def find_id(needle, root=None):
+    root = root if root is not None else dump()
+    for n in nodes(root):
+        if needle in n['rid']:
+            return n
+    return None
+
+def tap_id(needle, wait=2.0):
+    n = find_id(needle)
+    if not n:
+        return False
+    tap(n['cx'], n['cy']); time.sleep(wait)
+    return True
+
+# The tools sheet is reached by id: its button label is localized and the row scrolls.
+TOOL_TABS = {
+    'Themes': 'tab_tools_themes',
+    'Paper': 'tab_tools_appearance',
+    'Focus Sprint': 'tab_tools_focus',
+    'Video Story': 'tab_tools_video',
+    'Stickers': 'tab_tools_stickers',
+    'Writing': 'tab_tools_writing',
+    'AI Muse': 'tab_tools_ai',
+    'Atmosphere': 'tab_tools_music',
+    'Details': 'tab_tools_security',
+    'Export': 'tab_tools_export',
+}
+
+def tab_y(root=None):
+    n = find_id('tab_tools_', root)
+    return n['cy'] if n else 1086
+
+def tap_tab(name, wait=2.0):
+    """Swipe the tab row until the tab id is reachable, then tap it."""
+    rid = TOOL_TABS.get(name)
+    if not rid:
+        return tap_text(name, wait=wait)
+    if tap_id(rid, wait=wait):
+        return True
+    y = tab_y()
+    for a, b in ((1000, 120), (120, 1000)):
+        for _ in range(5):
+            swipe(a, y, b, y, 400); time.sleep(1)
+            if tap_id(rid, wait=wait):
+                return True
+    return False
+
 def ensure_tools_sheet():
     """The tools sheet can close underneath the sweep; re-open it when the tab row is gone."""
-    if find('Themes') and find('Stickers'):
+    if find_id('tab_tools_'):
         return True
-    return tap_text('Tools', wait=2.5)
+    return tap_id('btn_writer_tools', wait=2.5)
 
 def dismiss_gate():
     """If a premium unlock dialog is showing, decline it and report True."""
@@ -186,28 +233,21 @@ def scripted(mode):
         return
     shot(f'{mode}-01-note')
     # tools sheet and every tab
-    step(P('open Writer Tools sheet'), 'Tools', 3)
+    if not tap_id('btn_writer_tools', wait=3):
+        record(P('open Writer Tools sheet'), 'NOT-FOUND', 'no btn_writer_tools on screen')
+        return
+    after(P('open Writer Tools sheet'), 1.5)
     tabs = ['Themes', 'Paper', 'Focus Sprint', 'Video Story', 'Stickers', 'Writing', 'AI Muse', 'Atmosphere', 'Details', 'Export']
     for t in tabs:
-        ok = False
-        for k in range(6):
-            if tap_text(t, wait=0.5):
-                ok = True; break
-            swipe(900, 1086, 400, 1086); time.sleep(0.5)
-        if not ok:
-            for k in range(6):
-                swipe(300, 1086, 900, 1086); time.sleep(0.4)
-                if tap_text(t, wait=0.5):
-                    ok = True; break
-        if ok:
-            after(P(f'Writer Tools tab "{t}"'), 2)
+        if tap_tab(t, wait=1.2):
+            after(P(f'Writer Tools tab "{t}"'), 1.2)
         else:
             record(P(f'Writer Tools tab "{t}"'), 'NOT-FOUND')
     # themes
     for k in range(6):
         swipe(300, 1086, 900, 1086); time.sleep(0.3)
     for k in range(6):
-        if tap_text('Themes', wait=1.5):
+        if tap_tab('Themes', wait=1.5):
             break
         ensure_tools_sheet()
         swipe(300, 1086, 900, 1086); time.sleep(0.4)
@@ -221,7 +261,7 @@ def scripted(mode):
             found = None
             if k == 3:
                 if ensure_tools_sheet():
-                    tap_text('Themes', wait=1.5)
+                    tap_tab('Themes', wait=1.5)
             swipe(540, 1900, 540, 1300); time.sleep(0.6)
         if found:
             tap(found['cx'], found['cy']); time.sleep(1.2)
@@ -235,7 +275,7 @@ def scripted(mode):
     for k in range(8):
         swipe(900, 1086, 400, 1086); time.sleep(0.3)
     for k in range(6):
-        if tap_text('Stickers', wait=1.5):
+        if tap_tab('Stickers', wait=1.5):
             break
         ensure_tools_sheet()
         swipe(900, 1086, 400, 1086); time.sleep(0.4)
@@ -349,7 +389,7 @@ def crawl(mode, budget):
                 continue
             if key in tried:
                 continue
-            if SHARD_COUNT > 1 and (hash(str(key)) % SHARD_COUNT) != SHARD_INDEX:
+            if SHARD_COUNT > 1 and (int(hashlib.md5(str(key).encode()).hexdigest()[:8], 16) % SHARD_COUNT) != SHARD_INDEX:
                 continue
             cands.append((key, n))
         if not cands:
@@ -365,6 +405,7 @@ def crawl(mode, budget):
                 relaunch(); stuck = 0
                 tried = set(k for k in tried if k[0] == 'edit')  # allow revisiting after restart
                 LAST_TRIED = tried
+                globals()['LAST_TRIED'] = tried
                 if n_actions > budget // 2 and not cands: break
             continue
         stuck = 0
