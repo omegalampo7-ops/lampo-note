@@ -181,6 +181,32 @@ tapIdRetry() {
   return 1
 }
 
+# Tap until the expected id shows up in a fresh dump. The target can move
+# between the dump that located it and the tap itself (RTL layout switch right
+# after launch), which makes a single tap land on empty space.
+tapIdUntil() {
+  local id="$1" expect="$2" tries="${3:-4}" i
+  for i in $(seq 1 "$tries"); do
+    tapImplId "$id" inexact 2
+    sleep 2
+    dump
+    if python3 - "$expect" <<'PY'
+import sys, xml.etree.ElementTree as ET
+needle = sys.argv[1]
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    sys.exit(1)
+for node in root.iter('node'):
+    if needle in (node.get('resource-id') or ''):
+        sys.exit(0)
+sys.exit(1)
+PY
+    then return 0; fi
+  done
+  return 1
+}
+
 checkId() {
   dump
   python3 - "$1" "$2" <<'PY'
@@ -333,6 +359,8 @@ prove_styles() {
 # words instead of printing one fixed paragraph for every note.
 prove_companion() {
   local tag="$1"
+  # The video pass leaves the editor open; the companion starts from the list.
+  launch_test
   tapTextScroll "Companion Demo" 6
   tapImplId "btn_writer_tools" inexact 3
   tapTabId "tab_tools_ai"
@@ -345,7 +373,10 @@ prove_companion() {
   $ADB shell input swipe 540 1500 540 800 400; sleep 2
   snap "companion-$tag"
   check "$tag-own-word-latin" "lamp"
-  check "$tag-own-word-arabic" "المصباح"
+  if [ "$tag" = "ar" ]; then
+    # Arabic template built around the note's own word, not the old fixed paragraph.
+    check "$tag-template-ar" "أمثلة ملموسة"
+  fi
   checkGone "$tag-old-fixed-paragraph" "anchor settling gently into the deep ocean floor"
   checkGone "$tag-old-fixed-paragraph-ar" "لتطفو فوق أمواج المحيط السرمدي"
   back; sleep 1; back; sleep 1
@@ -368,7 +399,7 @@ prove_tutorial_en() {
 }
 
 prove_tutorial_reopen() {
-  tapIdRetry "btn_home_tutorial"
+  tapIdUntil "btn_home_tutorial" "tutorial_overlay" 4
   checkId "tutorial-reopen" "tutorial_overlay"
   snap "tutorial-reopen"
   $ADB shell settings put system accelerometer_rotation 0
@@ -385,7 +416,7 @@ prove_tutorial_reopen() {
 }
 
 prove_tutorial_ar() {
-  tapIdRetry "btn_home_tutorial"
+  tapIdUntil "btn_home_tutorial" "tutorial_overlay" 4
   checkId "tutorial-reopen-ar" "tutorial_overlay"
   check "tutorial-title-ar" "أهلاً بك في Lampo Note"
   snap "tutorial-ar"

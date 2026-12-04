@@ -244,8 +244,16 @@ fun TutorialSheet(
     val lastPage = strings.titles.size - 1
 
     Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        // Rotation tears down the dialog window and fires a dismiss that is not
+        // the user skipping; only the Skip/Done buttons may close the guide, so
+        // the dismiss request is deliberately ignored and the overlay survives
+        // configuration changes (visibility state is rememberSaveable at the call site).
+        onDismissRequest = {},
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
+        )
     ) {
         Card(
             colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),

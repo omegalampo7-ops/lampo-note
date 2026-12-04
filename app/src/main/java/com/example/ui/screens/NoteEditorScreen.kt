@@ -1832,7 +1832,9 @@ fun NoteEditorScreen(
             },
             onTriggerAiExpand = {
                 val state = MonetizationManager.state.value
-                if (state.canUseAi) {
+                // Keyless builds ship the offline companion instead of a model;
+                // it costs nothing to run, so the ad gate must not block it.
+                if (!com.example.ai.AiAvailability.hasModel || state.canUseAi) {
                     showAiSuggestionSheet = true
                 } else if (!state.isAiAccessActive) {
                     showAiUnlockDialog = true
