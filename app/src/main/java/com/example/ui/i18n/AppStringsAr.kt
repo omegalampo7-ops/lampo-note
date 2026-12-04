@@ -432,4 +432,22 @@ object AppStringsAr : AppStringsDefinition {
 
     override fun noteDeletedMsg() = "تم حذف الملاحظة"
     override fun undoLabel() = "تراجع"
+
+
+    override fun cdToggleTimer() = "تشغيل المؤقت أو إيقافه"
+    override fun cdResetTimer() = "إعادة ضبط المؤقت"
+    override fun cdSkipStage() = "تخطي المرحلة"
+    override fun cdToggleAudio() = "تشغيل الصوت أو إيقافه"
+    override fun cdReset() = "إعادة ضبط"
+    override fun cdRemoveTag() = "إزالة الوسم"
+    override fun cdDeleteTagFromDatabase() = "حذف الوسم من قاعدة البيانات"
+    override fun cdSwapLanguages() = "تبديل اللغتين"
+    override fun cdClear() = "مسح"
+    override fun cdPaste() = "لصق"
+    override fun cdPronounce() = "نطق"
+    override fun cdCopyTranslation() = "نسخ الترجمة"
+    override fun cdEditFolder() = "تعديل المجلد"
+    override fun cdDeleteFolder() = "حذف المجلد"
+    override fun cdChangeFolder() = "تغيير المجلد"
+    override fun cdAddTag() = "إضافة وسم"
 }

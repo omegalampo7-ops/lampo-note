@@ -205,7 +205,7 @@ fun VideoGeneratorSheet(
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Close, "Close", tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, if (isArabic) "إغلاق" else "Close", tint = appTheme.textMutedColor, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -310,7 +310,7 @@ fun VideoGeneratorSheet(
                                     onClick = { progress = 0f; isPlaying = true },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Replay, "Replay", tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Replay, if (isArabic) "إعادة التشغيل" else "Replay", tint = Color.White, modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
                                     onClick = {
@@ -325,7 +325,7 @@ fun VideoGeneratorSheet(
                                 ) {
                                     Icon(
                                         if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                        if (isPlaying) "Pause" else "Play",
+                                        if (isPlaying) (if (isArabic) "إيقاف مؤقت" else "Pause") else (if (isArabic) "تشغيل" else "Play"),
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )

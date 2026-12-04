@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -200,7 +201,7 @@ fun ManageFoldersDialog(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Edit,
-                                            contentDescription = "Edit folder",
+                                            contentDescription = AppStrings.cdEditFolder(),
                                             tint = appTheme.textMutedColor,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -213,7 +214,7 @@ fun ManageFoldersDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete folder",
+                                                contentDescription = AppStrings.cdDeleteFolder(),
                                                 tint = Color(0xFFFF6B6B),
                                                 modifier = Modifier.size(16.dp)
                                             )

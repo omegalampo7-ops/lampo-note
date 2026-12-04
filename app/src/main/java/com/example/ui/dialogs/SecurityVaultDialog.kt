@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import androidx.compose.foundation.background
 import com.example.ui.strings
 import com.example.ui.LocalAppLanguage
@@ -67,7 +68,7 @@ fun SecurityVaultDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "Vault Security",
+                    contentDescription = AppStrings.cdVaultSecurity(),
                     tint = SolarGold,
                     modifier = Modifier.size(24.dp)
                 )
@@ -191,13 +192,13 @@ fun SecurityVaultDialog(
                                     when (key) {
                                         "DEL" -> Icon(
                                             imageVector = Icons.AutoMirrored.Filled.Backspace,
-                                            contentDescription = "Delete digit",
+                                            contentDescription = AppStrings.cdDeleteDigit(),
                                             tint = StardustMuted,
                                             modifier = Modifier.size(20.dp)
                                         )
                                         "BIO" -> Icon(
                                             imageVector = Icons.Default.Fingerprint,
-                                            contentDescription = "Biometric verify",
+                                            contentDescription = AppStrings.cdBiometricVerify(),
                                             tint = BioluminescentCyan,
                                             modifier = Modifier.size(24.dp)
                                         )

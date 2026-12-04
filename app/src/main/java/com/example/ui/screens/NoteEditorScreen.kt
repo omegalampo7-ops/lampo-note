@@ -820,7 +820,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                            contentDescription = "Reader Mode",
+                                            contentDescription = AppStrings.cdReadMode(),
                                             tint = appTheme.primaryColor,
                                             modifier = Modifier.size(15.dp)
                                         )
@@ -852,7 +852,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.GTranslate,
-                                            contentDescription = "Offline Translator",
+                                            contentDescription = AppStrings.cdTranslator(),
                                             tint = appTheme.accentColor,
                                             modifier = Modifier.size(15.dp)
                                         )
@@ -884,7 +884,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Timer,
-                                            contentDescription = "Pomodoro Focus Timer",
+                                            contentDescription = AppStrings.cdPomodoro(),
                                             tint = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
                                             modifier = Modifier.size(15.dp)
                                         )
@@ -917,7 +917,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Tune,
-                                            contentDescription = "Writer Studio Tools",
+                                            contentDescription = AppStrings.cdWriterTools(),
                                             tint = appTheme.textPrimaryColor,
                                             modifier = Modifier.size(15.dp)
                                         )
@@ -1067,7 +1067,7 @@ fun NoteEditorScreen(
                                             Spacer(modifier = Modifier.width(3.dp))
                                             Icon(
                                                 imageVector = Icons.Default.ArrowDropDown,
-                                                contentDescription = "Change Folder",
+                                                contentDescription = AppStrings.cdChangeFolder(),
                                                 tint = currentBookTheme.textColor.copy(alpha = 0.6f),
                                                 modifier = Modifier.size(15.dp)
                                             )
@@ -1132,7 +1132,7 @@ fun NoteEditorScreen(
                                             Spacer(modifier = Modifier.width(3.dp))
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Remove tag",
+                                                contentDescription = AppStrings.cdRemoveTag(),
                                                 tint = currentBookTheme.textColor.copy(alpha = 0.5f),
                                                 modifier = Modifier
                                                     .size(12.dp)
@@ -1160,7 +1160,7 @@ fun NoteEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Add,
-                                            contentDescription = "Add Tag",
+                                            contentDescription = AppStrings.cdAddTag(),
                                             tint = currentBookTheme.accentColor,
                                             modifier = Modifier.size(12.dp)
                                         )

@@ -197,7 +197,7 @@ fun AiNoteSuggestionBottomSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "Gemini AI",
+                            contentDescription = AppStrings.cdGeminiAi(),
                             tint = BioluminescentCyan,
                             modifier = Modifier.size(24.dp)
                         )
@@ -224,7 +224,7 @@ fun AiNoteSuggestionBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = StardustMuted
                     )
                 }
@@ -625,7 +625,7 @@ fun AiNoteSuggestionBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = if (lastCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                        contentDescription = "Copy suggestion",
+                                        contentDescription = AppStrings.cdCopySuggestion(),
                                         tint = if (lastCopied) OceanTeal else StardustMuted,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -641,7 +641,7 @@ fun AiNoteSuggestionBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Regenerate suggestion",
+                                        contentDescription = AppStrings.cdRegenerateSuggestion(),
                                         tint = StardustMuted,
                                         modifier = Modifier.size(16.dp)
                                     )

@@ -432,4 +432,22 @@ object AppStringsFr : AppStringsDefinition {
 
     override fun noteDeletedMsg() = "Note supprimée"
     override fun undoLabel() = "Annuler"
+
+
+    override fun cdToggleTimer() = "Basculer le minuteur"
+    override fun cdResetTimer() = "Réinitialiser le minuteur"
+    override fun cdSkipStage() = "Passer l'étape"
+    override fun cdToggleAudio() = "Basculer l'audio"
+    override fun cdReset() = "Réinitialiser"
+    override fun cdRemoveTag() = "Retirer l'étiquette"
+    override fun cdDeleteTagFromDatabase() = "Supprimer l'étiquette de la base de données"
+    override fun cdSwapLanguages() = "Inverser les langues"
+    override fun cdClear() = "Effacer"
+    override fun cdPaste() = "Coller"
+    override fun cdPronounce() = "Prononcer"
+    override fun cdCopyTranslation() = "Copier la traduction"
+    override fun cdEditFolder() = "Modifier le dossier"
+    override fun cdDeleteFolder() = "Supprimer le dossier"
+    override fun cdChangeFolder() = "Changer de dossier"
+    override fun cdAddTag() = "Ajouter une étiquette"
 }

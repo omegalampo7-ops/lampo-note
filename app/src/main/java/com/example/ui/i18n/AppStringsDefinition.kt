@@ -439,4 +439,23 @@ interface AppStringsDefinition {
 
     fun noteDeletedMsg(): String
     fun undoLabel(): String
+
+
+    // Accessibility labels for controls that had none
+    fun cdToggleTimer(): String
+    fun cdResetTimer(): String
+    fun cdSkipStage(): String
+    fun cdToggleAudio(): String
+    fun cdReset(): String
+    fun cdRemoveTag(): String
+    fun cdDeleteTagFromDatabase(): String
+    fun cdSwapLanguages(): String
+    fun cdClear(): String
+    fun cdPaste(): String
+    fun cdPronounce(): String
+    fun cdCopyTranslation(): String
+    fun cdEditFolder(): String
+    fun cdDeleteFolder(): String
+    fun cdChangeFolder(): String
+    fun cdAddTag(): String
 }

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.AppStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -501,7 +502,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.RotateRight,
-                                    contentDescription = "Rotate sticker",
+                                    contentDescription = AppStrings.cdRotateSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -518,7 +519,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
-                                    contentDescription = "Enlarge sticker",
+                                    contentDescription = AppStrings.cdEnlargeSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -535,7 +536,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Remove,
-                                    contentDescription = "Shrink sticker",
+                                    contentDescription = AppStrings.cdShrinkSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -555,7 +556,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = "Duplicate sticker",
+                                    contentDescription = AppStrings.cdDuplicateSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -568,7 +569,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "Delete sticker",
+                                    contentDescription = AppStrings.cdDeleteSticker(),
                                     tint = Color(0xFFFF6B6B),
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -581,7 +582,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Done editing sticker",
+                                    contentDescription = AppStrings.cdDoneEditingSticker(),
                                     tint = Color.LightGray,
                                     modifier = Modifier.size(15.dp)
                                 )

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.AppStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -168,7 +169,7 @@ fun VoiceReaderMiniPlayer(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Stop reading",
+                        contentDescription = AppStrings.cdStopReading(),
                         tint = currentTheme.textMutedColor,
                         modifier = Modifier.size(16.dp)
                     )

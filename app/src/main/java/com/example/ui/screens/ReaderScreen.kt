@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.AppStrings
 import android.widget.Toast
 import com.example.ui.strings
 import com.example.ui.LocalAppLanguage
@@ -255,7 +256,7 @@ fun ReaderScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Exit reader mode",
+                                contentDescription = AppStrings.cdExitReader(),
                                 tint = currentTheme.textPrimaryColor
                             )
                         }
@@ -291,7 +292,7 @@ fun ReaderScreen(
                             ) {
                                 Icon(
                                     imageVector = if (isSpeaking) Icons.Default.Pause else Icons.AutoMirrored.Filled.VolumeUp,
-                                    contentDescription = "Read Aloud",
+                                    contentDescription = AppStrings.cdReadAloud(),
                                     tint = currentTheme.primaryColor,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -322,7 +323,7 @@ fun ReaderScreen(
                             Box {
                                 Icon(
                                     imageVector = Icons.Default.Bookmark,
-                                    contentDescription = "Annotations",
+                                    contentDescription = AppStrings.cdAnnotations(),
                                     tint = if (highlights.isNotEmpty()) currentTheme.primaryColor else currentTheme.textMutedColor
                                 )
                                 if (highlights.isNotEmpty()) {
@@ -624,7 +625,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.SkipPrevious,
-                                        contentDescription = "Previous segment",
+                                        contentDescription = AppStrings.cdPreviousSegment(),
                                         tint = currentTheme.primaryColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -663,7 +664,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.SkipNext,
-                                        contentDescription = "Next segment",
+                                        contentDescription = AppStrings.cdNextSegment(),
                                         tint = currentTheme.primaryColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -701,7 +702,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Stop,
-                                        contentDescription = "Stop",
+                                        contentDescription = AppStrings.cdStop(),
                                         tint = currentTheme.accentColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -914,7 +915,7 @@ fun ReaderScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete highlight",
+                                            contentDescription = AppStrings.cdDeleteHighlight(),
                                             tint = currentTheme.accentColor,
                                             modifier = Modifier.size(16.dp)
                                         )

@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import com.example.audio.displayTitle
 import com.example.audio.displaySubtitle
 import androidx.compose.animation.AnimatedVisibility
@@ -211,7 +212,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -552,7 +553,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Reset Timer",
+                        contentDescription = AppStrings.cdResetTimer(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -627,7 +628,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Skip Stage",
+                        contentDescription = AppStrings.cdSkipStage(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -753,7 +754,7 @@ fun PomodoroFocusSheet(
                             ) {
                                 Icon(
                                     imageVector = if (isAudioPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = "Toggle Audio",
+                                    contentDescription = AppStrings.cdToggleAudio(),
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(20.dp)
                                 )

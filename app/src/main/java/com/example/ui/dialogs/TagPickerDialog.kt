@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -177,7 +178,7 @@ fun TagPickerDialog(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Remove tag",
+                                        contentDescription = AppStrings.cdRemoveTag(),
                                         tint = appTheme.textMutedColor,
                                         modifier = Modifier
                                             .size(14.dp)
@@ -259,7 +260,7 @@ fun TagPickerDialog(
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete tag from database",
+                                            contentDescription = AppStrings.cdDeleteTagFromDatabase(),
                                             tint = appTheme.textMutedColor.copy(alpha = 0.45f),
                                             modifier = Modifier
                                                 .size(12.dp)

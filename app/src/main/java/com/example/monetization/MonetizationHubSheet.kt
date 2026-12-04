@@ -174,7 +174,7 @@ fun MonetizationHubSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = appTheme.textMutedColor
                     )
                 }
