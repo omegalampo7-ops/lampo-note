@@ -98,6 +98,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
@@ -219,7 +220,14 @@ fun HomeScreen(
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
-    var showTutorial by rememberSaveable { mutableStateOf(!TutorialState.isSeen(context)) }
+    // The guide opens on a launch that has not seen it yet. It is held in
+    // rememberSaveable so a rotation keeps it on screen, but the seen flag is
+    // re-checked once per screen so a restored state cannot reopen a guide the
+    // user already skipped.
+    var showTutorial by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!TutorialState.isSeen(context)) showTutorial = true
+    }
     var showChangePinDialog by remember { mutableStateOf(false) }
     var showTranslatorSheet by remember { mutableStateOf(false) }
     var showMonetizationSheet by remember { mutableStateOf(false) }

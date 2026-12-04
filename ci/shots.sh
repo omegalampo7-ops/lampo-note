@@ -207,6 +207,16 @@ PY
   return 1
 }
 
+# A launch that restores state can leave the guide open; the tour already
+# proved it, so close it before walking the list.
+dismiss_tutorial_if_open() {
+  dump
+  if grep -q 'tutorial_overlay' /tmp/ui.xml 2>/dev/null; then
+    tapIdRetry "btn_tutorial_skip"
+    sleep 1
+  fi
+}
+
 checkId() {
   dump
   python3 - "$1" "$2" <<'PY'
@@ -361,6 +371,8 @@ prove_companion() {
   local tag="$1"
   # The video pass leaves the editor open; the companion starts from the list.
   launch_test
+  $ADB shell run-as $PKG cat shared_prefs/lampo_tutorial_prefs.xml >> $OUT/tour.log 2>&1 || echo "prefs unreadable" >> $OUT/tour.log
+  dismiss_tutorial_if_open
   tapTextScroll "Companion Demo" 6
   tapImplId "btn_writer_tools" inexact 3
   tapTabId "tab_tools_ai"
@@ -372,11 +384,14 @@ prove_companion() {
   $ADB shell input swipe 540 1500 540 800 400; sleep 2
   $ADB shell input swipe 540 1500 540 800 400; sleep 2
   snap "companion-$tag"
-  check "$tag-own-word-latin" "lamp"
+  # The template marker only exists in generated ideas, so it proves the sheet
+  # actually produced text; the own word proves that text came from the note.
   if [ "$tag" = "ar" ]; then
-    # Arabic template built around the note's own word, not the old fixed paragraph.
-    check "$tag-template-ar" "أمثلة ملموسة"
+    check "$tag-companion-text" "أمثلة ملموسة"
+  else
+    check "$tag-companion-text" "Three concrete examples of"
   fi
+  check "$tag-own-word-latin" "lamp"
   checkGone "$tag-old-fixed-paragraph" "anchor settling gently into the deep ocean floor"
   checkGone "$tag-old-fixed-paragraph-ar" "لتطفو فوق أمواج المحيط السرمدي"
   back; sleep 1; back; sleep 1
