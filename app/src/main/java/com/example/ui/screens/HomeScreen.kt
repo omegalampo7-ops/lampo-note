@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -140,6 +141,10 @@ import com.example.ui.components.PlaylistDialogState
 import com.example.ui.components.PlaylistNameDialog
 import com.example.ui.dialogs.BackupExportDialog
 import com.example.ui.dialogs.CreateListDialog
+import com.example.ui.dialogs.TutorialSheet
+import com.example.ui.dialogs.TutorialState
+import com.example.ui.dialogs.tutorialGuideDesc
+import com.example.ui.dialogs.tutorialGuideLabel
 import com.example.ui.dialogs.SecurityVaultDialog
 import com.example.ui.dialogs.WritingTypeSelectorSheet
 import com.example.data.model.WritingType
@@ -213,6 +218,7 @@ fun HomeScreen(
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showTutorial by remember { mutableStateOf(!TutorialState.isSeen(context)) }
     var showChangePinDialog by remember { mutableStateOf(false) }
     var showTranslatorSheet by remember { mutableStateOf(false) }
     var showMonetizationSheet by remember { mutableStateOf(false) }
@@ -325,6 +331,20 @@ fun HomeScreen(
                                         softWrap = false
                                     )
                                 }
+                            }
+
+                            IconButton(
+                                onClick = { showTutorial = true },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .testTag("btn_home_tutorial")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Help,
+                                    contentDescription = tutorialGuideLabel(currentLang),
+                                    tint = StardustMuted,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
 
                             IconButton(
@@ -2018,6 +2038,50 @@ fun HomeScreen(
                             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // App guide: reopen the first-launch tutorial any time
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, appTheme.primaryColor.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                showTutorial = true
+                                showSettingsDialog = false
+                            }
+                            .testTag("card_settings_tutorial")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Help, contentDescription = null, tint = appTheme.accentColor, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = tutorialGuideLabel(currentLang),
+                                    color = appTheme.textPrimaryColor,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = tutorialGuideDesc(currentLang),
+                                    color = appTheme.textMutedColor,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = appTheme.textMutedColor, modifier = Modifier.size(20.dp))
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -2030,6 +2094,16 @@ fun HomeScreen(
             }
         )
 
+    }
+
+    // First-launch / reopenable app guide
+    if (showTutorial) {
+        TutorialSheet(
+            onClose = {
+                TutorialState.markSeen(context)
+                showTutorial = false
+            }
+        )
     }
 
     if (showChangePinDialog) {

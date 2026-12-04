@@ -308,17 +308,58 @@ prove_companion() {
   back; sleep 1; back; sleep 1
 }
 
+
+# First-launch tutorial: present on a fresh install, skippable, reopenable from
+# home, and stable through rotation. Addressed by testTag, never by label.
+prove_tutorial_en() {
+  checkId "tutorial-open" "tutorial_overlay"
+  snap "tutorial-1"
+  check "tutorial-title-en" "Welcome to Lampo Note"
+  tapImplId "btn_tutorial_next" inexact 2
+  tapImplId "btn_tutorial_next" inexact 2
+  tapImplId "btn_tutorial_back" inexact 2
+  check "tutorial-page2-en" "Write your notes"
+  tapImplId "btn_tutorial_skip" inexact 2
+  checkGone "tutorial-closed-en" "Welcome to Lampo Note"
+}
+
+prove_tutorial_reopen() {
+  tapImplId "btn_home_tutorial" inexact 3
+  checkId "tutorial-reopen" "tutorial_overlay"
+  snap "tutorial-reopen"
+  $ADB shell settings put system accelerometer_rotation 0
+  $ADB shell settings put system user_rotation 1
+  sleep 3
+  check "tutorial-rotate-en" "Welcome to Lampo Note"
+  snap "tutorial-rotated"
+  $ADB shell settings put system user_rotation 0
+  sleep 2
+  tapImplId "btn_tutorial_skip" inexact 2
+  checkGone "tutorial-closed-reopen" "Welcome to Lampo Note"
+}
+
+prove_tutorial_ar() {
+  tapImplId "btn_home_tutorial" inexact 3
+  checkId "tutorial-reopen-ar" "tutorial_overlay"
+  check "tutorial-title-ar" "أهلاً بك في Lampo Note"
+  snap "tutorial-ar"
+  tapImplId "btn_tutorial_skip" inexact 2
+}
+
 # ---- English pass
 set_lang en
 launch_test
+prove_tutorial_en
 open_video_sheet en
 prove_styles en "typewriter" "cinematic scroll" "cosmic glow" "scene animation"
 back; sleep 1; back; sleep 1
 prove_companion en
+prove_tutorial_reopen
 
 # ---- Arabic pass
 set_lang ar
 launch_test
+prove_tutorial_ar
 open_video_sheet ar
 prove_styles ar "آلة كاتبة" "تمرير سينمائي" "توهج كوني" "مشهد متحرك"
 back; sleep 1; back; sleep 1
