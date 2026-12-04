@@ -721,4 +721,5 @@ interface AppStringsDefinition {
     fun videoSavedToMovies(): String
     fun videoExportFailedPrefix(): String
     fun exportShareStoryVideo(): String
+    fun untitledFor(name: String): String
 }

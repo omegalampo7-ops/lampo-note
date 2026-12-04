@@ -702,6 +702,7 @@ object AppStrings {
     fun exportAllCopyJson(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().exportAllCopyJson()
     fun add(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().add()
     fun saveList(lang: AppLanguage = LocaleManager.currentLanguage.value) = lang.strings().saveList()
+    fun untitledFor(lang: AppLanguage = LocaleManager.currentLanguage.value, name: String) = lang.strings().untitledFor(name)
 }
 
 @Composable

@@ -710,4 +710,5 @@ object AppStringsEs : AppStringsDefinition {
     override fun videoSavedToMovies() = "Video creado y guardado en Películas"
     override fun videoExportFailedPrefix() = "Error al exportar el video: "
     override fun exportShareStoryVideo() = "Exportar y compartir video de historia"
+    override fun untitledFor(name: String) = "$name sin título"
 }

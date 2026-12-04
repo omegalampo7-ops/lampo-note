@@ -710,4 +710,5 @@ object AppStringsJa : AppStringsDefinition {
     override fun videoSavedToMovies() = "動画を作成し、ムービーに保存しました"
     override fun videoExportFailedPrefix() = "動画のエクスポートに失敗しました: "
     override fun exportShareStoryVideo() = "ストーリー動画をエクスポートして共有"
+    override fun untitledFor(name: String) = "無題の${name}"
 }
