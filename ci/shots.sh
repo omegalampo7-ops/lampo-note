@@ -55,6 +55,11 @@ ADB=$ANDROID_HOME/platform-tools/adb
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+# Pin the adb serial. A stray second emulator turns every reading into an empty
+# "more than one device/emulator" result, which reads like a failed check.
+ADB_SERIAL=$($ADB devices | awk '/emulator-/{print $1; exit}')
+if [ -n "$ADB_SERIAL" ]; then ADB="$ADB -s $ADB_SERIAL"; fi
+echo "ADB pinned to ${ADB_SERIAL:-none}" >> $OUT/tour.log
 echo "STEP install"
 $ADB install -r app/build/outputs/apk/play/debug/*.apk
 $ADB root >/dev/null 2>&1; sleep 3
@@ -466,7 +471,17 @@ prove_companion ar
 prove_icon() {
   launch_test
   local launchers
-  launchers() { $ADB shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>/dev/null | grep "$PKG"; }
+  # What the package manager itself thinks is on or off, so a FAIL says why.
+  icon_state() { $ADB shell dumpsys package $PKG 2>&1 | grep -i -A1 'Icon' | head -24 >> $OUT/tour.log; }
+  launchers() {
+    local out
+    out=$($ADB shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>&1)
+    case "$out" in
+      *"more than one device"*|*"error:"*|*"Exception"*)
+        echo "ICON-PROOF: adb-error: $(printf '%s' "$out" | head -2 | tr '\n' ' ')" >> $OUT/tour.log ;;
+    esac
+    printf '%s\n' "$out" | grep "$PKG"
+  }
   echo "ICON-PROOF: before = $(launchers | tr '\n' ' ')" >> $OUT/tour.log
   tapImplId "btn_settings" inexact 3
   sleep 2
@@ -479,6 +494,7 @@ prove_icon() {
   moon=$(launchers)
   mooncount=$(printf '%s\n' "$moon" | grep -c "$PKG")
   echo "ICON-PROOF: after moon = $(printf '%s' "$moon" | tr '\n' ' ')" >> $OUT/tour.log
+  icon_state
   if printf '%s' "$moon" | grep -q "IconMoon" && [ "$mooncount" = "1" ]; then
     echo "ICON-PROOF: PASS one launcher, IconMoon enabled" >> $OUT/tour.log
   else
@@ -495,6 +511,7 @@ prove_icon() {
   back=$(launchers)
   backcount=$(printf '%s\n' "$back" | grep -c "$PKG")
   echo "ICON-PROOF: after default = $(printf '%s' "$back" | tr '\n' ' ')" >> $OUT/tour.log
+  icon_state
   if printf '%s' "$back" | grep -q "IconDefault" && [ "$backcount" = "1" ]; then
     echo "ICON-PROOF: PASS restored to one launcher, IconDefault enabled" >> $OUT/tour.log
   else
