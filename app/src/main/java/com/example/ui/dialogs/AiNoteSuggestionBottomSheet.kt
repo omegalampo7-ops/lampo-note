@@ -50,6 +50,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -175,6 +177,10 @@ fun AiNoteSuggestionBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 36.dp)
+                // Sheet content lives in its own window, so the resource-id
+                // mapping from MainActivity does not reach it; opt in again here
+                // or uiautomator cannot see the chips or the generate button.
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
         ) {
             // Header Bar
