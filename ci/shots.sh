@@ -167,6 +167,17 @@ PY
   $ADB shell input tap $coords
   sleep ${3:-3}
 }
+# Retry a testTag tap a few times: a fresh install's first composition can
+# race the uiautomator dump, and a single MISS must not fail the tour.
+tapIdRetry() {
+  local id="$1" tries="${2:-4}" i
+  for i in $(seq 1 "$tries"); do
+    if tapImplId "$id" inexact 2; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
 checkId() {
   dump
   python3 - "$1" "$2" <<'PY'
@@ -260,6 +271,26 @@ with open('/tmp/shots/tour.log', 'a') as f:
     f.write("CHECK-GONE %s: %s\n" % (label, 'STILL-PRESENT' if present else 'GONE'))
 PYX
 }
+# Resource-id absence, for overlays whose dismissal must be proven.
+checkIdGone() {
+  dump
+  python3 - "$1" "$2" <<'PYZ'
+import sys, xml.etree.ElementTree as ET
+label, needle = sys.argv[1], sys.argv[2]
+present = False
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+    for node in root.iter('node'):
+        if needle in (node.get('resource-id') or ''):
+            present = True; break
+except Exception:
+    pass
+with open('/tmp/shots/tour.log', 'a') as f:
+    f.write("CHECK-ID-GONE %s: %s
+" % (label, 'STILL-PRESENT' if present else 'GONE'))
+PYZ
+}
+
 shot() { $ADB exec-out screencap -p > $OUT/$1.png; echo "SHOT $1" >> $OUT/tour.log; cp /tmp/ui.xml $OUT/ui-$1.xml 2>/dev/null; }
 snap() { dump; shot $1; }
 back() { $ADB shell input keyevent 4; sleep 2; }
@@ -325,16 +356,17 @@ prove_tutorial_en() {
   checkId "tutorial-open" "tutorial_overlay"
   snap "tutorial-1"
   check "tutorial-title-en" "Welcome to Lampo Note"
-  tapImplId "btn_tutorial_next" inexact 2
-  tapImplId "btn_tutorial_next" inexact 2
-  tapImplId "btn_tutorial_back" inexact 2
+  tapIdRetry "btn_tutorial_next"
   check "tutorial-page2-en" "Write your notes"
-  tapImplId "btn_tutorial_skip" inexact 2
-  checkGone "tutorial-closed-en" "Welcome to Lampo Note"
+  tapIdRetry "btn_tutorial_next"
+  tapIdRetry "btn_tutorial_back"
+  check "tutorial-back2-en" "Write your notes"
+  tapIdRetry "btn_tutorial_skip"
+  checkIdGone "tutorial-closed-en" "tutorial_overlay"
 }
 
 prove_tutorial_reopen() {
-  tapImplId "btn_home_tutorial" inexact 3
+  tapIdRetry "btn_home_tutorial"
   checkId "tutorial-reopen" "tutorial_overlay"
   snap "tutorial-reopen"
   $ADB shell settings put system accelerometer_rotation 0
@@ -344,16 +376,16 @@ prove_tutorial_reopen() {
   snap "tutorial-rotated"
   $ADB shell settings put system user_rotation 0
   sleep 2
-  tapImplId "btn_tutorial_skip" inexact 2
-  checkGone "tutorial-closed-reopen" "Welcome to Lampo Note"
+  tapIdRetry "btn_tutorial_skip"
+  checkIdGone "tutorial-closed-reopen" "tutorial_overlay"
 }
 
 prove_tutorial_ar() {
-  tapImplId "btn_home_tutorial" inexact 3
+  tapIdRetry "btn_home_tutorial"
   checkId "tutorial-reopen-ar" "tutorial_overlay"
   check "tutorial-title-ar" "أهلاً بك في Lampo Note"
   snap "tutorial-ar"
-  tapImplId "btn_tutorial_skip" inexact 2
+  tapIdRetry "btn_tutorial_skip"
 }
 
 # ---- English pass
