@@ -162,6 +162,9 @@ import com.example.ui.theme.AppTheme
 import com.example.ui.theme.BgAnimationMode
 import com.example.ui.theme.ThemeManager
 import com.example.ui.theme.VibeCategory
+import com.example.ui.theme.titleFor
+import com.example.ui.theme.subtitleFor
+import com.example.ui.theme.descriptionFor
 import com.example.ui.components.FocusRibbonBar
 import com.example.ui.dialogs.PomodoroFocusSheet
 import com.example.ui.theme.DeepAbyssDark
@@ -1741,8 +1744,8 @@ fun HomeScreen(
                         // Themes / Vibes List
                         filteredThemes.forEach { theme ->
                             val isSelected = theme == activeTheme
-                            val themeTitle = if (currentLang == AppLanguage.ARABIC) theme.titleAr else theme.titleEn
-                            val themeSubtitle = if (currentLang == AppLanguage.ARABIC) theme.subtitleAr else theme.subtitleEn
+                            val themeTitle = theme.titleFor(currentLang)
+                            val themeSubtitle = theme.subtitleFor(currentLang)
 
                             Card(
                                 colors = CardDefaults.cardColors(
@@ -1835,8 +1838,8 @@ fun HomeScreen(
                         // Background Animations List
                         BgAnimationMode.values().forEach { anim ->
                             val isSelected = anim == activeAnim
-                            val title = if (currentLang == AppLanguage.ARABIC) anim.titleAr else anim.titleEn
-                            val desc = if (currentLang == AppLanguage.ARABIC) anim.descriptionAr else anim.descriptionEn
+                            val title = anim.titleFor(currentLang)
+                            val desc = anim.descriptionFor(currentLang)
 
                             Card(
                                 colors = CardDefaults.cardColors(
@@ -1941,7 +1944,7 @@ fun HomeScreen(
                         border = BorderStroke(1.dp, activeTheme.primaryColor.copy(alpha = 0.6f))
                     ) {
                         Text(
-                            text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                            text = "${activeTheme.vibeEmoji} ${activeTheme.titleFor(currentLang)}",
                             color = appTheme.textPrimaryColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1990,7 +1993,7 @@ fun HomeScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                                    text = "${activeTheme.vibeEmoji} ${activeTheme.titleFor(currentLang)}",
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.5.sp,
                                     maxLines = 1,
