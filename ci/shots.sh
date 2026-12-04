@@ -26,8 +26,15 @@ publish() {
 }
 trap publish EXIT
 echo "STEP start"
-# Sweep runs resume from the evidence branch so a run killed at the cap still adds up.
+# Snapshot what the sweep needs: another gradle step can change the working tree
+# before this script starts, and the marker has to survive that.
+SWEEP_ON=0
 if [ -f ci/ENABLE_SWEEP ]; then
+  SWEEP_ON=1
+  cp ci/sweep.py /tmp/sweep-run.py 2>/dev/null
+fi
+# Sweep runs resume from the evidence branch so a run killed at the cap still adds up.
+if [ "$SWEEP_ON" = "1" ]; then
   git fetch -q origin i18n-a11y-out 2>/dev/null || true
   for f in $(git ls-tree -r --name-only origin/i18n-a11y-out 2>/dev/null | grep '^state-' ); do
     git show "origin/i18n-a11y-out:$f" > "$OUT/$(basename "$f")" 2>/dev/null && echo "STATE restored $f" >> $OUT/tour.log
@@ -273,12 +280,12 @@ launch_test
 open_video_sheet ar
 prove_styles ar "آلة كاتبة" "تمرير سينمائي" "توهج كوني" "مشهد متحرك"
 
-if [ -f ci/ENABLE_SWEEP ]; then
+if [ "$SWEEP_ON" = "1" ]; then
   echo "STEP sweep" >> $OUT/tour.log
   SWEEP_MODE="${SWEEP_MODE:-full}"
-  SWEEP_BUDGET="${SWEEP_BUDGET:-1200}"
+  SWEEP_BUDGET="${SWEEP_BUDGET:-100000}"
   SHARD_INDEX="${SHARD_INDEX:-$((${GITHUB_RUN_ID:-0} % 4))}" SHARD_COUNT="${SHARD_COUNT:-4}" \
-    timeout 2400 python3 ci/sweep.py "$SWEEP_MODE" "$SWEEP_BUDGET" >> $OUT/sweep-stdout.log 2>&1
+    timeout 900 python3 /tmp/sweep-run.py "$SWEEP_MODE" "$SWEEP_BUDGET" >> $OUT/sweep-stdout.log 2>&1
   echo "SWEEP exit=$?" >> $OUT/tour.log
 fi
 $ADB logcat -d -b crash > $OUT/crash.log 2>&1

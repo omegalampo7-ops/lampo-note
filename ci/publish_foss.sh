@@ -7,6 +7,15 @@ unzip -l /tmp/fossout/lampo-note-foss.apk | grep -ci "gms\|billing\|ads" > /tmp/
 unzip -p /tmp/fossout/lampo-note-foss.apk AndroidManifest.xml | strings | grep -ci "gms\|vending.BILLING" >> /tmp/fossout/gms-class-hits.txt
 cd "$GITHUB_WORKSPACE"
 git config user.name ci; git config user.email ci@example.com
-git checkout --orphan foss-out; git rm -rf . >/dev/null 2>&1
-cp /tmp/fossout/* .; git add -A; git commit -qm foss-apk
-git push -f origin foss-out
+# Build the orphan commit with plumbing instead of a checkout: checking out an
+# orphan branch wipes the working tree, and the tour (which runs after this
+# step) needs ci/ to still be there.
+: > /tmp/foss-entries.txt
+for f in /tmp/fossout/*; do
+  [ -f "$f" ] || continue
+  H=$(git hash-object -w "$f") || continue
+  printf '100644 blob %s\t%s\n' "$H" "$(basename "$f")" >> /tmp/foss-entries.txt
+done
+TREE=$(git mktree < /tmp/foss-entries.txt) || exit 0
+COMMIT=$(git commit-tree "$TREE" -m "foss-apk") || exit 0
+git push -f origin "$COMMIT:refs/heads/foss-out"
