@@ -1741,8 +1741,8 @@ fun HomeScreen(
                         // Themes / Vibes List
                         filteredThemes.forEach { theme ->
                             val isSelected = theme == activeTheme
-                            val themeTitle = if (currentLang == AppLanguage.ARABIC) theme.titleAr else theme.titleEn
-                            val themeSubtitle = if (currentLang == AppLanguage.ARABIC) theme.subtitleAr else theme.subtitleEn
+                            val themeTitle = theme.titleFor(currentLang)
+                            val themeSubtitle = theme.subtitleFor(currentLang)
 
                             Card(
                                 colors = CardDefaults.cardColors(
@@ -1941,7 +1941,7 @@ fun HomeScreen(
                         border = BorderStroke(1.dp, activeTheme.primaryColor.copy(alpha = 0.6f))
                     ) {
                         Text(
-                            text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                            text = "${activeTheme.vibeEmoji} ${activeTheme.titleFor(currentLang)}",
                             color = appTheme.textPrimaryColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1990,7 +1990,7 @@ fun HomeScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "${activeTheme.vibeEmoji} ${if (currentLang == AppLanguage.ARABIC) activeTheme.titleAr else activeTheme.titleEn}",
+                                    text = "${activeTheme.vibeEmoji} ${activeTheme.titleFor(currentLang)}",
                                     color = appTheme.textMutedColor,
                                     fontSize = 11.5.sp,
                                     maxLines = 1,
