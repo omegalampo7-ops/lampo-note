@@ -601,7 +601,9 @@ repl = [
   ('Ideas', 'أفكار'),
   ('Video', 'فيديو'),
 ]
-tags = [('Deep Ocean', 'المحيط العميق'), ('Cosmic', 'كوني')]
+tags = [('Deep Ocean', 'المحيط العميق'), ('Cosmic', 'كوني'), ('Priority', 'أولوية'),
+        ('Inspiration', 'إلهام'), ('Draft', 'مسودة'), ('Work List', 'قائمة العمل'),
+        ('Story List', 'قائمة القصص')]
 para = 'المصباح على المكتب يومض كلما ارتفع المدّ. أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء، والمصباح أولها.'
 try:
     for path in sorted(glob.glob('/tmp/dbpull/*.db')):
