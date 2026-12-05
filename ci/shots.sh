@@ -364,12 +364,18 @@ snap() { dump; shot $1; }
 back() { $ADB shell input keyevent 4; sleep 2; }
 set_lang() {
   printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"preferred_language\">$1</string></map>" > /tmp/loc.xml
-  # Write through run-as so the file and its directory stay owned by the app
-  # user. A root-owned shared_prefs directory makes every later prefs write
-  # from the app fail, which used to bring the guide back on every launch.
-  $ADB shell run-as $PKG mkdir -p shared_prefs >/dev/null 2>&1
   $ADB push /tmp/loc.xml /data/local/tmp/loc.xml >/dev/null 2>&1
-  $ADB shell run-as $PKG sh -c 'cp /data/local/tmp/loc.xml shared_prefs/space_ocean_locale_prefs.xml && chmod 660 shared_prefs/space_ocean_locale_prefs.xml' >/dev/null 2>&1
+  if $ADB shell run-as $PKG sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/loc.xml shared_prefs/space_ocean_locale_prefs.xml && chmod 660 shared_prefs/space_ocean_locale_prefs.xml' >/dev/null 2>&1; then
+    echo "LANG $1 via run-as" >> $OUT/tour.log
+  else
+    # A release build cannot use run-as, and the store APK is one, so the pref
+    # has to be written as root and handed back to the app's uid or the app
+    # silently falls back to English.
+    local uid
+    uid=$($ADB shell stat -c %u /data/data/$PKG | tr -d '\r')
+    $ADB shell "mkdir -p /data/data/$PKG/shared_prefs && cp /data/local/tmp/loc.xml /data/data/$PKG/shared_prefs/space_ocean_locale_prefs.xml && chown $uid:$uid /data/data/$PKG/shared_prefs /data/data/$PKG/shared_prefs/space_ocean_locale_prefs.xml && chmod 771 /data/data/$PKG/shared_prefs && chmod 660 /data/data/$PKG/shared_prefs/space_ocean_locale_prefs.xml && restorecon -R /data/data/$PKG/shared_prefs" >/dev/null 2>&1
+    echo "LANG $1 via root push uid=$uid" >> $OUT/tour.log
+  fi
   $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 }
 launch_test() { $ADB shell am force-stop $PKG; sleep 2; $ADB shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/com.example.MainActivity --ez lampo_test_ads true >> $OUT/tour.log 2>&1; sleep 12; }
