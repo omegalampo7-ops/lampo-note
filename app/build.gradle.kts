@@ -192,3 +192,20 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
     tasks.named("assembleDebug") { finalizedBy(publishFoss) }
   }
 }
+
+// The store workflow reads app/build/outputs/apk/release/*.apk, but a flavoured
+// build writes app/build/outputs/apk/<flavor>/release. Mirror the play release
+// APK into the path the workflow reads, so the store release keeps working
+// without editing the workflow.
+tasks.configureEach {
+    if (name == "assembleRelease") {
+        doLast {
+            val play = layout.buildDirectory.dir("outputs/apk/play/release").get().asFile
+            val target = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+            target.mkdirs()
+            play.listFiles { f -> f.extension == "apk" }?.forEach { f ->
+                f.copyTo(File(target, f.name), overwrite = true)
+            }
+        }
+    }
+}
