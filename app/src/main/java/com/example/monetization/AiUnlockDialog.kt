@@ -72,7 +72,7 @@ fun AiUnlockDialog(
     val rewardedAdStatus by MonetizationManager.rewardedAdStatus.collectAsState()
     val rewardedAdError by MonetizationManager.rewardedAdError.collectAsState()
     var localAdMessage by remember { mutableStateOf<String?>(null) }
-    val activity = context.findActivity()
+    val activity = LocalAppActivity.current ?: context.findActivity()
 
     LaunchedEffect(Unit) {
         if (!MonetizationManager.isRewardedAdReady &&
@@ -132,7 +132,7 @@ fun AiUnlockDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(18.dp)
                     )
@@ -168,7 +168,7 @@ fun AiUnlockDialog(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "Daily limit: ${monetizationState.aiDailyLimit} requests (protects server costs)",
+                            text = AppStrings.aiDailyLimitInfo(currentLang, monetizationState.aiDailyLimit),
                             fontSize = 11.sp,
                             color = appTheme.textPrimaryColor.copy(alpha = 0.8f)
                         )
@@ -203,7 +203,7 @@ fun AiUnlockDialog(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "Ad $stepIndex ${if (isDone) "✓" else ""}",
+                                    text = AppStrings.adStep(currentLang, stepIndex, isDone),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (isDone) appTheme.accentColor else appTheme.textMutedColor
@@ -233,7 +233,7 @@ fun AiUnlockDialog(
                                 color = appTheme.accentColor
                             )
                             Text(
-                                text = "Loading rewarded video ad...",
+                                text = AppStrings.loadingRewarded(currentLang),
                                 fontSize = 11.5.sp,
                                 color = appTheme.textMutedColor
                             )
@@ -278,7 +278,7 @@ fun AiUnlockDialog(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Retry",
+                                        text = AppStrings.retry(currentLang),
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = appTheme.accentColor
@@ -295,7 +295,7 @@ fun AiUnlockDialog(
             Button(
                 onClick = {
                     if (activity == null) {
-                        localAdMessage = "Cannot display ad in current context."
+                        localAdMessage = AppStrings.adNoContext(currentLang)
                         return@Button
                     }
                     localAdMessage = null
@@ -313,7 +313,7 @@ fun AiUnlockDialog(
                             )
                         },
                         onDismissedWithoutReward = {
-                            localAdMessage = "Video wasn't finished. Watch the full ad to earn this unlock step."
+                            localAdMessage = AppStrings.adNotFinished(currentLang)
                         },
                         onAdFailedToShow = { msg ->
                             localAdMessage = msg

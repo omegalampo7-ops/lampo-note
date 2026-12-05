@@ -98,6 +98,26 @@ interface AppStringsDefinition {
     fun playListTitle(): String
     fun tracksInList(count: Int): String
     fun quickPlay(): String
+    fun playlistsTitle(): String
+    fun allTracks(): String
+    fun likedTracks(): String
+    fun newPlaylist(): String
+    fun playlistNameHint(): String
+    fun playAll(): String
+    fun shufflePlay(): String
+    fun sleepTimer(): String
+    fun sleepTimerOff(): String
+    fun sleepTimerMinutes(minutes: Int): String
+    fun addToPlaylist(): String
+    fun removeFromPlaylist(): String
+    fun deletePlaylist(): String
+    fun renamePlaylist(): String
+    fun emptyPlaylist(): String
+    fun openLibrary(): String
+    fun nowPlayingHeader(): String
+    fun cdShuffle(): String
+    fun cdRepeatMode(): String
+    fun noPlaylistsYet(): String
 
     // Monetization & Access
     fun monetizationTitle(): String
@@ -325,4 +345,380 @@ interface AppStringsDefinition {
     fun cdWriterTools(): String
     fun cdPreviousChapter(): String
     fun cdNextChapter(): String
+
+    // Settings sheet & basic-settings rows
+    fun settingsBasicSection(): String
+    fun settingsBasicSectionDesc(): String
+    fun settingsVibesRow(): String
+    fun monetizationRowDesc(): String
+    fun translatorRow(): String
+    fun translatorRowDesc(): String
+    fun wordSuggestionsRow(): String
+    fun wordSuggestionsRowDesc(): String
+    fun localStorageRow(): String
+    fun localStorageStats(notes: Int, lists: Int, tags: Int, sessions: Int): String
+
+    // Voice Reader Studio
+    fun voiceReaderStudio(): String
+    fun addCustomPronunciation(): String
+    fun phoneticHint(): String
+    fun narrationSpeed(): String
+    fun readEntireStory(): String
+    fun smartReading(): String
+    fun smartReadingDesc(): String
+    fun multiSpeakerPitch(): String
+    fun multiSpeakerPitchDesc(): String
+    fun aiCloudVoices(): String
+    fun audioCacheLabel(size: String): String
+    fun clearCache(): String
+    fun customPronRules(): String
+    fun customPronRulesDesc(): String
+    fun addRule(): String
+    fun noRulesYet(): String
+    fun noVoiceInstalled(lang: String): String
+    fun defaultEngineNote(): String
+
+    // Writer tools & reader (batch 3)
+    fun wtBookPageTheme(): String
+    fun wtBookPageThemeDesc(): String
+    fun wtPageAppearance(): String
+    fun wtPageAppearanceDesc(): String
+    fun wtFontFamily(): String
+    fun wtStickersLibrary(): String
+    fun wtStickersHint(n: String): String
+    fun wtClearAll(): String
+    fun wtAssistantStats(): String
+    fun wtAssistantStatsDesc(): String
+    fun wtQuickKeys(): String
+    fun wtGeminiMuse(): String
+    fun wtGeminiMuseDesc(): String
+    fun wtAnalyzeDesc(): String
+    fun wtMuseStarters(): String
+    fun wtMuseStartersDesc(): String
+    fun wtAmbient(): String
+    fun wtAmbientDesc(): String
+    fun wtDeepBoost(): String
+    fun wtDocProps(): String
+    fun wtDocPropsDesc(): String
+    fun rdReadFromHere(): String
+    fun rdSavedAnnotations(n: String): String
+    fun rdNoAnnotations(): String
+    fun rdNotePrefix(n: String): String
+
+    // Writing pulse card
+    fun pulseTitle(): String
+    fun pulseStreak(): String
+    fun pulseWords(): String
+    fun pulseNotes(): String
+
+    // Accessibility labels
+    fun cdPomodoro(): String
+    fun cdThemes(): String
+    fun cdTranslator(): String
+    fun cdSync(): String
+    fun cdPremium(): String
+    fun cdCreateList(): String
+    fun cdManageFolders(): String
+    fun cdCreateWriting(): String
+    fun cdLocked(): String
+    fun cdOptions(): String
+
+    fun pulseGoalLabel(n: Int, g: Int): String
+
+    fun readMinutes(m: Int): String
+
+    fun sortNewest(): String
+    fun sortOldest(): String
+    fun sortAz(): String
+    fun sortLongest(): String
+
+    fun revisitTitle(d: Int): String
+
+    fun menuShare(): String
+    fun menuDuplicate(): String
+
+    fun noteDeletedMsg(): String
+    fun undoLabel(): String
+
+
+    // Accessibility labels for controls that had none
+    fun cdToggleTimer(): String
+    fun cdResetTimer(): String
+    fun cdSkipStage(): String
+    fun cdToggleAudio(): String
+    fun cdReset(): String
+    fun cdRemoveTag(): String
+    fun cdDeleteTagFromDatabase(): String
+    fun cdSwapLanguages(): String
+    fun cdClear(): String
+    fun cdPaste(): String
+    fun cdPronounce(): String
+    fun cdCopyTranslation(): String
+    fun cdEditFolder(): String
+    fun cdDeleteFolder(): String
+    fun cdChangeFolder(): String
+    fun cdAddTag(): String
+
+    // Monetization, ad gate & page decorations (added in the all-language audit)
+    fun hubTitle(): String
+    fun activePassesHeader(): String
+    fun standardFree(): String
+    fun timeLeft(time: String): String
+    fun aiCoWriter(): String
+    fun inactive(): String
+    fun aiLeftToday(remaining: Int, limit: Int): String
+    fun adNoContext(): String
+    fun adDismissedEarly(): String
+    fun rewardedFailed(): String
+    fun playVersionOnly(): String
+    fun bannersDisabledForever(): String
+    fun adStep(index: Int, done: Boolean): String
+    fun aiDailyLimitInfo(limit: Int): String
+    fun loadingRewarded(): String
+    fun adNotFinished(): String
+    fun ruledLines(): String
+    fun pageBorder(): String
+    fun showPageNumber(): String
+    fun cosmicInspiration(): String
+    fun translationTitle(): String
+
+    fun closeToolsCd(): String
+    fun offlineTranslatorTitle(): String
+    fun offlineTranslatorSubtitle(): String
+
+    // i18n audit batch (inline pairs)
+    fun restorePurchases(): String
+    fun allPlaylists(count: String): String
+    fun writingIdeas(): String
+    fun writingIdeasFromApp(): String
+    fun untitledNote(): String
+    fun noContentStarter(): String
+    fun aiSuggestPrompt(): String
+    fun aiGeminiPrompt(): String
+    fun styleCosmicPoetic(): String
+    fun styleDeepReflective(): String
+    fun styleClearConcise(): String
+    fun styleCreativeStory(): String
+    fun aiPreparingIdeas(): String
+    fun aiSuggestIdeas(): String
+    fun syncBackupTitle(): String
+    fun syncRealtimeActive(): String
+    fun offlineAccessGuaranteed(): String
+    fun exportOptions(): String
+    fun backupCopiedFull(): String
+    fun backupCopied(): String
+    fun importBackup(): String
+    fun pasteBackupHint(): String
+    fun backupImported(): String
+    fun dataImported(): String
+    fun backupParseFailed(): String
+    fun styleCosmicScifi(): String
+    fun styleDeepOcean(): String
+    fun styleCreativeIdeas(): String
+    fun styleMidnightPeace(): String
+    fun stylePhilosophy(): String
+    fun styleFocusFlow(): String
+    fun createOrganisedList(): String
+    fun editListTitle(): String
+    fun listNameLabel(): String
+    fun listNameExample(): String
+    fun accentColor(): String
+    fun listNameRequired(): String
+    fun manageFoldersTitle(): String
+    fun manageFoldersSubtitle(): String
+    fun notesCountLabel(noteCount: String): String
+    fun createNewFolder(): String
+    fun deleteFolder(): String
+    fun deleteFolderConfirm(name: String): String
+    fun offlineFullBadge(): String
+    fun fullLexiconTitle(): String
+    fun lexiconDownloadDesc(): String
+    fun downloadingDictionary(): String
+    fun lexiconInstalled(size: String): String
+    fun packUpdated(): String
+    fun updatePack(): String
+    fun packInstalled(): String
+    fun downloadFullPack(sizeMb: String): String
+    fun englishLabel(): String
+    fun arabicLabel(): String
+    fun quickPhrases(): String
+    fun arabicTranslation(): String
+    fun englishTranslation(): String
+    fun translationCopied(): String
+    fun insertIntoNote(): String
+    fun pomodoroTitle(): String
+    fun pomodoroSubtitle(): String
+    fun focusingOn(): String
+    fun sprintOf(cycle: String): String
+    fun readyToStart(): String
+    fun flowActive(): String
+    fun pausedLabel(): String
+    fun sessionCompleted(): String
+    fun wordsWritten(wordsAdded: String): String
+    fun pauseFlow(): String
+    fun resumeLabel(): String
+    fun startFocus(): String
+    fun nextSession(): String
+    fun ambientSyncTitle(): String
+    fun ambientSyncDesc(): String
+    fun curatedSoundscapes(): String
+    fun tagPickerTitle(): String
+    fun tagPickerDesc(): String
+    fun assignedToNote(): String
+    fun noTagsAssigned(): String
+    fun availableTags(): String
+    fun noTagsInLibrary(): String
+    fun createNewTag(): String
+    fun tagExampleHint(): String
+    fun tagNameRequired(): String
+    fun tagAccentColor(): String
+    fun saveApplyTags(): String
+    fun storyChaptersTitle(): String
+    fun chaptersInManuscript(count: String): String
+    fun newChapterAdded(): String
+    fun addChapter(): String
+    fun chapterPrefix(): String
+    fun activeLabel(): String
+    fun wordsLabel(): String
+    fun completedLabel(): String
+    fun draftLabel(): String
+    fun pomodoroToolsTitle(): String
+    fun pomodoroToolsDesc(): String
+    fun flowActiveFocus(): String
+    fun pauseLabel(): String
+    fun startLabel(): String
+    fun restartLabel(): String
+    fun expandLabel(): String
+    fun ambientSyncTitleShort(): String
+    fun vaultLocked(): String
+    fun publicPage(): String
+    fun requiresPin(): String
+    fun unlockedLabel(): String
+    fun moodTag(): String
+    fun notebookCollection(): String
+    fun noteTags(): String
+    fun editTags(): String
+    fun noTagsLinked(): String
+    fun readerPublishingTitle(): String
+    fun readerPublishingDesc(): String
+    fun openBookReader(): String
+    fun shareText(): String
+    fun pageImage(): String
+    fun generateStoryVideo(): String
+    fun storyVideoDesc(): String
+    fun storyVideoTitle(): String
+    fun storyVideoSubtitle(): String
+    fun videoStudioTitle(): String
+    fun videoStudioDesc(): String
+    fun untitledStory(): String
+    fun calmPageDesc(): String
+    fun generatePreviewNow(): String
+    fun whatToWrite(): String
+    fun selectFormatDesc(): String
+    fun backToWritingTypes(): String
+    fun storyStructure(): String
+    fun structurePrompt(): String
+    fun chaptersLabel(): String
+    fun recommendedNovels(): String
+    fun chaptersDesc(): String
+    fun noChapters(): String
+    fun noChaptersDesc(): String
+    fun foldersLabel(): String
+    fun allTags(): String
+    fun startWriting(): String
+    fun untitledBookNote(): String
+    fun moveToFolder(): String
+    fun markdownCopied(): String
+    fun storyChaptersTab(): String
+    fun moveToListAction(): String
+    fun cartoonThemesTitle(): String
+    fun themeVibesList(count: String): String
+    fun vibesCount(count: String): String
+    fun translatedNote(): String
+    fun tracksCount(count: String): String
+    fun saveAndBack(): String
+    fun readerLabel(): String
+    fun wordCountSuffix(wordCount: String): String
+    fun listenLabel(): String
+    fun exitLabel(): String
+    fun savingLabel(): String
+    fun savedLabel(): String
+    fun retrySave(): String
+    fun autoLabel(): String
+    fun readerModeEnabled(): String
+    fun readLabel(): String
+    fun translateLabel(): String
+    fun focusLabel(): String
+    fun toolsLabel(): String
+    fun storyTitleHint(): String
+    fun poemTitleHint(): String
+    fun conversationTitleHint(): String
+    fun scriptTitleHint(): String
+    fun planTitleHint(): String
+    fun ideaTitleHint(): String
+    fun journalTitleHint(): String
+    fun tagLabel(): String
+    fun poeticStanzas(): String
+    fun speakerLabel(): String
+    fun convertedToStory(): String
+    fun chapterLabel(): String
+    fun writingLabel(): String
+    fun chapterOnePlaceholder(): String
+    fun poemPlaceholder(): String
+    fun dialoguePlaceholder(): String
+    fun scenePlaceholder(): String
+    fun planPlaceholder(): String
+    fun ideaPlaceholder(): String
+    fun journalPlaceholder(): String
+    fun finishChapterNext(number: String): String
+    fun translationInserted(): String
+    fun untitledCosmicNote(): String
+    fun quietThoughtDefault(): String
+    fun calmPageStoryDesc(): String
+    fun premiumFreeInAdBuild(): String
+    fun unlockTitle(title: String): String
+    fun watchAdToUnlock(hours: String): String
+    fun loadingAd(): String
+    fun adLoadFailed(): String
+    fun adShowFailed(): String
+    fun adNotReady(): String
+    fun unlockedForHours(hours: String): String
+    fun adNotFinishedNothing(): String
+    fun watchAnAd(): String
+    fun noThanks(): String
+    fun stickerImageReadFailed(): String
+    fun drawSomethingFirst(): String
+    fun drawingSaveFailed(): String
+    fun createStickerTitle(): String
+    fun stickerTextEmoji(): String
+    fun stickerPhoto(): String
+    fun stickerDraw(): String
+    fun stickerTypeHint(): String
+    fun stickerPickOne(): String
+    fun stickerPhotoDesc(): String
+    fun stickerChoosePhoto(): String
+    fun stickerClear(): String
+    fun stickerDrawHint(): String
+    fun stickerTypeFirst(): String
+    fun addSticker(): String
+    fun dragHandle(): String
+    fun videoGenTitle(): String
+    fun videoGenSubtitle(): String
+    fun videoPreview(): String
+    fun replayLabel(): String
+    fun playLabel(): String
+    fun aspectRatioLabel(): String
+    fun animationStyleLabel(): String
+    fun styleTypewriter(): String
+    fun styleCinematicScroll(): String
+    fun styleCosmicGlow(): String
+    fun ambientMusicIncluded(): String
+    fun noMusic(): String
+    fun renderingVideo(): String
+    fun videoSavedAt(path: String): String
+    fun shareStoryVideo(): String
+    fun videoSavedToMovies(): String
+    fun videoExportFailedPrefix(): String
+    fun exportShareStoryVideo(): String
+    fun untitledFor(name: String): String
 }

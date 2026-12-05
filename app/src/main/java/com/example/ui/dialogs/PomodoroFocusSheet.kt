@@ -1,5 +1,8 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -184,7 +187,7 @@ fun PomodoroFocusSheet(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "جلسات التركيز بومودورو" else "Pomodoro Focus Sanctuary",
+                            text = AppStrings.pomodoroTitle(),
                             color = appTheme.textPrimaryColor,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
@@ -192,7 +195,7 @@ fun PomodoroFocusSheet(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "اكتب بتركيز مع الأجواء الصوتية الهادئة" else "Deep writing flow with ambient soundscapes",
+                            text = AppStrings.pomodoroSubtitle(),
                             color = appTheme.textMutedColor,
                             fontSize = 11.5.sp,
                             maxLines = 1,
@@ -209,7 +212,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -231,7 +234,7 @@ fun PomodoroFocusSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "الملاحظة:" else "Focusing on:",
+                            text = AppStrings.focusingOn(),
                             color = appTheme.textMutedColor,
                             fontSize = 11.5.sp
                         )
@@ -304,7 +307,7 @@ fun PomodoroFocusSheet(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) mode.titleAr else mode.titleEn,
+                                text = mode.titleFor(currentLang),
                                 color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -326,10 +329,7 @@ fun PomodoroFocusSheet(
             ) {
                 val cycleInRound = (completedCycles % 4)
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC)
-                        "الدورة: ${cycleInRound + 1} من 4 قبل الاستراحة الطويلة"
-                    else
-                        "Sprint ${cycleInRound + 1} of 4 before Long Recharge",
+                    text = AppStrings.sprintOf(cycle = "${cycleInRound + 1}"),
                     color = appTheme.textMutedColor,
                     fontSize = 11.sp,
                     maxLines = 2,
@@ -428,10 +428,10 @@ fun PomodoroFocusSheet(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     val statusText = when (timerState) {
-                        TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "جاهز للبدء" else "Ready to start"
-                        TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "جلسة نشطة..." else "Flow active..."
-                        TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "متوقف مؤقتاً" else "Paused"
-                        TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "اكتملت الجلسة! 🎉" else "Session completed! 🎉"
+                        TimerState.IDLE -> AppStrings.readyToStart()
+                        TimerState.RUNNING -> AppStrings.flowActive()
+                        TimerState.PAUSED -> AppStrings.pausedLabel()
+                        TimerState.FINISHED -> AppStrings.sessionCompleted()
                     }
 
                     Text(
@@ -444,7 +444,7 @@ fun PomodoroFocusSheet(
                     if (focusMode == FocusMode.WORK && wordsAdded > 0) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "+$wordsAdded كلمة" else "+$wordsAdded words written",
+                            text = AppStrings.wordsWritten(wordsAdded = "$wordsAdded"),
                             color = appTheme.primaryColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
@@ -550,7 +550,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Reset Timer",
+                        contentDescription = AppStrings.cdResetTimer(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -594,10 +594,10 @@ fun PomodoroFocusSheet(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = when (timerState) {
-                            TimerState.RUNNING -> if (currentLang == AppLanguage.ARABIC) "إيقاف مؤقت" else "Pause Flow"
-                            TimerState.PAUSED -> if (currentLang == AppLanguage.ARABIC) "استئناف" else "Resume"
-                            TimerState.IDLE -> if (currentLang == AppLanguage.ARABIC) "بدء الجلسة" else "Start Focus"
-                            TimerState.FINISHED -> if (currentLang == AppLanguage.ARABIC) "جلسة جديدة" else "Next Session"
+                            TimerState.RUNNING -> AppStrings.pauseFlow()
+                            TimerState.PAUSED -> AppStrings.resumeLabel()
+                            TimerState.IDLE -> AppStrings.startFocus()
+                            TimerState.FINISHED -> AppStrings.nextSession()
                         },
                         color = Color.White,
                         fontSize = 15.sp,
@@ -625,7 +625,7 @@ fun PomodoroFocusSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Skip Stage",
+                        contentDescription = AppStrings.cdSkipStage(),
                         tint = appTheme.textMutedColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -663,7 +663,7 @@ fun PomodoroFocusSheet(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "مزامنة الأجواء الصوتية" else "Ambient Soundscape Sync",
+                                text = AppStrings.ambientSyncTitle(),
                                 color = appTheme.textPrimaryColor,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
@@ -686,10 +686,7 @@ fun PomodoroFocusSheet(
                     }
 
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC)
-                            "تشغيل الخلفية الصوتية تلقائياً عند بدء الكتابة"
-                        else
-                            "Automatically play ambient soundscape during writing sessions",
+                        text = AppStrings.ambientSyncDesc(),
                         color = appTheme.textMutedColor,
                         fontSize = 11.5.sp
                     )
@@ -734,7 +731,7 @@ fun PomodoroFocusSheet(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = selectedTrack.subtitle,
+                                        text = selectedTrack.displaySubtitle(),
                                         color = appTheme.textMutedColor,
                                         fontSize = 10.5.sp,
                                         maxLines = 1,
@@ -751,7 +748,7 @@ fun PomodoroFocusSheet(
                             ) {
                                 Icon(
                                     imageVector = if (isAudioPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = "Toggle Audio",
+                                    contentDescription = AppStrings.cdToggleAudio(),
                                     tint = appTheme.primaryColor,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -763,7 +760,7 @@ fun PomodoroFocusSheet(
 
                     // Curated Focus Soundscapes Carousel
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "أصوات تركيز مقترحة:" else "Curated Focus Soundscapes:",
+                        text = AppStrings.curatedSoundscapes(),
                         color = appTheme.textMutedColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
@@ -810,7 +807,7 @@ fun PomodoroFocusSheet(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = track.title,
+                                        text = track.displayTitle(),
                                         color = if (isTrackActive) appTheme.primaryColor else appTheme.textPrimaryColor,
                                         fontSize = 11.sp,
                                         fontWeight = if (isTrackActive) FontWeight.Bold else FontWeight.Normal

@@ -17,8 +17,47 @@ enum class MusicCategory(val titleEn: String, val titleAr: String, val iconKey: 
     LOFI_CHILL("Lo-Fi & Sanctuary", "لو فاي وسكينة", "MusicNote"),
     MEDITATION_FOCUS("Focus & Theta", "تأمل وتركيز", "SelfImprovement"),
     CELESTIAL_NIGHT("Celestial Night", "الليل الكوني", "Nightlight"),
-    COSMIC_NATURE("Cosmic Nature", "الطبيعة الكونية", "WaterDrop")
+    COSMIC_NATURE("Cosmic Nature", "الطبيعة الكونية", "WaterDrop");
+
+    fun titleFor(lang: com.example.ui.AppLanguage): String = when (lang) {
+        com.example.ui.AppLanguage.ARABIC -> titleAr
+        com.example.ui.AppLanguage.GERMAN -> when (this) {
+            SPACE -> "Weltall & Kosmos"
+            DEEP_OCEAN -> "Tiefer Ozean"
+            LOFI_CHILL -> "Lo-Fi & Rückzug"
+            MEDITATION_FOCUS -> "Fokus & Theta"
+            CELESTIAL_NIGHT -> "Himmlische Nacht"
+            COSMIC_NATURE -> "Kosmische Natur"
+        }
+        com.example.ui.AppLanguage.SPANISH -> when (this) {
+            SPACE -> "Espacio y cosmos"
+            DEEP_OCEAN -> "Océano profundo"
+            LOFI_CHILL -> "Lo-Fi y refugio"
+            MEDITATION_FOCUS -> "Enfoque y theta"
+            CELESTIAL_NIGHT -> "Noche celeste"
+            COSMIC_NATURE -> "Naturaleza cósmica"
+        }
+        com.example.ui.AppLanguage.FRENCH -> when (this) {
+            SPACE -> "Espace & cosmos"
+            DEEP_OCEAN -> "Océan profond"
+            LOFI_CHILL -> "Lo-Fi & refuge"
+            MEDITATION_FOCUS -> "Concentration & thêta"
+            CELESTIAL_NIGHT -> "Nuit céleste"
+            COSMIC_NATURE -> "Nature cosmique"
+        }
+        com.example.ui.AppLanguage.JAPANESE -> when (this) {
+            SPACE -> "宇宙とコスモス"
+            DEEP_OCEAN -> "深海"
+            LOFI_CHILL -> "ローファイと安らぎ"
+            MEDITATION_FOCUS -> "集中とシータ"
+            CELESTIAL_NIGHT -> "天空の夜"
+            COSMIC_NATURE -> "宇宙の自然"
+        }
+        else -> titleEn
+    }
 }
+
+enum class RepeatMode { OFF, ALL, ONE }
 
 enum class SoundProfile {
     SPACE_DRONE,
@@ -626,11 +665,42 @@ class CosmicAudioEngine {
     private val _currentTrack = MutableStateFlow(AmbientTrack.INTERSTELLAR_DRIFT)
     val currentTrack: StateFlow<AmbientTrack> = _currentTrack.asStateFlow()
 
-    private val _volume = MutableStateFlow(0.85f)
+    private val _volume = MutableStateFlow(0.6f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
-    private val _boostEnabled = MutableStateFlow(true)
+    private val _boostEnabled = MutableStateFlow(false)
     val boostEnabled: StateFlow<Boolean> = _boostEnabled.asStateFlow()
+
+    /** Tracks the current playlist plays through, in order. */
+    private val _queue = MutableStateFlow(AmbientTrack.values().toList())
+    val queue: StateFlow<List<AmbientTrack>> = _queue.asStateFlow()
+
+    /** Name of the playlist currently playing, null when playing the whole library. */
+    private val _queueTitle = MutableStateFlow<String?>(null)
+    val queueTitle: StateFlow<String?> = _queueTitle.asStateFlow()
+
+    private val _shuffle = MutableStateFlow(false)
+    val shuffle: StateFlow<Boolean> = _shuffle.asStateFlow()
+
+    private val _repeatMode = MutableStateFlow(RepeatMode.ALL)
+    val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
+
+    /** Liked tracks, stored by enum name. */
+    private val _favorites = MutableStateFlow<Set<String>>(emptySet())
+    val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+
+    /** Seconds left on the sleep timer, 0 when it is off. */
+    private val _sleepTimerSeconds = MutableStateFlow(0)
+    val sleepTimerSeconds: StateFlow<Int> = _sleepTimerSeconds.asStateFlow()
+
+    /** Seconds since playback last started, used by the now playing screen. */
+    private val _sessionSeconds = MutableStateFlow(0)
+    val sessionSeconds: StateFlow<Int> = _sessionSeconds.asStateFlow()
+
+    @Volatile private var fadeTarget = 0f
+    @Volatile private var fadeCurrent = 0f
+    @Volatile private var playToken = 0
+    @Volatile private var tickerRunning = false
 
     companion object {
         @Volatile
@@ -656,45 +726,168 @@ class CosmicAudioEngine {
             return SINE_TABLE[index]
         }
 
+        /** Smooth tanh limiter: never wraps or hard-clips, peak stays at about -1.4 dB. */
         private fun softLimit(x: Float): Float {
-            return when {
-                x > 1.25f -> 1.0f
-                x < -1.25f -> -1.0f
-                else -> (x - (x * x * x) / 3f) * 0.95f
-            }
+            return kotlin.math.tanh(x.toDouble()).toFloat() * 0.85f
         }
     }
 
     init {
         activeInstance = this
+        val storedFavorites = MusicLibraryStore.favorites()
+        if (storedFavorites.isNotEmpty()) {
+            _favorites.value = storedFavorites
+        }
+        _volume.value = MusicLibraryStore.volume(0.6f).coerceIn(0f, 0.75f)
+        _shuffle.value = MusicLibraryStore.shuffle(false)
+        _repeatMode.value = runCatching {
+            RepeatMode.valueOf(MusicLibraryStore.repeatMode(RepeatMode.ALL.name))
+        }.getOrDefault(RepeatMode.ALL)
+        MusicLibraryStore.lastTrackName()?.let { name ->
+            runCatching { AmbientTrack.valueOf(name) }.getOrNull()?.let { _currentTrack.value = it }
+        }
     }
 
     fun nextTrack() {
-        val tracks = AmbientTrack.values()
-        val currentIndex = tracks.indexOf(_currentTrack.value)
-        val nextIndex = if (currentIndex in tracks.indices) (currentIndex + 1) % tracks.size else 0
-        setTrack(tracks[nextIndex])
+        val tracks = _queue.value
+        if (tracks.isEmpty()) return
+        val current = _currentTrack.value
+        when {
+            _repeatMode.value == RepeatMode.ONE -> setTrack(current)
+            _shuffle.value -> {
+                val pool = tracks.filter { it != current }
+                setTrack(pool.randomOrNull() ?: current)
+            }
+            else -> {
+                val index = tracks.indexOf(current)
+                when {
+                    index < 0 -> setTrack(tracks.first())
+                    index == tracks.lastIndex -> {
+                        if (_repeatMode.value == RepeatMode.ALL) setTrack(tracks.first()) else pause()
+                    }
+                    else -> setTrack(tracks[index + 1])
+                }
+            }
+        }
     }
 
     fun previousTrack() {
-        val tracks = AmbientTrack.values()
-        val currentIndex = tracks.indexOf(_currentTrack.value)
-        val prevIndex = if (currentIndex in tracks.indices) {
-            (currentIndex - 1 + tracks.size) % tracks.size
-        } else 0
-        setTrack(tracks[prevIndex])
+        val tracks = _queue.value
+        if (tracks.isEmpty()) return
+        val current = _currentTrack.value
+        if (_shuffle.value) {
+            val pool = tracks.filter { it != current }
+            setTrack(pool.randomOrNull() ?: current)
+            return
+        }
+        val index = tracks.indexOf(current)
+        val target = when {
+            index < 0 -> tracks.first()
+            index == 0 -> tracks.last()
+            else -> tracks[index - 1]
+        }
+        setTrack(target)
     }
 
-    fun setTrack(track: AmbientTrack) {
-        _currentTrack.value = track
+    /** Starts a playlist from the top (or from [startTrack] when it is inside the playlist). */
+    fun playPlaylist(
+        tracks: List<AmbientTrack>,
+        title: String? = null,
+        startTrack: AmbientTrack? = null,
+        shuffled: Boolean = false
+    ) {
+        if (tracks.isEmpty()) return
+        _queue.value = if (shuffled) tracks.shuffled() else tracks
+        _queueTitle.value = title
+        setShuffle(shuffled)
+        val first = startTrack?.takeIf { tracks.contains(it) } ?: _queue.value.first()
         if (_isPlaying.value) {
-            pause()
+            setTrack(first)
+        } else {
+            _currentTrack.value = first
+            MusicLibraryStore.setLastTrackName(first.name)
             play()
         }
     }
 
+    /** Returns to the full library queue. */
+    fun playWholeLibrary() {
+        playPlaylist(AmbientTrack.values().toList(), null)
+    }
+
+    fun setShuffle(enabled: Boolean) {
+        _shuffle.value = enabled
+        MusicLibraryStore.setShuffle(enabled)
+        if (enabled) {
+            val current = _currentTrack.value
+            _queue.value = listOf(current) + _queue.value.filter { it != current }.shuffled()
+        }
+    }
+
+    fun toggleShuffle() = setShuffle(!_shuffle.value)
+
+    fun setRepeatMode(mode: RepeatMode) {
+        _repeatMode.value = mode
+        MusicLibraryStore.setRepeatMode(mode.name)
+    }
+
+    fun cycleRepeatMode() {
+        val next = when (_repeatMode.value) {
+            RepeatMode.OFF -> RepeatMode.ALL
+            RepeatMode.ALL -> RepeatMode.ONE
+            RepeatMode.ONE -> RepeatMode.OFF
+        }
+        setRepeatMode(next)
+    }
+
+    fun isFavorite(track: AmbientTrack): Boolean = _favorites.value.contains(track.name)
+
+    fun toggleFavorite(track: AmbientTrack) {
+        val current = _favorites.value
+        val updated = if (current.contains(track.name)) current - track.name else current + track.name
+        _favorites.value = updated
+        MusicLibraryStore.setFavorites(updated)
+    }
+
+    fun favoriteTracks(): List<AmbientTrack> =
+        AmbientTrack.values().filter { _favorites.value.contains(it.name) }
+
+    fun startSleepTimer(minutes: Int) {
+        _sleepTimerSeconds.value = (minutes * 60).coerceAtLeast(0)
+        startTicker()
+    }
+
+    fun cancelSleepTimer() {
+        _sleepTimerSeconds.value = 0
+    }
+
+    fun setTrack(track: AmbientTrack) {
+        if (!_isPlaying.value) {
+            _currentTrack.value = track
+            MusicLibraryStore.setLastTrackName(track.name)
+            return
+        }
+        // Fade the current texture out, swap the voice, then fade back in.
+        // The synth thread keeps running, so there is no gap and no click.
+        val token = playToken
+        fadeTarget = 0f
+        Thread {
+            try {
+                Thread.sleep(220)
+            } catch (e: InterruptedException) {
+                return@Thread
+            }
+            if (token != playToken || !_isPlaying.value) return@Thread
+            _currentTrack.value = track
+            MusicLibraryStore.setLastTrackName(track.name)
+            fadeTarget = 1f
+        }.apply { isDaemon = true }.start()
+    }
+
     fun setVolume(vol: Float) {
-        _volume.value = vol.coerceIn(0f, 1f)
+        val clamped = vol.coerceIn(0f, 1f)
+        _volume.value = clamped
+        MusicLibraryStore.setVolume(clamped)
     }
 
     fun toggleBoost() {
@@ -713,6 +906,10 @@ class CosmicAudioEngine {
         if (_isPlaying.value) return
         _isPlaying.value = true
         isRunning = true
+        playToken += 1
+        _sessionSeconds.value = 0
+        fadeTarget = 1f
+        startTicker()
 
         try {
             val minBufferSize = AudioTrack.getMinBufferSize(
@@ -810,7 +1007,7 @@ class CosmicAudioEngine {
                     val texture = trackDef.textureMix
                     val baseVol = _volume.value
                     val boost = _boostEnabled.value
-                    val masterGain = baseVol * (if (boost) 1.75f else 1.2f)
+                    val masterGain = baseVol * (if (boost) 1.3f else 0.9f)
 
                     for (i in 0 until frames) {
                         var left = 0f
@@ -1122,9 +1319,14 @@ class CosmicAudioEngine {
                             }
                         }
 
+                        // Smooth fade envelope so starting, stopping and switching
+                        // tracks ramps the gain instead of cutting the waveform.
+                        fadeCurrent += (fadeTarget - fadeCurrent) * 0.0006f
+                        val fadedGain = masterGain * fadeCurrent
+
                         // Master gain & soft limiter
-                        val outL = softLimit(left * masterGain)
-                        val outR = softLimit(right * masterGain)
+                        val outL = softLimit(left * fadedGain)
+                        val outR = softLimit(right * fadedGain)
 
                         shortBuffer[i * 2] = (outL * 32767f).toInt().coerceIn(-32768, 32767).toShort()
                         shortBuffer[i * 2 + 1] = (outR * 32767f).toInt().coerceIn(-32768, 32767).toShort()
@@ -1141,7 +1343,27 @@ class CosmicAudioEngine {
     }
 
     fun pause() {
+        val wasPlaying = _isPlaying.value
         _isPlaying.value = false
+        if (!wasPlaying) {
+            stopAudioResources()
+            return
+        }
+        // Let the envelope fall to silence before the stream is torn down.
+        val token = playToken
+        fadeTarget = 0f
+        Thread {
+            try {
+                Thread.sleep(240)
+            } catch (e: InterruptedException) {
+                return@Thread
+            }
+            if (token != playToken || _isPlaying.value) return@Thread
+            stopAudioResources()
+        }.apply { isDaemon = true }.start()
+    }
+
+    private fun stopAudioResources() {
         isRunning = false
         try {
             audioThread?.interrupt()
@@ -1152,6 +1374,33 @@ class CosmicAudioEngine {
         } catch (e: Exception) {
             // Ignored
         }
+    }
+
+    private fun startTicker() {
+        if (tickerRunning) return
+        tickerRunning = true
+        Thread {
+            while (tickerRunning) {
+                try {
+                    Thread.sleep(1000)
+                } catch (e: InterruptedException) {
+                    // Keep ticking
+                }
+                if (!_isPlaying.value) continue
+                _sessionSeconds.value = _sessionSeconds.value + 1
+                val remaining = _sleepTimerSeconds.value
+                if (remaining > 0) {
+                    val next = remaining - 1
+                    _sleepTimerSeconds.value = next
+                    if (next <= 0) {
+                        pause()
+                    }
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "lampo-music-ticker"
+        }.start()
     }
 
     fun release() {

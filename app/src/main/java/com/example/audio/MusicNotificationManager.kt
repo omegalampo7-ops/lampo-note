@@ -130,7 +130,7 @@ object MusicNotificationManager {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(currentTrack.title)
-            .setContentText(com.example.ui.AppStrings.nowPlayingTitle(category = currentTrack.category.titleEn))
+            .setContentText(com.example.ui.AppStrings.nowPlayingTitle(category = currentTrack.category.titleFor(com.example.ui.LocaleManager.currentLanguage.value)))
             .setSubText(com.example.ui.AppStrings.ambientSynthesizer())
             .setContentIntent(openPendingIntent)
             .setOngoing(true)

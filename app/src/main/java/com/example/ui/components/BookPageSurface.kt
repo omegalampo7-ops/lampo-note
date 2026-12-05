@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.AppStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -8,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,6 +78,7 @@ fun BookPageSurface(
     selectedStickerId: String?,
     onSelectSticker: (String?) -> Unit,
     onUpdateSticker: (BookSticker) -> Unit,
+    onStickerGestureEnd: () -> Unit = {},
     onDeleteSticker: (String) -> Unit,
     onDuplicateSticker: (BookSticker) -> Unit,
     modifier: Modifier = Modifier,
@@ -312,30 +318,53 @@ fun BookPageSurface(
                 val isSelected = selectedStickerId == sticker.id
                 val def = StickerLibrary.findDefinition(sticker.stickerId)
 
-                // Convert percentage coordinates to pixels safely
-                val maxX = (pageWidthPx - 60f).coerceAtLeast(30f)
-                val maxY = (pageHeightPx - 60f).coerceAtLeast(30f)
-                val xPos = (sticker.xPercent * pageWidthPx).coerceIn(30f, maxX)
-                val yPos = (sticker.yPercent * pageHeightPx).coerceIn(30f, maxY)
+                // The sticker anchor (xPos/yPos) is the CENTER of its box, in page px.
+                // One consistent clamp (0.02..0.98 of the page) for render and gesture,
+                // so where the sticker is drawn is exactly where it is touched.
+                val latestSticker by androidx.compose.runtime.rememberUpdatedState(sticker)
+                val latestPageW by androidx.compose.runtime.rememberUpdatedState(pageWidthPx)
+                val latestPageH by androidx.compose.runtime.rememberUpdatedState(pageHeightPx)
+                val stickerBoxSizePx = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
+                val xPos = sticker.xPercent.coerceIn(0.02f, 0.98f) * pageWidthPx
+                val yPos = sticker.yPercent.coerceIn(0.02f, 0.98f) * pageHeightPx
 
                 Box(
                     modifier = Modifier
-                        .offset { IntOffset(xPos.roundToInt() - 36, yPos.roundToInt() - 36) }
+                        .offset { IntOffset((xPos - stickerBoxSizePx / 2f).roundToInt(), (yPos - stickerBoxSizePx / 2f).roundToInt()) }
                         .size(72.dp)
                         .pointerInput(sticker.id, isEditable) {
                             if (!isEditable) return@pointerInput
-                            detectDragGestures(
-                                onDragStart = { onSelectSticker(sticker.id) }
-                            ) { change, dragAmount ->
-                                change.consume()
-                                val newX = (xPos + dragAmount.x) / pageWidthPx
-                                val newY = (yPos + dragAmount.y) / pageHeightPx
-                                onUpdateSticker(
-                                    sticker.copy(
-                                        xPercent = newX.coerceIn(0.05f, 0.95f),
-                                        yPercent = newY.coerceIn(0.05f, 0.95f)
-                                    )
-                                )
+                            // Gesture loop: live values follow the finger with a stable
+                            // grab offset; keys stay constant so the page resizing (IME,
+                            // toolbar) can never restart a drag mid-flight. Persist once
+                            // per gesture, not per move event.
+                            while (true) {
+                                val s0 = latestSticker
+                                val w = latestPageW.coerceAtLeast(1f)
+                                val h = latestPageH.coerceAtLeast(1f)
+                                var liveX = s0.xPercent.coerceIn(0.02f, 0.98f) * w
+                                var liveY = s0.yPercent.coerceIn(0.02f, 0.98f) * h
+                                var liveScale = s0.scale
+                                var liveRotation = s0.rotation
+                                try {
+                                    detectTransformGestures { _, pan, zoom, rotationDelta ->
+                                        onSelectSticker(sticker.id)
+                                        liveX = (liveX + pan.x).coerceIn(0f, w)
+                                        liveY = (liveY + pan.y).coerceIn(0f, h)
+                                        liveScale = (liveScale * zoom).coerceIn(0.4f, 3.2f)
+                                        liveRotation = (liveRotation + rotationDelta) % 360f
+                                        onUpdateSticker(
+                                            latestSticker.copy(
+                                                xPercent = (liveX / w).coerceIn(0.02f, 0.98f),
+                                                yPercent = (liveY / h).coerceIn(0.02f, 0.98f),
+                                                scale = liveScale,
+                                                rotation = liveRotation
+                                            )
+                                        )
+                                    }
+                                } finally {
+                                    onStickerGestureEnd()
+                                }
                             }
                         }
                         .clickable(
@@ -348,6 +377,17 @@ fun BookPageSurface(
                         },
                     contentAlignment = Alignment.Center
                 ) {
+                    if (def.imagePath != null) {
+                        // Sticker the user made from a photo or a drawing.
+                        StickerArt(
+                            def = def,
+                            sizeDp = (44 * sticker.scale).dp,
+                            modifier = Modifier
+                                .rotate(sticker.rotation)
+                                .alpha(sticker.opacity)
+                                .testTag("sticker_${sticker.id}")
+                        )
+                    } else {
                     // Real physical sticker look:
                     // 1. Drop shadow (if enabled)
                     if (sticker.hasShadow) {
@@ -389,6 +429,7 @@ fun BookPageSurface(
                             .alpha(sticker.opacity)
                             .testTag("sticker_${sticker.id}")
                     )
+                    }
 
                     // Selection box & quick edit affordance
                     if (isSelected && isEditable) {
@@ -406,13 +447,20 @@ fun BookPageSurface(
 
                 // If selected, display a neat floating action capsule right above/below it
                 if (isSelected && isEditable) {
-                    val capsuleYOffset = if (yPos > 120f) (yPos - 84f) else (yPos + 54f)
-                    val capsuleXOffset = (xPos - 120f).coerceIn(12f, pageWidthPx - 260f)
+                    val capsuleHalf = stickerBoxSizePx / 2f
+                    val capsuleYOffset = if (yPos > capsuleHalf + 150f) (yPos - capsuleHalf - 132f) else (yPos + capsuleHalf + 18f)
+                    var capsuleWidthPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+                    val capsuleXOffset = if (capsuleWidthPx > 0) {
+                        (xPos - capsuleWidthPx / 2f).coerceIn(8f, (pageWidthPx - capsuleWidthPx - 8f).coerceAtLeast(8f))
+                    } else {
+                        (xPos - 120f).coerceIn(12f, pageWidthPx - 260f)
+                    }
 
                     Surface(
                         modifier = Modifier
                             .offset { IntOffset(capsuleXOffset.roundToInt(), capsuleYOffset.roundToInt()) }
                             .shadow(8.dp, RoundedCornerShape(20.dp))
+                            .onSizeChanged { capsuleWidthPx = it.width }
                             .testTag("sticker_action_capsule"),
                         shape = RoundedCornerShape(20.dp),
                         color = Color(0xFF1E2124),
@@ -427,6 +475,7 @@ fun BookPageSurface(
                             Surface(
                                 onClick = {
                                     onUpdateSticker(sticker.copy(hasWhiteOutline = !sticker.hasWhiteOutline))
+                                    onStickerGestureEnd()
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 color = if (sticker.hasWhiteOutline) Color.White.copy(alpha = 0.25f) else Color.Transparent,
@@ -447,12 +496,13 @@ fun BookPageSurface(
                                 onClick = {
                                     val newRot = (sticker.rotation + 30f) % 360f
                                     onUpdateSticker(sticker.copy(rotation = newRot))
+                                    onStickerGestureEnd()
                                 },
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.RotateRight,
-                                    contentDescription = "Rotate sticker",
+                                    contentDescription = AppStrings.cdRotateSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -463,12 +513,13 @@ fun BookPageSurface(
                                 onClick = {
                                     val newScale = (sticker.scale + 0.2f).coerceAtMost(2.5f)
                                     onUpdateSticker(sticker.copy(scale = newScale))
+                                    onStickerGestureEnd()
                                 },
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
-                                    contentDescription = "Enlarge sticker",
+                                    contentDescription = AppStrings.cdEnlargeSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -479,12 +530,13 @@ fun BookPageSurface(
                                 onClick = {
                                     val newScale = (sticker.scale - 0.2f).coerceAtLeast(0.5f)
                                     onUpdateSticker(sticker.copy(scale = newScale))
+                                    onStickerGestureEnd()
                                 },
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Remove,
-                                    contentDescription = "Shrink sticker",
+                                    contentDescription = AppStrings.cdShrinkSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -504,7 +556,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = "Duplicate sticker",
+                                    contentDescription = AppStrings.cdDuplicateSticker(),
                                     tint = Color.White,
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -517,7 +569,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "Delete sticker",
+                                    contentDescription = AppStrings.cdDeleteSticker(),
                                     tint = Color(0xFFFF6B6B),
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -530,7 +582,7 @@ fun BookPageSurface(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Done editing sticker",
+                                    contentDescription = AppStrings.cdDoneEditingSticker(),
                                     tint = Color.LightGray,
                                     modifier = Modifier.size(15.dp)
                                 )

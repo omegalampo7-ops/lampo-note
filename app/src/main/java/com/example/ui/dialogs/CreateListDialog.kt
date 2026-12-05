@@ -1,5 +1,7 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,9 +70,9 @@ fun CreateListDialog(
         title = {
             Text(
                 text = if (initialList == null) {
-                    if (currentLang == AppLanguage.ARABIC) "إنشاء قائمة منظمة" else "Create Organised List"
+                    AppStrings.createOrganisedList()
                 } else {
-                    if (currentLang == AppLanguage.ARABIC) "تعديل القائمة" else "Edit List"
+                    AppStrings.editListTitle()
                 },
                 color = StarWhite,
                 fontSize = 18.sp,
@@ -80,7 +82,7 @@ fun CreateListDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "اسم القائمة (مثل: قصص، عمل، أفكار)" else "Name your list (e.g. Stories, Work, Ideas)",
+                    text = AppStrings.listNameLabel(),
                     color = StardustMuted,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 6.dp)
@@ -94,7 +96,7 @@ fun CreateListDialog(
                     },
                     placeholder = {
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "مثال: قائمة القصص العميقة" else "e.g. Deep Stories List",
+                            text = AppStrings.listNameExample(),
                             color = StardustMuted
                         )
                     },
@@ -124,7 +126,7 @@ fun CreateListDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "اختر الأيقونة" else "Choose Icon",
+                    text = AppStrings.chooseIcon(),
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -170,7 +172,7 @@ fun CreateListDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "لون التمييز" else "Accent Color",
+                    text = AppStrings.accentColor(),
                     color = StarWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -205,7 +207,7 @@ fun CreateListDialog(
             Button(
                 onClick = {
                     if (name.trim().isEmpty()) {
-                        errorMessage = if (currentLang == AppLanguage.ARABIC) "يرجى إدخال اسم للقائمة" else "Please enter a list name"
+                        errorMessage = AppStrings.listNameRequired()
                     } else {
                         onSave(name.trim(), selectedIcon, selectedColor)
                     }
@@ -217,7 +219,7 @@ fun CreateListDialog(
                 modifier = Modifier.testTag("btn_save_list")
             ) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "حفظ القائمة" else "Save List",
+                    text = AppStrings.saveList(),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -227,7 +229,7 @@ fun CreateListDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = StardustMuted)
             ) {
-                Text(if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel")
+                Text(AppStrings.cancel())
             }
         }
     )

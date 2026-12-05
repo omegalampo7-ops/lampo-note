@@ -139,7 +139,7 @@ fun CosmicMuseSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = "Cosmic Muse",
+                        contentDescription = AppStrings.cdCosmicMuse(),
                         tint = BioluminescentCyan,
                         modifier = Modifier.size(22.dp)
                     )
@@ -170,13 +170,13 @@ fun CosmicMuseSheet(
                 items(categories) { cat ->
                     val isSelected = selectedCategory == cat
                     val displayCat = when (cat) {
-                        "All" -> if (currentLang == AppLanguage.ARABIC) "الكل" else "All"
-                        "Cosmic & Sci-Fi Stories" -> if (currentLang == AppLanguage.ARABIC) "قصص الفضاء" else "Cosmic & Sci-Fi"
-                        "Deep Ocean Reflections" -> if (currentLang == AppLanguage.ARABIC) "تأملات المحيط" else "Deep Ocean"
-                        "Creative Ideas & Inventions" -> if (currentLang == AppLanguage.ARABIC) "أفكار وابتكارات" else "Creative Ideas"
-                        "Midnight Journal & Peace" -> if (currentLang == AppLanguage.ARABIC) "مذكرات منتصف الليل" else "Midnight Peace"
-                        "Philosophy & Wonder" -> if (currentLang == AppLanguage.ARABIC) "فلسفة واندهاش" else "Philosophy"
-                        "Work, Flow & Clarity" -> if (currentLang == AppLanguage.ARABIC) "تركيز ووضوح" else "Focus & Flow"
+                        "All" -> AppStrings.allNotes()
+                        "Cosmic & Sci-Fi Stories" -> AppStrings.styleCosmicScifi()
+                        "Deep Ocean Reflections" -> AppStrings.styleDeepOcean()
+                        "Creative Ideas & Inventions" -> AppStrings.styleCreativeIdeas()
+                        "Midnight Journal & Peace" -> AppStrings.styleMidnightPeace()
+                        "Philosophy & Wonder" -> AppStrings.stylePhilosophy()
+                        "Work, Flow & Clarity" -> AppStrings.styleFocusFlow()
                         else -> cat
                     }
 
@@ -233,7 +233,7 @@ fun CosmicMuseSheet(
                         )
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "New suggestion",
+                            contentDescription = AppStrings.cdNewSuggestion(),
                             tint = StardustMuted,
                             modifier = Modifier
                                 .size(20.dp)
@@ -268,7 +268,7 @@ fun CosmicMuseSheet(
                         Row(verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = Icons.Default.FormatQuote,
-                                contentDescription = "Quote",
+                                contentDescription = AppStrings.cdQuote(),
                                 tint = SolarGold,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -456,14 +456,14 @@ fun CosmicMuseSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Abundant Cosmic Inspiration:",
+                                text = AppStrings.cosmicInspiration(currentLang),
                                 color = NebulaViolet,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Suggest another",
+                                contentDescription = AppStrings.cdSuggestAnother(),
                                 tint = StardustMuted,
                                 modifier = Modifier
                                     .size(18.dp)

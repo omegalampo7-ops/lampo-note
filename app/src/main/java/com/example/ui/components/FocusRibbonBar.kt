@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.AppStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -190,7 +191,7 @@ fun FocusRibbonBar(
                     ) {
                         Icon(
                             imageVector = if (timerState == TimerState.RUNNING) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Toggle Timer",
+                            contentDescription = AppStrings.cdToggleTimer(),
                             tint = modeColor,
                             modifier = Modifier.size(16.dp)
                         )

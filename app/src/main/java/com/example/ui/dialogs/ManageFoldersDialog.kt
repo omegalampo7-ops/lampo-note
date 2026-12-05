@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -94,7 +95,7 @@ fun ManageFoldersDialog(
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "إدارة المجلدات والتصنيفات" else "Manage Folders & Notebooks",
+                    text = AppStrings.manageFoldersTitle(),
                     color = appTheme.textPrimaryColor,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
@@ -111,10 +112,7 @@ fun ManageFoldersDialog(
                     .height(340.dp)
             ) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC)
-                        "نظّم كتاباتك وقصصك في مجلدات مخصصة مع أيقونات وألوان فريدة"
-                    else
-                        "Organize your writings into distinct notebooks with custom icons and colors",
+                    text = AppStrings.manageFoldersSubtitle(),
                     color = appTheme.textMutedColor,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 10.dp)
@@ -184,7 +182,7 @@ fun ManageFoldersDialog(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = if (currentLang == AppLanguage.ARABIC) "$noteCount ملاحظات" else "$noteCount notes",
+                                            text = AppStrings.notesCountLabel(noteCount = "$noteCount"),
                                             color = appTheme.textMutedColor,
                                             fontSize = 11.5.sp,
                                             maxLines = 1,
@@ -200,7 +198,7 @@ fun ManageFoldersDialog(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Edit,
-                                            contentDescription = "Edit folder",
+                                            contentDescription = AppStrings.cdEditFolder(),
                                             tint = appTheme.textMutedColor,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -213,7 +211,7 @@ fun ManageFoldersDialog(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete folder",
+                                                contentDescription = AppStrings.cdDeleteFolder(),
                                                 tint = Color(0xFFFF6B6B),
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -252,7 +250,7 @@ fun ManageFoldersDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (currentLang == AppLanguage.ARABIC) "إضافة مجلد جديد" else "Create New Folder",
+                            text = AppStrings.createNewFolder(),
                             color = appTheme.primaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
@@ -268,7 +266,7 @@ fun ManageFoldersDialog(
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "تم" else "Done",
+                    text = AppStrings.done(),
                     color = Color.White
                 )
             }
@@ -283,17 +281,14 @@ fun ManageFoldersDialog(
             containerColor = appTheme.surfaceColor,
             title = {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "حذف المجلد" else "Delete Folder",
+                    text = AppStrings.deleteFolder(),
                     color = appTheme.textPrimaryColor,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC)
-                        "هل أنت متأكد من حذف مجلد '${target.name}'؟ سيتم نقل جميع الملاحظات الموجودة بداخله إلى المجلد الافتراضي دون فقدان أي بيانات."
-                    else
-                        "Are you sure you want to delete folder '${target.name}'? Notes inside will be moved to the default folder safely without losing data.",
+                    text = AppStrings.deleteFolderConfirm(name = "${target.name}"),
                     color = appTheme.textMutedColor,
                     fontSize = 13.sp
                 )
@@ -307,7 +302,7 @@ fun ManageFoldersDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF4D4D))
                 ) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "حذف المجلد" else "Delete",
+                        text = AppStrings.delete(),
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
@@ -315,7 +310,7 @@ fun ManageFoldersDialog(
             },
             dismissButton = {
                 TextButton(onClick = { folderToDelete = null }) {
-                    Text(if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel", color = appTheme.textMutedColor)
+                    Text(AppStrings.cancel(), color = appTheme.textMutedColor)
                 }
             }
         )

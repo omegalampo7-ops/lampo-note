@@ -1,5 +1,7 @@
 package com.example.ai
 
+import com.example.ui.AppStrings
+
 import com.example.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -348,12 +350,12 @@ class GeminiWritingAssistant {
         val isArabic = currentContent.any { it in '\u0600'..'\u06FF' } || currentTitle.any { it in '\u0600'..'\u06FF' }
         val apiKey = BuildConfig.GEMINI_API_KEY
 
-        val safeTitle = currentTitle.ifBlank { if (isArabic) "ملاحظة بدون عنوان" else "Untitled Cosmic Note" }
-        val safeContent = currentContent.ifBlank { if (isArabic) "البداية في فضاء الأفكار الهادئة." else "A quiet thought drifting through space." }
+        val safeTitle = currentTitle.ifBlank { AppStrings.untitledCosmicNote() }
+        val safeContent = currentContent.ifBlank { AppStrings.quietThoughtDefault() }
 
         if (apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY") {
             val currentLang = com.example.ui.LocaleManager.currentLanguage.value
-            return@withContext getOfflineFallback(mode, currentLang, safeTitle, safeContent)
+            return@withContext getOfflineFallback(mode, currentLang, currentTitle, currentContent, customInstruction)
         }
 
         try {
@@ -425,7 +427,7 @@ class GeminiWritingAssistant {
             if (response.isNotBlank()) {
                 response
             } else {
-                getOfflineFallback(mode, currentLang, safeTitle, safeContent)
+                getOfflineFallback(mode, currentLang, currentTitle, currentContent, customInstruction)
             }
         } catch (e: Exception) {
             val currentLang = com.example.ui.LocaleManager.currentLanguage.value
@@ -437,8 +439,12 @@ class GeminiWritingAssistant {
         mode: AiSuggestionMode,
         lang: com.example.ui.AppLanguage,
         title: String,
-        content: String
+        content: String,
+        customInstruction: String? = null
     ): String {
+        // Keyless build: build the idea from the note's own words first, and keep
+        // the fixed paragraphs only for an empty note or a language without them.
+        OfflineCompanion.suggest(mode, lang, title, content, customInstruction)?.let { return it }
         return when (lang) {
             com.example.ui.AppLanguage.ARABIC -> when (mode) {
                 AiSuggestionMode.FINISH_NOTE ->

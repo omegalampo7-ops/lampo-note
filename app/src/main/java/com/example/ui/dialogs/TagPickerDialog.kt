@@ -1,5 +1,6 @@
 package com.example.ui.dialogs
 
+import com.example.ui.AppStrings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -101,7 +102,7 @@ fun TagPickerDialog(
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "تصنيف ووسوم الملاحظة" else "Note Categorization & Tags",
+                        text = AppStrings.tagPickerTitle(),
                         color = appTheme.textPrimaryColor,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -116,10 +117,7 @@ fun TagPickerDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) 
-                        "أضف وسوماً لتنظيم أفكارك وملاحظاتك والوصول إليها بسرعة" 
-                    else 
-                        "Add tags to group and organize your notes for effortless discovery",
+                    text = AppStrings.tagPickerDesc(),
                     color = appTheme.textMutedColor,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -127,7 +125,7 @@ fun TagPickerDialog(
 
                 // Currently assigned tags to this note
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "الوسوم المحددة لهذه الملاحظة:" else "Assigned to this Note:",
+                    text = AppStrings.assignedToNote(),
                     color = appTheme.textPrimaryColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -136,7 +134,7 @@ fun TagPickerDialog(
 
                 if (selectedTags.isEmpty()) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "لم يتم تحديد أي وسم بعد" else "No tags assigned yet",
+                        text = AppStrings.noTagsAssigned(),
                         color = appTheme.textMutedColor.copy(alpha = 0.7f),
                         fontSize = 12.sp,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -177,7 +175,7 @@ fun TagPickerDialog(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Remove tag",
+                                        contentDescription = AppStrings.cdRemoveTag(),
                                         tint = appTheme.textMutedColor,
                                         modifier = Modifier
                                             .size(14.dp)
@@ -195,7 +193,7 @@ fun TagPickerDialog(
 
                 // Available tags in database
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "مكتبة الوسوم المحفوظة (اضغط للاختيار):" else "Available Tags (tap to toggle):",
+                    text = AppStrings.availableTags(),
                     color = appTheme.textPrimaryColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -204,7 +202,7 @@ fun TagPickerDialog(
 
                 if (allAvailableTags.isEmpty()) {
                     Text(
-                        text = if (currentLang == AppLanguage.ARABIC) "لا توجد وسوم محفوظة بعد" else "No tags in library yet",
+                        text = AppStrings.noTagsInLibrary(),
                         color = appTheme.textMutedColor,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -259,7 +257,7 @@ fun TagPickerDialog(
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete tag from database",
+                                            contentDescription = AppStrings.cdDeleteTagFromDatabase(),
                                             tint = appTheme.textMutedColor.copy(alpha = 0.45f),
                                             modifier = Modifier
                                                 .size(12.dp)
@@ -278,7 +276,7 @@ fun TagPickerDialog(
 
                 // Create a new tag section
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "إنشاء وسم جديد:" else "Create New Tag:",
+                    text = AppStrings.createNewTag(),
                     color = appTheme.textPrimaryColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -297,7 +295,7 @@ fun TagPickerDialog(
                         },
                         placeholder = {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "مثال: رواية، مهم، فصل 1" else "e.g. Novel, Ideas, Chapter 1",
+                                text = AppStrings.tagExampleHint(),
                                 color = appTheme.textMutedColor,
                                 fontSize = 12.sp
                             )
@@ -323,7 +321,7 @@ fun TagPickerDialog(
                         onClick = {
                             val clean = TagHelper.sanitizeTagName(newTagName)
                             if (clean.isBlank()) {
-                                inputError = if (currentLang == AppLanguage.ARABIC) "يرجى كتابة اسم الوسم" else "Enter a tag name"
+                                inputError = AppStrings.tagNameRequired()
                             } else {
                                 onCreateNewTag(clean, selectedColorHex)
                                 if (!selectedTags.contains(clean)) {
@@ -346,7 +344,7 @@ fun TagPickerDialog(
                             Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "إضافة" else "Add",
+                                text = AppStrings.add(),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -368,7 +366,7 @@ fun TagPickerDialog(
 
                 // Tag color picker
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "لون الوسم الجديد:" else "Tag Accent Color:",
+                    text = AppStrings.tagAccentColor(),
                     color = appTheme.textMutedColor,
                     fontSize = 11.5.sp,
                     modifier = Modifier.padding(bottom = 6.dp)
@@ -409,7 +407,7 @@ fun TagPickerDialog(
                 modifier = Modifier.testTag("btn_apply_tags")
             ) {
                 Text(
-                    text = if (currentLang == AppLanguage.ARABIC) "حفظ وتطبيق الوسوم" else "Save & Apply Tags",
+                    text = AppStrings.saveApplyTags(),
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
@@ -420,7 +418,7 @@ fun TagPickerDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = appTheme.textMutedColor)
             ) {
-                Text(if (currentLang == AppLanguage.ARABIC) "إلغاء" else "Cancel")
+                Text(AppStrings.cancel())
             }
         }
     )

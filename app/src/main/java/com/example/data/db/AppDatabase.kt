@@ -119,10 +119,13 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         private suspend fun seedInitialData(dao: NoteDao) {
+            // Demo lists, tags and notes follow the device language, so an
+            // Arabic-first install never shows English sample content.
+            val isAr = java.util.Locale.getDefault().language == "ar"
             val storiesListId = dao.insertList(
                 NoteListEntity(
                     id = 1L,
-                    name = "Stories List",
+                    name = if (isAr) "قائمة القصص" else "Stories List",
                     iconName = "AutoStories",
                     colorHex = "#9D4EDD"
                 )
@@ -130,7 +133,7 @@ abstract class AppDatabase : RoomDatabase() {
             val workListId = dao.insertList(
                 NoteListEntity(
                     id = 2L,
-                    name = "Work List",
+                    name = if (isAr) "قائمة العمل" else "Work List",
                     iconName = "Work",
                     colorHex = "#4CC9F0"
                 )
@@ -138,7 +141,7 @@ abstract class AppDatabase : RoomDatabase() {
             val ideasListId = dao.insertList(
                 NoteListEntity(
                     id = 3L,
-                    name = "Ideas List",
+                    name = if (isAr) "قائمة الأفكار" else "Ideas List",
                     iconName = "Lightbulb",
                     colorHex = "#FFD166"
                 )
@@ -146,18 +149,18 @@ abstract class AppDatabase : RoomDatabase() {
             val oceanListId = dao.insertList(
                 NoteListEntity(
                     id = 4L,
-                    name = "Ocean Musings",
+                    name = if (isAr) "خواطر المحيط" else "Ocean Musings",
                     iconName = "Waves",
                     colorHex = "#00F2FE"
                 )
             )
 
             // Seed initial categorization tags
-            dao.insertTag(TagEntity(name = "Inspiration", colorHex = "#9D4EDD", iconName = "AutoAwesome"))
-            dao.insertTag(TagEntity(name = "Draft", colorHex = "#FFD166", iconName = "Edit"))
-            dao.insertTag(TagEntity(name = "Deep Ocean", colorHex = "#00F2FE", iconName = "Waves"))
-            dao.insertTag(TagEntity(name = "Cosmic", colorHex = "#FF5E7E", iconName = "Star"))
-            dao.insertTag(TagEntity(name = "Priority", colorHex = "#4CC9F0", iconName = "Bookmark"))
+            dao.insertTag(TagEntity(name = if (isAr) "إلهام" else "Inspiration", colorHex = "#9D4EDD", iconName = "AutoAwesome"))
+            dao.insertTag(TagEntity(name = if (isAr) "مسودة" else "Draft", colorHex = "#FFD166", iconName = "Edit"))
+            dao.insertTag(TagEntity(name = if (isAr) "المحيط العميق" else "Deep Ocean", colorHex = "#00F2FE", iconName = "Waves"))
+            dao.insertTag(TagEntity(name = if (isAr) "كوني" else "Cosmic", colorHex = "#FF5E7E", iconName = "Star"))
+            dao.insertTag(TagEntity(name = if (isAr) "أولوية" else "Priority", colorHex = "#4CC9F0", iconName = "Bookmark"))
 
             // Initial soothing note
             dao.insertNote(
@@ -174,7 +177,7 @@ abstract class AppDatabase : RoomDatabase() {
                     """.trimIndent(),
                     listId = storiesListId,
                     mood = "Deep Calm",
-                    tagsJson = """["Deep Ocean","Cosmic","Inspiration"]"""
+                    tagsJson = if (isAr) """["المحيط العميق","كوني","إلهام"]""" else """["Deep Ocean","Cosmic","Inspiration"]"""
                 )
             )
 
@@ -189,7 +192,28 @@ abstract class AppDatabase : RoomDatabase() {
                     """.trimIndent(),
                     listId = ideasListId,
                     mood = "Inspired",
-                    tagsJson = """["Inspiration","Ideas"]"""
+                    tagsJson = if (isAr) """["إلهام"]""" else """["Inspiration","Ideas"]"""
+                )
+            )
+
+            dao.insertNote(
+                NoteEntity(
+                    title = "Companion Demo",
+                    content = if (isAr) "المصباح على المكتب يومض حين يأتي المد. أحتفظ بقائمة أشياء أريد إنهاءها قبل الشتاء، والمصباح أولها." else "The lamp on the desk flickers when the tide comes in. I keep a list of things I want to finish before winter, and the lamp is the first of them.",
+                    listId = ideasListId,
+                    mood = "Focused",
+                    tagsJson = """["Ideas"]"""
+                )
+            )
+
+            dao.insertNote(
+                NoteEntity(
+                    title = "Video Demo",
+                    content = if (isAr) "رجل يمشي ٣ خطوات ثم يقفز مرتين" else "The robot waves, then dances 3 times",
+                    listId = ideasListId,
+                    mood = "Inspired",
+                    tagsJson = """["Video"]""",
+                    stickersJson = """[{"id":"seed-teddy-1","stickerId":"cute_teddy","category":"Cute","xPercent":0.5,"yPercent":0.62,"scale":1.2,"rotation":0.0,"zIndex":0,"hasWhiteOutline":true,"outlineThickness":2.5,"hasShadow":true,"opacity":1.0}]"""
                 )
             )
         }

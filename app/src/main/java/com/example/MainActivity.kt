@@ -28,6 +28,10 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.NoteEditorScreen
 import com.example.ui.screens.ReaderScreen
 import com.example.ui.theme.SpaceOceanTheme
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
 
 sealed class AppScreen {
     object Home : AppScreen()
@@ -40,8 +44,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var audioEngine: CosmicAudioEngine
     private lateinit var readerSpeaker: ReaderSpeakerEngine
 
+    @androidx.compose.ui.ExperimentalComposeUiApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.monetization.AdMobConstants.testAds = intent?.getBooleanExtra("lampo_test_ads", false) == true
+        current = this
         enableEdgeToEdge()
 
         LocaleManager.init(applicationContext)
@@ -49,6 +56,9 @@ class MainActivity : ComponentActivity() {
         com.example.monetization.MonetizationManager.init(applicationContext)
         com.example.monetization.MonetizationManager.requestConsentAndInitialize(this)
         com.example.engine.WordSuggestionEngine.init(applicationContext)
+
+        com.example.audio.MusicLibraryStore.init(applicationContext)
+        com.example.book.CustomStickerStore.init(applicationContext)
 
         val database = AppDatabase.getInstance(applicationContext)
         val repository = NoteRepository(database.noteDao())
@@ -80,6 +90,10 @@ class MainActivity : ComponentActivity() {
 
             ProvideAppLanguage {
                 SpaceOceanTheme(highContrast = highContrast) {
+                    // Compose testTags are exposed to uiautomator as resource-ids so
+                    // automated tours and accessibility tooling can address a widget by
+                    // its stable id instead of by a label that changes per language.
+                    Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
                     when (val screen = currentScreen) {
                         is AppScreen.Home -> {
                             HomeScreen(
@@ -133,6 +147,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
+                    }
                 }
             }
         }
@@ -145,6 +160,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (current === this) current = null
         if (::audioEngine.isInitialized) {
             audioEngine.release()
         }
@@ -154,6 +170,8 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /** The live activity, for pickers opened from windows whose context cannot reach it. */
+        @Volatile var current: ComponentActivity? = null
         private const val REQUEST_CODE_NOTIFICATIONS = 1001
     }
 }

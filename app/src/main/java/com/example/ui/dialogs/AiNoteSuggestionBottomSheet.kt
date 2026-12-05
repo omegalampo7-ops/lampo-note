@@ -50,6 +50,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -90,7 +93,7 @@ import kotlinx.coroutines.launch
  * Bottom sheet component that triggers an AI text suggestion generator
  * using Gemini to help finish or expand upon the current note content.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AiNoteSuggestionBottomSheet(
     assistant: GeminiWritingAssistant,
@@ -121,14 +124,18 @@ fun AiNoteSuggestionBottomSheet(
     )
 
     fun runGeneration() {
-        val state = MonetizationManager.state.value
-        if (!state.isAiAccessActive) {
-            Toast.makeText(context, "AI pass expired. Watch 2 ads to unlock for 24 hours.", Toast.LENGTH_LONG).show()
-            return
-        }
-        if (!MonetizationManager.consumeAiUsage()) {
-            Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
-            return
+        // Without a model in the build this sheet produces the app's own canned ideas,
+        // so it must not ask for ads or a daily allowance in exchange for them.
+        if (com.example.ai.AiAvailability.hasModel) {
+            val state = MonetizationManager.state.value
+            if (!state.isAiAccessActive) {
+                Toast.makeText(context, "AI pass expired. Watch 2 ads to unlock for 24 hours.", Toast.LENGTH_LONG).show()
+                return
+            }
+            if (!MonetizationManager.consumeAiUsage()) {
+                Toast.makeText(context, AppStrings.dailyAiLimitReached(currentLang), Toast.LENGTH_LONG).show()
+                return
+            }
         }
         scope.launch {
             isGenerating = true
@@ -171,6 +178,10 @@ fun AiNoteSuggestionBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 36.dp)
+                // Sheet content lives in its own window, so the resource-id
+                // mapping from MainActivity does not reach it; opt in again here
+                // or uiautomator cannot see the chips or the generate button.
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
         ) {
             // Header Bar
@@ -197,7 +208,7 @@ fun AiNoteSuggestionBottomSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "Gemini AI",
+                            contentDescription = if (com.example.ai.AiAvailability.hasModel) AppStrings.cdGeminiAi() else (AppStrings.writingIdeas()),
                             tint = BioluminescentCyan,
                             modifier = Modifier.size(24.dp)
                         )
@@ -205,7 +216,7 @@ fun AiNoteSuggestionBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = AppStrings.aiSheetTitle(currentLang),
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiSheetTitle(currentLang) else AppStrings.writingIdeasFromApp(),
                             color = StarWhite,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -224,7 +235,7 @@ fun AiNoteSuggestionBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = AppStrings.cdClose(),
                         tint = StardustMuted
                     )
                 }
@@ -248,7 +259,7 @@ fun AiNoteSuggestionBottomSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (currentNoteTitle.isNotBlank()) currentNoteTitle else if (currentLang == AppLanguage.ARABIC) "ملاحظة بدون عنوان" else "Untitled Note",
+                            text = if (currentNoteTitle.isNotBlank()) currentNoteTitle else AppStrings.untitledNote(),
                             color = StarWhite,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -257,7 +268,7 @@ fun AiNoteSuggestionBottomSheet(
                         val snippet = if (currentNoteContent.isNotBlank()) {
                             currentNoteContent.replace("\n", " ").take(65) + if (currentNoteContent.length > 65) "..." else ""
                         } else {
-                            if (currentLang == AppLanguage.ARABIC) "لا يوجد محتوى بعد (سيتم بدء الملاحظة)" else "No content yet (will generate starter ideas)"
+                            AppStrings.noContentStarter()
                         }
                         Text(
                             text = snippet,
@@ -287,7 +298,7 @@ fun AiNoteSuggestionBottomSheet(
 
             // Mode Selector: Finish vs Expand vs Ideas vs Custom
             Text(
-                text = if (currentLang == AppLanguage.ARABIC) "ماذا تريد أن يقدم جمناي لملاحظتك؟" else "What should Gemini do for this note?",
+                text = if (!com.example.ai.AiAvailability.hasModel) (AppStrings.aiSuggestPrompt()) else AppStrings.aiGeminiPrompt(),
                 color = StarWhite,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -485,10 +496,10 @@ fun AiNoteSuggestionBottomSheet(
                 items(tones) { tone ->
                     val isSelected = selectedTone == tone
                     val displayTone = when (tone) {
-                        "Cosmic & Poetic" -> if (currentLang == AppLanguage.ARABIC) "كوني وشعري" else "Cosmic & Poetic"
-                        "Deep & Reflective" -> if (currentLang == AppLanguage.ARABIC) "عميق وتأملي" else "Deep & Reflective"
-                        "Clear & Concise" -> if (currentLang == AppLanguage.ARABIC) "واضح وموجز" else "Clear & Concise"
-                        "Creative Story" -> if (currentLang == AppLanguage.ARABIC) "قصصي وسردي" else "Creative Story"
+                        "Cosmic & Poetic" -> AppStrings.styleCosmicPoetic()
+                        "Deep & Reflective" -> AppStrings.styleDeepReflective()
+                        "Clear & Concise" -> AppStrings.styleClearConcise()
+                        "Creative Story" -> AppStrings.styleCreativeStory()
                         else -> tone
                     }
 
@@ -538,7 +549,7 @@ fun AiNoteSuggestionBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = AppStrings.aiGenerating(currentLang),
+                        text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerating(currentLang) else AppStrings.aiPreparingIdeas(),
                         color = DeepAbyssDark,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
@@ -552,7 +563,7 @@ fun AiNoteSuggestionBottomSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = AppStrings.aiGenerateBtn(currentLang),
+                            text = if (com.example.ai.AiAvailability.hasModel) AppStrings.aiGenerateBtn(currentLang) else AppStrings.aiSuggestIdeas(),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -616,7 +627,8 @@ fun AiNoteSuggestionBottomSheet(
                                 IconButton(
                                     onClick = {
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        val clip = ClipData.newPlainText("Gemini Suggestion", generatedSuggestion)
+                                        val clipLabel = if (com.example.ai.AiAvailability.hasModel) "Gemini Suggestion" else "Writing ideas"
+                                        val clip = ClipData.newPlainText(clipLabel, generatedSuggestion)
                                         clipboard.setPrimaryClip(clip)
                                         lastCopied = true
                                         Toast.makeText(context, AppStrings.aiCopiedToast(currentLang), Toast.LENGTH_SHORT).show()
@@ -625,7 +637,7 @@ fun AiNoteSuggestionBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = if (lastCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                        contentDescription = "Copy suggestion",
+                                        contentDescription = AppStrings.cdCopySuggestion(),
                                         tint = if (lastCopied) OceanTeal else StardustMuted,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -641,7 +653,7 @@ fun AiNoteSuggestionBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Regenerate suggestion",
+                                        contentDescription = AppStrings.cdRegenerateSuggestion(),
                                         tint = StardustMuted,
                                         modifier = Modifier.size(16.dp)
                                     )

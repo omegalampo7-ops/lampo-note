@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.AppStrings
 import android.widget.Toast
+import com.example.ui.strings
+import com.example.ui.LocalAppLanguage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -253,7 +256,7 @@ fun ReaderScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Exit reader mode",
+                                contentDescription = AppStrings.cdExitReader(),
                                 tint = currentTheme.textPrimaryColor
                             )
                         }
@@ -289,7 +292,7 @@ fun ReaderScreen(
                             ) {
                                 Icon(
                                     imageVector = if (isSpeaking) Icons.Default.Pause else Icons.AutoMirrored.Filled.VolumeUp,
-                                    contentDescription = "Read Aloud",
+                                    contentDescription = AppStrings.cdReadAloud(),
                                     tint = currentTheme.primaryColor,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -320,7 +323,7 @@ fun ReaderScreen(
                             Box {
                                 Icon(
                                     imageVector = Icons.Default.Bookmark,
-                                    contentDescription = "Annotations",
+                                    contentDescription = AppStrings.cdAnnotations(),
                                     tint = if (highlights.isNotEmpty()) currentTheme.primaryColor else currentTheme.textMutedColor
                                 )
                                 if (highlights.isNotEmpty()) {
@@ -471,7 +474,7 @@ fun ReaderScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
-                                                    text = "¶ ${index + 1}/${paragraphs.size}",
+                                                    text = "\u200E¶ ${index + 1}/${paragraphs.size}\u200E",
                                                     color = pageTheme.accentColor,
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold
@@ -526,7 +529,7 @@ fun ReaderScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = if (currentChapterTitle.isNotBlank()) currentChapterTitle else "¶ ${activeSegmentIndex + 1}/${totalSegments.coerceAtLeast(1)}",
+                                    text = if (currentChapterTitle.isNotBlank()) currentChapterTitle else "\u200E¶ ${activeSegmentIndex + 1}/${totalSegments.coerceAtLeast(1)}\u200E",
                                     color = currentTheme.textMutedColor,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
@@ -622,7 +625,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.SkipPrevious,
-                                        contentDescription = "Previous segment",
+                                        contentDescription = AppStrings.cdPreviousSegment(),
                                         tint = currentTheme.primaryColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -661,7 +664,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.SkipNext,
-                                        contentDescription = "Next segment",
+                                        contentDescription = AppStrings.cdNextSegment(),
                                         tint = currentTheme.primaryColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -699,7 +702,7 @@ fun ReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Stop,
-                                        contentDescription = "Stop",
+                                        contentDescription = AppStrings.cdStop(),
                                         tint = currentTheme.accentColor,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -780,7 +783,7 @@ fun ReaderScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Read Aloud from this paragraph",
+                            text = LocalAppLanguage.current.strings().rdReadFromHere(),
                             color = currentTheme.primaryColor,
                             fontSize = 12.sp
                         )
@@ -789,7 +792,7 @@ fun ReaderScreen(
                     OutlinedTextField(
                         value = annotationInput,
                         onValueChange = { annotationInput = it },
-                        label = { Text("Add personal note or reflection") },
+                        label = { Text(LocalAppLanguage.current.strings().addReflectionLabel()) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = currentTheme.primaryColor,
@@ -820,12 +823,12 @@ fun ReaderScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primaryColor)
                 ) {
-                    Text("Save", color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
+                    Text(LocalAppLanguage.current.strings().save(), color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { selectedParagraphForAnnotation = null }) {
-                    Text("Close", color = currentTheme.textMutedColor)
+                    Text(LocalAppLanguage.current.strings().close(), color = currentTheme.textMutedColor)
                 }
             }
         )
@@ -845,7 +848,7 @@ fun ReaderScreen(
                     .navigationBarsPadding()
             ) {
                 Text(
-                    text = "Saved Annotations & Bookmarks (${highlights.size})",
+                    text = LocalAppLanguage.current.strings().rdSavedAnnotations(highlights.size.toString()),
                     color = currentTheme.textPrimaryColor,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
@@ -860,7 +863,7 @@ fun ReaderScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No annotations yet. Tap any passage while reading to highlight it or add notes.",
+                            text = LocalAppLanguage.current.strings().rdNoAnnotations(),
                             color = currentTheme.textMutedColor,
                             fontSize = 13.sp
                         )
@@ -895,7 +898,7 @@ fun ReaderScreen(
                                         if (hl.annotationText.isNotBlank()) {
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = "Note: ${hl.annotationText}",
+                                                text = LocalAppLanguage.current.strings().rdNotePrefix("${hl.annotationText}"),
                                                 color = currentTheme.primaryColor,
                                                 fontSize = 12.sp
                                             )
@@ -912,7 +915,7 @@ fun ReaderScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete highlight",
+                                            contentDescription = AppStrings.cdDeleteHighlight(),
                                             tint = currentTheme.accentColor,
                                             modifier = Modifier.size(16.dp)
                                         )

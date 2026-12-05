@@ -1,6 +1,8 @@
 package com.example.ui.dialogs
 
 import android.widget.Toast
+import com.example.ui.strings
+import com.example.ui.LocalAppLanguage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -162,7 +164,7 @@ fun VoiceSettingsSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Voice Reader Studio",
+                        text = LocalAppLanguage.current.strings().voiceReaderStudio(),
                         color = currentTheme.textPrimaryColor,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -178,7 +180,7 @@ fun VoiceSettingsSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = LocalAppLanguage.current.strings().cdClose(),
                         tint = currentTheme.textMutedColor,
                         modifier = Modifier.size(18.dp)
                     )
@@ -279,7 +281,7 @@ fun VoiceSettingsSheet(
             onDismissRequest = { showAddPronunciationDialog = false },
             title = {
                 Text(
-                    text = "Add Custom Pronunciation",
+                    text = LocalAppLanguage.current.strings().addCustomPronunciation(),
                     color = currentTheme.textPrimaryColor,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
@@ -288,7 +290,7 @@ fun VoiceSettingsSheet(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Specify phonetic pronunciation for names, places, or foreign words:",
+                        text = LocalAppLanguage.current.strings().phoneticHint(),
                         color = currentTheme.textMutedColor,
                         fontSize = 12.sp
                     )
@@ -296,7 +298,7 @@ fun VoiceSettingsSheet(
                     OutlinedTextField(
                         value = newWordInput,
                         onValueChange = { newWordInput = it },
-                        label = { Text("Word in text (e.g. محمد or Alex)") },
+                        label = { Text(LocalAppLanguage.current.strings().wordInTextLabel()) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -304,7 +306,7 @@ fun VoiceSettingsSheet(
                     OutlinedTextField(
                         value = newPronounceInput,
                         onValueChange = { newPronounceInput = it },
-                        label = { Text("Pronounce as (e.g. مُحَمَّد or Ah-lex)") },
+                        label = { Text(LocalAppLanguage.current.strings().pronounceAsExampleLabel()) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -324,12 +326,12 @@ fun VoiceSettingsSheet(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primaryColor)
                 ) {
-                    Text("Save", color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
+                    Text(LocalAppLanguage.current.strings().save(), color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddPronunciationDialog = false }) {
-                    Text("Cancel", color = currentTheme.textMutedColor)
+                    Text(LocalAppLanguage.current.strings().cancel(), color = currentTheme.textMutedColor)
                 }
             }
         )
@@ -401,13 +403,13 @@ private fun VoiceSelectionContent(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "No dedicated voice installed for ${selectedLanguage.displayName}",
+                        text = LocalAppLanguage.current.strings().noVoiceInstalled(selectedLanguage.displayName),
                         color = currentTheme.textMutedColor,
                         fontSize = 13.sp
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "System will use the default speech synthesizer engine",
+                        text = LocalAppLanguage.current.strings().defaultEngineNote(),
                         color = currentTheme.textMutedColor.copy(alpha = 0.7f),
                         fontSize = 11.sp
                     )
@@ -489,7 +491,7 @@ private fun VoiceSelectionContent(
                             ) {
                                 Icon(
                                     imageVector = if (isPreviewing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = "Preview voice",
+                                    contentDescription = LocalAppLanguage.current.strings().cdPreviewVoice(),
                                     tint = if (isPreviewing) {
                                         if (currentTheme.isLight) Color.White else currentTheme.backgroundColor
                                     } else currentTheme.primaryColor,
@@ -574,7 +576,7 @@ private fun ReadingStylesContent(
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = LocalAppLanguage.current.strings().cdSelected(),
                             tint = currentTheme.primaryColor,
                             modifier = Modifier.size(18.dp)
                         )
@@ -630,7 +632,7 @@ private fun SpeedAndOptionsContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Narration Speed",
+                    text = LocalAppLanguage.current.strings().narrationSpeed(),
                     color = currentTheme.textPrimaryColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -699,7 +701,7 @@ private fun SpeedAndOptionsContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Read Entire Story",
+                            text = LocalAppLanguage.current.strings().readEntireStory(),
                             color = currentTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -725,13 +727,13 @@ private fun SpeedAndOptionsContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Smart Reading",
+                            text = LocalAppLanguage.current.strings().smartReading(),
                             color = currentTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Enhances pauses, headings & abbreviations without modifying your text",
+                            text = LocalAppLanguage.current.strings().smartReadingDesc(),
                             color = currentTheme.textMutedColor,
                             fontSize = 11.sp
                         )
@@ -751,13 +753,13 @@ private fun SpeedAndOptionsContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Multi-Speaker Dialogue Pitch",
+                            text = LocalAppLanguage.current.strings().multiSpeakerPitch(),
                             color = currentTheme.textPrimaryColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Subtle vocal modulation for conversational character dialogue",
+                            text = LocalAppLanguage.current.strings().multiSpeakerPitchDesc(),
                             color = currentTheme.textMutedColor,
                             fontSize = 11.sp
                         )
@@ -793,7 +795,7 @@ private fun SpeedAndOptionsContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "High-Quality AI Cloud Voices",
+                                text = LocalAppLanguage.current.strings().aiCloudVoices(),
                                 color = currentTheme.textPrimaryColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -821,14 +823,14 @@ private fun SpeedAndOptionsContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Audio Cache: $cacheSize",
+                        text = LocalAppLanguage.current.strings().audioCacheLabel(cacheSize.toString()),
                         color = currentTheme.textMutedColor,
                         fontSize = 11.sp
                     )
 
                     TextButton(onClick = onClearCache) {
                         Text(
-                            text = "Clear Cache",
+                            text = LocalAppLanguage.current.strings().clearCache(),
                             color = currentTheme.accentColor,
                             fontSize = 11.sp
                         )
@@ -855,13 +857,13 @@ private fun PronunciationContent(
         ) {
             Column {
                 Text(
-                    text = "Custom Pronunciation Rules",
+                    text = LocalAppLanguage.current.strings().customPronRules(),
                     color = currentTheme.textPrimaryColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Fix names, Arabic terms, and fictional words",
+                    text = LocalAppLanguage.current.strings().customPronRulesDesc(),
                     color = currentTheme.textMutedColor,
                     fontSize = 11.sp
                 )
@@ -880,7 +882,7 @@ private fun PronunciationContent(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Add Rule",
+                    text = LocalAppLanguage.current.strings().addRule(),
                     color = if (currentTheme.isLight) Color.White else currentTheme.backgroundColor,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -898,7 +900,7 @@ private fun PronunciationContent(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No custom pronunciation rules yet.\nTap 'Add Rule' to specify how particular words should sound.",
+                    text = LocalAppLanguage.current.strings().noRulesYet(),
                     color = currentTheme.textMutedColor,
                     fontSize = 12.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -953,7 +955,7 @@ private fun PronunciationContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "Remove rule",
+                                    contentDescription = LocalAppLanguage.current.strings().cdRemoveRule(),
                                     tint = currentTheme.accentColor,
                                     modifier = Modifier.size(16.dp)
                                 )

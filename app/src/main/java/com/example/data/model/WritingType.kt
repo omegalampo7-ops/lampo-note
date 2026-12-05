@@ -1,6 +1,7 @@
 package com.example.data.model
 
 import com.example.ui.AppLanguage
+import com.example.ui.AppStrings
 
 /**
  * Defines the core writing types available in the application.
@@ -144,9 +145,9 @@ enum class WritingType(
         placeholderText = "Custom layout notes..."
     );
 
-    fun getLocalizedDisplayName(lang: AppLanguage): String {
-        if (lang != AppLanguage.ARABIC) return displayName
-        return when (this) {
+    fun getLocalizedDisplayName(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> displayName
+        AppLanguage.ARABIC -> when (this) {
             STORY -> "قصة"
             POETRY -> "شعر"
             CONVERSATION -> "محادثة"
@@ -162,11 +163,75 @@ enum class WritingType(
             FREE_WRITING -> "كتابة حرة"
             CUSTOM -> "مخصص"
         }
+        AppLanguage.GERMAN -> when (this) {
+            STORY -> "Geschichte"
+            POETRY -> "Gedichte"
+            CONVERSATION -> "Gespräch"
+            BROADCAST -> "Sendung"
+            PLANNING -> "Planung"
+            IDEAS -> "Ideen"
+            DIARY -> "Tagebuch"
+            SCRIPT -> "Drehbuch"
+            LETTER -> "Brief"
+            NOTE -> "Notizen"
+            RESEARCH -> "Forschung / Studium"
+            LIST -> "Liste / Checkliste"
+            FREE_WRITING -> "Freies Schreiben"
+            CUSTOM -> "Benutzerdefiniert"
+        }
+        AppLanguage.SPANISH -> when (this) {
+            STORY -> "Historia"
+            POETRY -> "Poesía"
+            CONVERSATION -> "Conversación"
+            BROADCAST -> "Transmisión"
+            PLANNING -> "Planificación"
+            IDEAS -> "Ideas"
+            DIARY -> "Diario"
+            SCRIPT -> "Guion"
+            LETTER -> "Carta"
+            NOTE -> "Notas"
+            RESEARCH -> "Investigación / Estudio"
+            LIST -> "Lista / Verificación"
+            FREE_WRITING -> "Escritura libre"
+            CUSTOM -> "Personalizado"
+        }
+        AppLanguage.FRENCH -> when (this) {
+            STORY -> "Histoire"
+            POETRY -> "Poésie"
+            CONVERSATION -> "Conversation"
+            BROADCAST -> "Diffusion"
+            PLANNING -> "Planification"
+            IDEAS -> "Idées"
+            DIARY -> "Journal"
+            SCRIPT -> "Scénario"
+            LETTER -> "Lettre"
+            NOTE -> "Notes"
+            RESEARCH -> "Recherche / Études"
+            LIST -> "Liste / Contrôle"
+            FREE_WRITING -> "Écriture libre"
+            CUSTOM -> "Personnalisé"
+        }
+        AppLanguage.JAPANESE -> when (this) {
+            STORY -> "ストーリー"
+            POETRY -> "詩"
+            CONVERSATION -> "会話"
+            BROADCAST -> "放送"
+            PLANNING -> "計画"
+            IDEAS -> "アイデア"
+            DIARY -> "日記"
+            SCRIPT -> "脚本"
+            LETTER -> "手紙"
+            NOTE -> "ノート"
+            RESEARCH -> "研究 / 学習"
+            LIST -> "リスト / チェックリスト"
+            FREE_WRITING -> "自由執筆"
+            CUSTOM -> "カスタム"
+        }
     }
 
-    fun getLocalizedSubtitle(lang: AppLanguage): String {
-        if (lang != AppLanguage.ARABIC) return subtitle
-        return when (this) {
+    fun getLocalizedSubtitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> subtitle
+        AppLanguage.ARABIC -> when (this) {
             STORY -> "روايات، قصص قصيرة، خيال وحكايات ملحمية"
             POETRY -> "قصائد، أبيات، ومقاطع غنائية"
             CONVERSATION -> "حوارات، تبادل الشخصيات ومقابلات"
@@ -182,6 +247,70 @@ enum class WritingType(
             FREE_WRITING -> "تدفق فكري حر وغير مقيد بدون توقف"
             CUSTOM -> "قالب مخصص ومرن لمختلف التنسيقات"
         }
+        AppLanguage.GERMAN -> when (this) {
+            STORY -> "Romane, Kurzgeschichten, Fiktion & epische Erzählungen"
+            POETRY -> "Gedichte, Verse, Strophen & lyrisches Schreiben"
+            CONVERSATION -> "Dialoge, Figurenwechsel & Interviews"
+            BROADCAST -> "Ankündigungen, Podcast-Skripte & gesprochene Inhalte"
+            PLANNING -> "Ziele, Meilensteine, Aufgaben & strukturierte Schritte"
+            IDEAS -> "Brainstorming, Inspirationsblitze & Konzepterfassung"
+            DIARY -> "Persönliche Reflexionen, Tagesprotokolle & Stimmungseinträge"
+            SCRIPT -> "Drehbücher, Theaterszenen, Aktionen & Übergänge"
+            LETTER -> "Persönliche Mitteilungen, formelle Briefe & Korrespondenz"
+            NOTE -> "Klare, vielseitige Freiform-Notizen"
+            RESEARCH -> "Akademische Notizen, Forschungshypothesen & Studienzusammenfassungen"
+            LIST -> "Checklisten, einzelne Aufgaben & Inventar"
+            FREE_WRITING -> "Völlig uneingeschränkter Bewusstseinsstrom"
+            CUSTOM -> "Flexible benutzerdefinierte Vorlage für zukünftige Formate"
+        }
+        AppLanguage.SPANISH -> when (this) {
+            STORY -> "Novelas, relatos cortos, ficción e historias épicas"
+            POETRY -> "Poemas, versos, estrofas y escritura lírica"
+            CONVERSATION -> "Diálogos, intercambios de personajes y entrevistas"
+            BROADCAST -> "Anuncios, guiones de pódcast y contenido hablado"
+            PLANNING -> "Metas, hitos, tareas y pasos estructurados"
+            IDEAS -> "Lluvia de ideas, destellos de inspiración y captura de conceptos"
+            DIARY -> "Reflexiones personales, registros diarios y entradas de ánimo"
+            SCRIPT -> "Guiones, escenas teatrales, acciones y transiciones"
+            LETTER -> "Misivas personales, cartas formales y correspondencia"
+            NOTE -> "Notas limpias y versátiles de formato libre"
+            RESEARCH -> "Notas académicas, hipótesis de investigación y resúmenes de estudio"
+            LIST -> "Listas de verificación, tareas detalladas e inventario"
+            FREE_WRITING -> "Flujo de conciencia completamente libre"
+            CUSTOM -> "Plantilla personalizada flexible para futuros formatos"
+        }
+        AppLanguage.FRENCH -> when (this) {
+            STORY -> "Romans, nouvelles, fiction et récits épiques"
+            POETRY -> "Poèmes, vers, strophes et écriture lyrique"
+            CONVERSATION -> "Dialogues, échanges de personnages et interviews"
+            BROADCAST -> "Annonces, scripts de podcast et contenu parlé"
+            PLANNING -> "Objectifs, étapes clés, tâches et démarches structurées"
+            IDEAS -> "Remue-méninges, éclairs d'inspiration et capture de concepts"
+            DIARY -> "Réflexions personnelles, journaux quotidiens et notes d'humeur"
+            SCRIPT -> "Scénarios, scènes de théâtre, actions et transitions"
+            LETTER -> "Missives personnelles, lettres formelles et correspondance"
+            NOTE -> "Notes claires et polyvalentes en format libre"
+            RESEARCH -> "Notes académiques, hypothèses de recherche et résumés d'études"
+            LIST -> "Listes de contrôle, tâches détaillées et inventaire"
+            FREE_WRITING -> "Flux de conscience totalement libre"
+            CUSTOM -> "Modèle personnalisé flexible pour les formats futurs"
+        }
+        AppLanguage.JAPANESE -> when (this) {
+            STORY -> "小説、短編、フィクション、壮大な物語"
+            POETRY -> "詩、韻文、連、叙情的な執筆"
+            CONVERSATION -> "対話、キャラクターのやり取り、インタビュー"
+            BROADCAST -> "告知、ポッドキャスト台本、音声コンテンツ"
+            PLANNING -> "目標、マイルストーン、タスク、構造化されたステップ"
+            IDEAS -> "ブレインストーミング、ひらめき、アイデアの記録"
+            DIARY -> "個人的な振り返り、日々の記録、気分のエントリー"
+            SCRIPT -> "脚本、演劇シーン、アクション、転換"
+            LETTER -> "個人的な便り、正式な手紙、通信"
+            NOTE -> "すっきりした万能な自由形式ノート"
+            RESEARCH -> "学術ノート、研究仮説、学習要約"
+            LIST -> "チェックリスト、項目別タスク、在庫"
+            FREE_WRITING -> "完全に自由な意識の流れ"
+            CUSTOM -> "将来の形式向けの柔軟なカスタムテンプレート"
+        }
     }
 
     companion object {
@@ -190,9 +319,9 @@ enum class WritingType(
             return entries.find { it.id.equals(id, ignoreCase = true) } ?: NOTE
         }
 
-        fun getLocalizedCategory(cat: String, lang: AppLanguage): String {
-            if (lang != AppLanguage.ARABIC) return cat
-            return when (cat) {
+        fun getLocalizedCategory(cat: String, lang: AppLanguage): String = when (lang) {
+            AppLanguage.ENGLISH -> cat
+            AppLanguage.ARABIC -> when (cat) {
                 "Storytelling & Fiction" -> "السرد والقصص"
                 "Dialogue & Spoken" -> "الحوار والمنطوق"
                 "Organization & Structure" -> "التنظيم والتخطيط"
@@ -200,6 +329,56 @@ enum class WritingType(
                 "Open & Free" -> "حر ومفتوح"
                 else -> cat
             }
+            AppLanguage.GERMAN -> when (cat) {
+                "Storytelling & Fiction" -> "Erzählungen & Fiktion"
+                "Dialogue & Spoken" -> "Dialog & Gesprochenes"
+                "Organization & Structure" -> "Organisation & Struktur"
+                "Personal & Reflective" -> "Persönlich & Reflektierend"
+                "Open & Free" -> "Offen & Frei"
+                else -> cat
+            }
+            AppLanguage.SPANISH -> when (cat) {
+                "Storytelling & Fiction" -> "Narrativa y ficción"
+                "Dialogue & Spoken" -> "Diálogo y palabra hablada"
+                "Organization & Structure" -> "Organización y estructura"
+                "Personal & Reflective" -> "Personal y reflexivo"
+                "Open & Free" -> "Abierto y libre"
+                else -> cat
+            }
+            AppLanguage.FRENCH -> when (cat) {
+                "Storytelling & Fiction" -> "Récit et fiction"
+                "Dialogue & Spoken" -> "Dialogue et parole"
+                "Organization & Structure" -> "Organisation et structure"
+                "Personal & Reflective" -> "Personnel et réflexif"
+                "Open & Free" -> "Ouvert et libre"
+                else -> cat
+            }
+            AppLanguage.JAPANESE -> when (cat) {
+                "Storytelling & Fiction" -> "ストーリーテリングとフィクション"
+                "Dialogue & Spoken" -> "対話とスピーチ"
+                "Organization & Structure" -> "整理と構造"
+                "Personal & Reflective" -> "個人的で内省的"
+                "Open & Free" -> "自由形式"
+                else -> cat
+            }
         }
     }
+}
+
+/** Title shown for a note the user has not named yet, in the reader's language. */
+fun WritingType.localizedUntitledTitle(lang: AppLanguage): String =
+    AppStrings.untitledFor(lang, getLocalizedDisplayName(lang))
+
+/**
+ * Notes created before the app was localized keep an English auto title such as
+ * "Untitled Letter". Show the localized version instead so the title and the
+ * list the note lives in agree.
+ */
+fun localizedNoteTitle(rawTitle: String, type: WritingType, lang: AppLanguage): String {
+    val trimmed = rawTitle.trim()
+    if (trimmed.isEmpty()) return type.localizedUntitledTitle(lang)
+    if (lang == AppLanguage.ARABIC && trimmed.startsWith("Untitled ", ignoreCase = true)) {
+        return type.localizedUntitledTitle(lang)
+    }
+    return rawTitle
 }

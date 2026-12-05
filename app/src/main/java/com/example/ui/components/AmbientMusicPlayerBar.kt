@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.audio.displayTitle
+import com.example.audio.displaySubtitle
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -39,6 +41,9 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.MusicNote
@@ -84,6 +89,7 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.AmbientTrack
 import com.example.audio.CosmicAudioEngine
 import com.example.audio.MusicCategory
+import com.example.audio.MusicLibraryStore
 import com.example.ui.AppLanguage
 import com.example.ui.AppStrings
 import com.example.ui.LocalAppLanguage
@@ -104,7 +110,11 @@ fun AmbientMusicPlayerBar(
     val boostEnabled by audioEngine.boostEnabled.collectAsState()
 
     var showTrackSheet by remember { mutableStateOf(false) }
+    var showNowPlaying by remember { mutableStateOf(false) }
+    var addTrackFor by remember { mutableStateOf<AmbientTrack?>(null) }
     var showInlineVolume by remember { mutableStateOf(false) }
+    val favorites by audioEngine.favorites.collectAsState()
+    val userPlaylists by MusicLibraryStore.playlistsFlow.collectAsState()
     var selectedCategoryFilter by remember { mutableStateOf<MusicCategory?>(null) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse_eq")
@@ -175,7 +185,7 @@ fun AmbientMusicPlayerBar(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { showTrackSheet = true }
+                        .clickable { showNowPlaying = true }
                         .padding(vertical = 2.dp)
                 ) {
                     Box(
@@ -268,7 +278,7 @@ fun AmbientMusicPlayerBar(
                     IconButton(
                         onClick = { showInlineVolume = !showInlineVolume },
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(48.dp)
                             .testTag("btn_toggle_ambient_volume")
                     ) {
                         Icon(
@@ -290,7 +300,7 @@ fun AmbientMusicPlayerBar(
                             audioEngine.setTrack(tracks[nextIndex])
                         },
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(48.dp)
                             .testTag("btn_next_ambient_track")
                     ) {
                         Icon(
@@ -303,7 +313,7 @@ fun AmbientMusicPlayerBar(
 
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
                             .background(
                                 if (isPlaying) appTheme.primaryColor
@@ -346,7 +356,7 @@ fun AmbientMusicPlayerBar(
                             if (volume > 0.05f) {
                                 audioEngine.setVolume(0f)
                             } else {
-                                audioEngine.setVolume(0.85f)
+                                audioEngine.setVolume(0.6f)
                             }
                         },
                         modifier = Modifier
@@ -459,7 +469,7 @@ fun AmbientMusicPlayerBar(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
+                            contentDescription = AppStrings.cdPlayPause(),
                             tint = if (isPlaying) (if (appTheme.isLight) Color.White else appTheme.backgroundColor) else appTheme.textPrimaryColor
                         )
                     }
@@ -491,7 +501,7 @@ fun AmbientMusicPlayerBar(
                                 .padding(horizontal = 14.dp, vertical = 7.dp)
                         ) {
                             Text(
-                                text = if (currentLang == AppLanguage.ARABIC) "جميع القوائم (${AmbientTrack.values().size})" else "All Playlists (${AmbientTrack.values().size})",
+                                text = AppStrings.allPlaylists(count = "${AmbientTrack.values().size}"),
                                 color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -502,7 +512,7 @@ fun AmbientMusicPlayerBar(
                     // Categorized items
                     items(MusicCategory.values()) { cat ->
                         val isSelected = selectedCategoryFilter == cat
-                        val catTitle = if (currentLang == AppLanguage.ARABIC) cat.titleAr else cat.titleEn
+                        val catTitle = cat.titleFor(currentLang)
                         val trackCount = AmbientTrack.values().count { it.category == cat }
                         val catIcon = getCategoryIcon(cat)
 
@@ -583,7 +593,7 @@ fun AmbientMusicPlayerBar(
                         ) {
                             Icon(
                                 imageVector = iconVector,
-                                contentDescription = track.title,
+                                contentDescription = track.displayTitle(),
                                 tint = if (isSelected) appTheme.primaryColor else appTheme.textMutedColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -594,7 +604,7 @@ fun AmbientMusicPlayerBar(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = track.title,
+                                    text = track.displayTitle(),
                                     color = if (isSelected) appTheme.textPrimaryColor else appTheme.textMutedColor,
                                     fontSize = 14.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -604,7 +614,7 @@ fun AmbientMusicPlayerBar(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "• ${if (currentLang == AppLanguage.ARABIC) track.category.titleAr else track.category.titleEn}",
+                                    text = "• ${track.category.titleFor(currentLang)}",
                                     color = appTheme.textMutedColor.copy(alpha = 0.6f),
                                     fontSize = 10.sp,
                                     maxLines = 1,
@@ -612,17 +622,45 @@ fun AmbientMusicPlayerBar(
                                 )
                             }
                             Text(
-                                text = track.subtitle,
+                                text = track.displaySubtitle(),
                                 color = appTheme.textMutedColor.copy(alpha = 0.8f),
                                 fontSize = 11.sp,
                                 maxLines = 2
                             )
                         }
 
+                        IconButton(
+                            onClick = { audioEngine.toggleFavorite(track) },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag("btn_library_favorite_${track.name.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = if (favorites.contains(track.name)) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = currentLang.strings().likedTracks(),
+                                tint = if (favorites.contains(track.name)) Color(0xFFFF6B8A) else appTheme.textMutedColor,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+
+                        IconButton(
+                            onClick = { addTrackFor = track },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag("btn_library_add_playlist_${track.name.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlaylistAdd,
+                                contentDescription = currentLang.strings().addToPlaylist(),
+                                tint = appTheme.textMutedColor,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+
                         if (isSelected && isPlaying) {
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
-                                contentDescription = "Active Track",
+                                contentDescription = AppStrings.cdActiveTrack(),
                                 tint = appTheme.primaryColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -649,7 +687,7 @@ fun AmbientMusicPlayerBar(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Icon(
                                 imageVector = Icons.Default.Bolt,
-                                contentDescription = "Speaker Boost",
+                                contentDescription = AppStrings.cdSpeakerBoost(),
                                 tint = if (boostEnabled) appTheme.accentColor else appTheme.textMutedColor,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -692,7 +730,7 @@ fun AmbientMusicPlayerBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = "Volume",
+                        contentDescription = AppStrings.cdVolume(),
                         tint = appTheme.primaryColor,
                         modifier = Modifier.size(20.dp)
                     )
@@ -721,6 +759,37 @@ fun AmbientMusicPlayerBar(
                 )
             }
         }
+    }
+
+    if (showNowPlaying) {
+        NowPlayingSheet(
+            audioEngine = audioEngine,
+            onOpenLibrary = {
+                showNowPlaying = false
+                showTrackSheet = true
+            },
+            onDismiss = { showNowPlaying = false }
+        )
+    }
+
+    addTrackFor?.let { track ->
+        AddToPlaylistDialog(
+            track = track,
+            userPlaylists = userPlaylists,
+            onPick = { playlistId ->
+                MusicLibraryStore.setPlaylists(
+                    userPlaylists.map { playlist ->
+                        if (playlist.id == playlistId && !playlist.trackNames.contains(track.name)) {
+                            playlist.copy(trackNames = playlist.trackNames + track.name)
+                        } else {
+                            playlist
+                        }
+                    }
+                )
+                addTrackFor = null
+            },
+            onDismiss = { addTrackFor = null }
+        )
     }
 }
 
