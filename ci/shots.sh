@@ -586,6 +586,59 @@ prove_lang_sheet ja "タイプライター" "シネマティックスクロー�
 # English app on an Arabic-first store page. The tour edits the seeded rows in
 # the app's own database (app stopped, root) so the shipped APK shows Arabic
 # content without changing the APK itself.
+# The seeding script lives in its own file so a heredoc inside the function
+# cannot swallow the rest of the tour when this file is edited later.
+cat > /tmp/seed_arabic.py <<'PYSEEDX'
+import sqlite3, glob, os, sys, traceback
+out = sys.argv[1]
+log = []
+repl = [
+  ('Video Demo', 'مذكرة الفيديو'),
+  ('Companion Demo', 'المذكرة الرفيقة'),
+  ('The robot waves, then dances 3 times', 'الروبوت يلوّح بيده، ثم يرقص ثلاث مرات أمام البحر'),
+  ('The lamp on the desk flickers when the tide comes', 'المصباح على المكتب يومض كلما ارتفع المدّ'),
+  ('I keep a list of things I want to finish before winter', 'أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء'),
+  ('Ideas', 'أفكار'),
+  ('Video', 'فيديو'),
+]
+tags = [('Deep Ocean', 'المحيط العميق'), ('Cosmic', 'كوني')]
+para = 'المصباح على المكتب يومض كلما ارتفع المدّ. أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء، والمصباح أولها.'
+try:
+    for path in sorted(glob.glob('/tmp/dbpull/*.db')):
+        con = sqlite3.connect(path)
+        cur = con.cursor()
+        tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+        log.append('SEED %s tables: %s' % (os.path.basename(path), ','.join(tables)))
+        for t in tables:
+            try:
+                cols = [c[1] for c in cur.execute('PRAGMA table_info("%s")' % t)]
+            except Exception:
+                continue
+            for c in cols:
+                for k, v in repl:
+                    try:
+                        cur.execute('UPDATE "%s" SET "%s" = REPLACE("%s", ?, ?)' % (t, c, c), (k, v))
+                    except Exception:
+                        pass
+                if t == 'tags':
+                    for k, v in tags:
+                        try:
+                            cur.execute('UPDATE "tags" SET "%s" = ? WHERE "%s" = ?' % (c, c), (v, k))
+                        except Exception:
+                            pass
+                try:
+                    cur.execute('UPDATE "%s" SET "%s" = ? WHERE "%s" LIKE ?' % (t, c, c), (para, '%المصباح على المكتب%'))
+                except Exception:
+                    pass
+        con.commit()
+        con.close()
+        log.append('SEED committed %s' % os.path.basename(path))
+except Exception:
+    log.append('SEED error: ' + traceback.format_exc().replace('\n', ' '))
+open(os.path.join(out, 'seed.log'), 'w').write('\n'.join(log) + '\n')
+print('\n'.join(log))
+PYSEEDX
+
 seed_arabic() {
   $ADB shell am force-stop $PKG
   $ADB root >/dev/null 2>&1; sleep 3
@@ -599,81 +652,8 @@ seed_arabic() {
     $ADB pull "/data/data/$PKG/databases/$f-shm" "/tmp/dbpull/$f-shm" >/dev/null 2>&1
   done
   uid=$($ADB shell stat -c %u /data/data/$PKG | tr -d '\r')
-  python3 - "$OUT" <<'PYSEED'
-import sqlite3, glob, os, sys
-out = sys.argv[1]
-repl = [
-  ('Video Demo', 'مذكرة الفيديو'),
-  ('Companion Demo', 'المذكرة الرفيقة'),
-  ('The robot waves, then dances 3 times', 'الروبوت يلوّح بيده، ثم يرقص ثلاث مرات أمام البحر'),
-  ('The lamp on the desk flickers when the tide comes', 'المصباح على المكتب يومض كلما ارتفع المدّ'),
-  ('I keep a list of things I want to finish before winter', 'أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء'),
-  ('Ideas', 'أفكار'),
-  ('Video', 'فيديو'),
-]
-tags = [('Deep Ocean', 'المحيط العميق'), ('Cosmic', 'كوني')]
-para = 'المصباح على المكتب يومض كلما ارتفع المدّ. أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء، والمصباح أولها.'
-lines = []
-for path in sorted(glob.glob('/tmp/dbpull/*.db')):
-    con = sqlite3.connect(path); cur = con.cursor()
-    tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-    lines.append('SEED %s tables: %s' % (os.path.basename(path), ','.join(tables)))
-    for t in tables:
-        try:
-            cols = [c[1] for c in cur.execute('PRAGMA table_info("%s")' % t)]
-        except Exception:
-            continue
-        for c in cols:
-            for k, v in repl:
-                try:
-                    cur.execute('UPDATE "%s" SET "%s" = REPLACE("%s", ?, ?)' % (t, c, c), (k, v))
-                except Exception:
-                    pass
-            if t == 'tags':
-                for k, v in tags:
-                    try:
-                        cur.execute('UPDATE "tags" SET "%s" = ? WHERE "%s" = ?' % (c, c), (v, k))
-                    except Exception:
-                        pass
-            # the companion body is longer than the sentence we replace, so set
-            # the whole cell rather than leave an English tail behind it
-            try:
-                cur.execute('UPDATE "%s" SET "%s" = ? WHERE "%s" LIKE ?' % (t, c, c), (para, '%المصباح على المكتب%'))
-            except Exception:
-                pass
-    con.commit(); con.close()
-open(os.path.join(out, 'seed.log'), 'w').write('\n'.join(lines) + '\n')
-PYSEED'
-import sqlite3, glob, os, sys
-out = sys.argv[1]
-repl = [
-  ('Video Demo', 'مذكرة الفيديو'),
-  ('Companion Demo', 'المذكرة الرفيقة'),
-  ('The robot waves, then dances 3 times', 'الروبوت يلوّح بيده، ثم يرقص ثلاث مرات أمام البحر'),
-  ('The lamp on the desk flickers when the tide comes', 'المصباح على المكتب يومض كلما ارتفع المدّ'),
-  ('I keep a list of things I want to finish before winter', 'أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء'),
-  ('Ideas', 'أفكار'),
-  ('Video', 'فيديو'),
-]
-lines = []
-for path in sorted(glob.glob('/tmp/dbpull/*.db')):
-    con = sqlite3.connect(path); cur = con.cursor()
-    tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-    lines.append('SEED %s tables: %s' % (os.path.basename(path), ','.join(tables)))
-    for t in tables:
-        try:
-            cols = [c[1] for c in cur.execute('PRAGMA table_info("%s")' % t)]
-        except Exception:
-            continue
-        for c in cols:
-            for k, v in repl:
-                try:
-                    cur.execute('UPDATE "%s" SET "%s" = REPLACE("%s", ?, ?)' % (t, c, c), (k, v))
-                except Exception:
-                    pass
-    con.commit(); con.close()
-open(os.path.join(out, 'seed.log'), 'w').write('\n'.join(lines) + '\n')
-PYSEED
+  python3 /tmp/seed_arabic.py "$OUT" >> $OUT/tour.log 2>&1
+  echo "SEED python exit=$?" >> $OUT/tour.log
   for f in $dbs; do
     $ADB push "/tmp/dbpull/$f" "/data/data/$PKG/databases/$f" >/dev/null 2>&1
     $ADB shell "chown $uid:$uid /data/data/$PKG/databases/$f; restorecon /data/data/$PKG/databases/$f; rm -f /data/data/$PKG/databases/$f-wal /data/data/$PKG/databases/$f-shm" >/dev/null 2>&1
