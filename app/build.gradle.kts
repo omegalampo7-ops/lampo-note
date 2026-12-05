@@ -57,7 +57,7 @@ android {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfigs.findByName("release")?.let { signingConfig = it }
-      ndk { abiFilters += listOf("arm64-v8a") }
+      ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
   }
