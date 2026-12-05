@@ -1,0 +1,230 @@
+ADB pinned to emulator-5554
+Performing Streamed Install
+Success
+INSTALL store-apk sha256=623cd64ed03fecc5922584e6717bc5574afb58ce01c918b7501b7469f9fa33ea bytes=19344872
+    versionCode=1 minSdk=24 targetSdk=36
+    versionName=1.0
+TOUR scene-removal
+LANG en via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+CHECK-ID tutorial-open: PRESENT
+SHOT tutorial-1
+CHECK tutorial-title-en: PRESENT
+TAP-ID btn_tutorial_next -> 845 1550
+CHECK tutorial-page2-en: PRESENT
+TAP-ID btn_tutorial_next -> 845 1578
+TAP-ID btn_tutorial_back -> 206 1634
+CHECK tutorial-back2-en: PRESENT
+TAP-ID btn_tutorial_skip -> 897 888
+CHECK-ID-GONE tutorial-closed-en: GONE
+TAP Video Demo -> 258 1660
+TAP-ID btn_writer_tools -> 801 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 912 1088
+TEXTS video-tab-en: Close sheet | Drag handle | Writer Appearance & Page Styling | Close tools | Video Story | Stickers | Writing | AI Muse | Atmosphere | Story Video Generator | Present what you wrote in an animated video with custom aspect ratios & music | Animated Story Video Studio | Animates your written words with cinematic motion | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | Generate & Preview Story Video Now
+TAP-ID card_tools_video_generator -> 540 2001
+TEXTS video-sheet-en: Close sheet | Drag handle | Story Video Generator | Animated video of what you wrote | Close | Video preview | ‎00:01 / 00:08‎ | Replay | Pause | 1.0x | Aspect Ratio (Screen Format): | 16:9 Cinema | 9:16 Shorts | 1:1 Square | Animation & Visual Style: | Typewriter | Cinematic Scroll | Cosmic Glow | Ambient music included | Export & Share Story Video
+SHOT v-en
+CHECK-ID en-typewriter: PRESENT
+CHECK-ID en-scroll: PRESENT
+CHECK-ID en-cosmic: PRESENT
+CHECK-ID en-no-scene: ABSENT
+CHECK en-typewriter-text: PRESENT
+CHECK en-scroll-text: PRESENT
+CHECK en-cosmic-text: PRESENT
+CHECK en-no-scene-text: ABSENT
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+run-as: package not debuggable: com.lampo.note
+prefs unreadable
+MISS Companion Demo
+MISS Companion Demo
+TAP Companion Demo -> 318 1913
+TAP-ID btn_writer_tools -> 801 350
+TABROW y=1087 for id 'tab_tools_ai'
+MISS-ID tab_tools_ai
+TAP-ID tab_tools_ai -> 686 1088
+TEXTS ai-tab-en: Close sheet | Drag handle | Writer Appearance & Page Styling | Close tools | Writing | AI Muse | Atmosphere | Details | Export & Read | Writing ideas | Suggested ideas and endings from the app, without an AI model | ✨ Writing ideas: finish & expand | Analyze your writing and generate natural poetic or informative completions | Cosmic Muse Starters & Words | Overcome writer's block with poetic prompts, ocean musings, and evocative phrases
+TAP-ID card_tools_ai_expand -> 540 1874
+TAP-ID chip_mode_ideas -> 664 1708
+TAP-ID btn_ai_generate -> 540 2179
+SHOT companion-en
+CHECK en-companion-text: PRESENT
+CHECK en-own-word-latin: PRESENT
+CHECK-GONE en-old-fixed-paragraph: GONE
+CHECK-GONE en-old-fixed-paragraph-ar: GONE
+TAP-ID btn_home_tutorial -> 872 212
+CHECK-ID tutorial-reopen: PRESENT
+SHOT tutorial-reopen
+CHECK-ID tutorial-rotate-overlay: PRESENT
+CHECK tutorial-rotate-en: PRESENT
+SHOT tutorial-rotated
+CHECK-ID tutorial-rotate-back: PRESENT
+TAP-ID btn_tutorial_skip -> 897 916
+CHECK-ID-GONE tutorial-closed-reopen: GONE
+LANG ar via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+TAP-ID btn_home_tutorial -> 208 212
+CHECK-ID tutorial-reopen-ar: PRESENT
+CHECK tutorial-title-ar: PRESENT
+SHOT tutorial-ar
+TAP-ID btn_tutorial_skip -> 182 914
+TAP Video Demo -> 821 1660
+TAP-ID btn_writer_tools -> 402 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 333 1088
+TEXTS video-tab-ar: Close sheet | Drag handle | مظهر وتنسيق صفحة الكتابة | إغلاق الأدوات | فيديو القصة | الملصقات | الكتابة | مساعد الذكاء | الأجواء | التفاصيل | توليد فيديو القصة والملاحظة | عرض ما كتبته في فيديو متحرك مع أبعاد متعددة وموسيقى تأملية | استوديو توليد الفيديو المتحرك | عرض ما كتبته كلمة بكلمة مع مؤثرات سينمائية | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | توليد وعرض فيديو القصة الآن
+TAP-ID card_tools_video_generator -> 540 2001
+TEXTS video-sheet-ar: Close sheet | مقبض السحب | توليد فيديو القصة | عرض متحرك وسينمائي لما كتبته | إغلاق | معاينة الفيديو | ‎00:02 / 00:08‎ | إعادة التشغيل | إيقاف مؤقت | 1.0x | أبعاد الفيديو (حجم الشاشة): | 16:9 سينمائي | 9:16 ريلز/تيك توك | 1:1 مربع | أسلوب التحريك والعرض: | آلة كاتبة | تمرير سينمائي | توهج كوني | موسيقى هادئة مع الفيديو | تصدير ومشاركة فيديو القصة
+SHOT v-ar
+CHECK-ID ar-typewriter: PRESENT
+CHECK-ID ar-scroll: PRESENT
+CHECK-ID ar-cosmic: PRESENT
+CHECK-ID ar-no-scene: ABSENT
+CHECK ar-typewriter-text: PRESENT
+CHECK ar-scroll-text: PRESENT
+CHECK ar-cosmic-text: PRESENT
+CHECK ar-no-scene-text: ABSENT
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+run-as: package not debuggable: com.lampo.note
+prefs unreadable
+MISS Companion Demo
+MISS Companion Demo
+TAP Companion Demo -> 762 1687
+TAP-ID btn_writer_tools -> 402 350
+TABROW y=1087 for id 'tab_tools_ai'
+MISS-ID tab_tools_ai
+MISS-ID tab_tools_ai
+MISS-ID tab_tools_ai
+MISS-ID tab_tools_ai
+MISS-ID tab_tools_ai
+MISS-ID tab_tools_ai
+TAP-ID tab_tools_ai -> 361 1088
+TEXTS ai-tab-ar: Close sheet | Drag handle | مظهر وتنسيق صفحة الكتابة | إغلاق الأدوات | الملصقات | الكتابة | مساعد الذكاء | الأجواء | التفاصيل | تصدير وقراءة | أفكار كتابة | أفكار ونهايات مقترحة من التطبيق، بلا نموذج ذكاء اصطناعي | ✨ أفكار الكتابة: إكمال وتوسيع | حلّل كتابتك وأنشئ إكمالات شعرية أو معلوماتية طبيعية | بدايات وكلمات الإلهام الكوني | تغلّب على حبسة الكاتب بعبارات شعرية وتأملات بحرية وجمل موحية
+TAP-ID card_tools_ai_expand -> 540 1969
+TAP-ID chip_mode_ideas -> 416 1771
+TAP-ID btn_ai_generate -> 540 2179
+SHOT companion-ar
+CHECK ar-companion-text: PRESENT
+CHECK ar-own-word-latin: PRESENT
+CHECK-GONE ar-old-fixed-paragraph: GONE
+CHECK-GONE ar-old-fixed-paragraph-ar: GONE
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+ICON-PROOF: before =     com.lampo.note/com.example.MainActivity 
+TAP-ID btn_settings -> 87 212
+MISS-ID card_settings_app_icon
+SHOT icon-picker
+MISS-ID icon_choice_moon
+ICON-PROOF: after moon =     com.lampo.note/com.example.MainActivity
+ICON-PROOF: FAIL launchers=1
+MISS-ID btn_settings
+MISS-ID card_settings_app_icon
+MISS-ID icon_choice_default
+ICON-PROOF: after default =     com.lampo.note/com.example.MainActivity
+ICON-PROOF: FAIL restore launchers=1
+LANG de via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+TAP Video Demo -> 258 1660
+TAP-ID btn_writer_tools -> 885 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 912 1088
+TEXTS video-tab-de: Close sheet | Drag handle | Schreiboberfläche & Seitengestaltung | Werkzeuge schließen | Video Story | Stickers | Writing | AI Muse | Atmosphere | Story-Video-Generator | Präsentiere deinen Text als animiertes Video mit benutzerdefinierten Seitenverhältnissen & Musik | Animiertes Story-Video-Studio | Animiert deine geschriebenen Worte mit filmischer Bewegung | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | Story-Video jetzt erstellen & ansehen
+TAP-ID card_tools_video_generator -> 540 1969
+TEXTS video-sheet-de: Close sheet | Ziehgriff | Story-Video-Generator | Animiertes Video deines Textes | Schließen | Video-Vorschau | ‎00:01 / 00:08‎ | Wiederholen | Pause | 1.0x | Seitenverhältnis (Bildschirmformat): | 16:9 Cinema | 9:16 Shorts | 1:1 Square | Animations- & Bildstil: | Schreibmaschine | Cinematisches Scrollen | Kosmisches Glühen | Ambient-Musik inklusive | Story-Video exportieren & teilen
+SHOT v-de
+CHECK-ID de-typewriter: PRESENT
+CHECK-ID de-scroll: PRESENT
+CHECK-ID de-cosmic: PRESENT
+CHECK-ID de-no-scene: ABSENT
+CHECK de-typewriter-text: PRESENT
+CHECK de-scroll-text: PRESENT
+CHECK de-cosmic-text: PRESENT
+CHECK de-no-scene-text: ABSENT
+CHECK de-sheet-title: PRESENT
+CHECK de-export-btn: PRESENT
+SHOT sheet-de
+LANG es via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+TAP Video Demo -> 258 1660
+TAP-ID btn_writer_tools -> 871 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 912 1088
+TEXTS video-tab-es: Close sheet | Drag handle | Apariencia de Escritura y Estilo de Página | Cerrar herramientas | Video Story | Stickers | Writing | AI Muse | Atmosphere | Generador de video de historia | Presenta lo que escribiste en un video animado con relaciones de aspecto y música personalizadas | Estudio de video animado de historias | Anima tus palabras escritas con movimiento cinematográfico | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | Generar y previsualizar video ahora
+TAP-ID card_tools_video_generator -> 540 1969
+TEXTS video-sheet-es: Close sheet | Asa de arrastre | Generador de video de historia | Video animado de lo que escribiste | Cerrar | Vista previa del video | ‎00:01 / 00:08‎ | Repetir | Pausa | 1.0x | Relación de aspecto (formato de pantalla): | 16:9 Cinema | 9:16 Shorts | 1:1 Square | Estilo de animación y visual: | Máquina de escribir | Desplazamiento cinematográfico | Resplandor cósmico | Música ambiental incluida | Exportar y compartir video de historia
+SHOT v-es
+CHECK-ID es-typewriter: PRESENT
+CHECK-ID es-scroll: PRESENT
+CHECK-ID es-cosmic: PRESENT
+CHECK-ID es-no-scene: ABSENT
+CHECK es-typewriter-text: PRESENT
+CHECK es-scroll-text: PRESENT
+CHECK es-cosmic-text: PRESENT
+CHECK es-no-scene-text: ABSENT
+CHECK es-sheet-title: PRESENT
+CHECK es-export-btn: PRESENT
+SHOT sheet-es
+LANG fr via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+TAP Video Demo -> 258 1660
+TAP-ID btn_writer_tools -> 889 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 912 1088
+TEXTS video-tab-fr: Close sheet | Drag handle | Apparence d'Écriture et Style de Page | Fermer les outils | Video Story | Stickers | Writing | AI Muse | Atmosphere | Générateur de vidéo d'histoire | Présentez votre texte dans une vidéo animée avec formats d'image et musique personnalisés | Studio de vidéo animée d'histoires | Anime vos mots écrits avec un mouvement cinématographique | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | Générer et prévisualiser la vidéo maintenant
+TAP-ID card_tools_video_generator -> 540 1958
+TEXTS video-sheet-fr: Close sheet | Poignée de glissement | Générateur de vidéo d'histoire | Vidéo animée de votre texte | Fermer | Aperçu de la vidéo | ‎00:02 / 00:08‎ | Rejouer | Pause | 1.0x | Format d'image (format d'écran) : | 16:9 Cinema | 9:16 Shorts | 1:1 Square | Style d'animation et visuel : | Machine à écrire | Défilement cinématographique | Lueur cosmique | Musique d'ambiance incluse | Exporter et partager la vidéo de l'histoire
+SHOT v-fr
+CHECK-ID fr-typewriter: PRESENT
+CHECK-ID fr-scroll: PRESENT
+CHECK-ID fr-cosmic: PRESENT
+CHECK-ID fr-no-scene: ABSENT
+CHECK fr-typewriter-text: PRESENT
+CHECK fr-scroll-text: PRESENT
+CHECK fr-cosmic-text: PRESENT
+CHECK fr-no-scene-text: ABSENT
+CHECK fr-sheet-title: PRESENT
+CHECK fr-export-btn: PRESENT
+SHOT sheet-fr
+LANG ja via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+TAP Video Demo -> 258 1660
+TAP-ID btn_writer_tools -> 695 350
+TABROW y=1087 for id 'tab_tools_video'
+TAP-ID tab_tools_video -> 912 1088
+TEXTS video-tab-ja: Close sheet | Drag handle | 執筆画面の外観とページ設定 | ツールを閉じる | Video Story | Stickers | Writing | AI Muse | Atmosphere | ストーリー動画ジェネレーター | カスタムアスペクト比と音楽で、書いた内容をアニメーション動画に | アニメーションストーリー動画スタジオ | 書いた言葉を映画のような動きでアニメーション化 | 🎬 Video Demo | The robot waves, then dances 3 times ▌ | ストーリー動画を今すぐ生成してプレビュー
+TAP-ID card_tools_video_generator -> 540 1990
+TEXTS video-sheet-ja: Close sheet | ドラッグハンドル | ストーリー動画ジェネレーター | 書いた内容のアニメーション動画 | 閉じる | 動画プレビュー | ‎00:01 / 00:08‎ | リプレイ | 一時停止 | 1.0x | アスペクト比（画面形式）: | 16:9 Cinema | 9:16 Shorts | 1:1 Square | アニメーションとビジュアルスタイル: | タイプライター | シネマティックスクロール | 宇宙の輝き | アンビエント音楽付き | ストーリー動画をエクスポートして共有
+SHOT v-ja
+CHECK-ID ja-typewriter: PRESENT
+CHECK-ID ja-scroll: PRESENT
+CHECK-ID ja-cosmic: PRESENT
+CHECK-ID ja-no-scene: ABSENT
+CHECK ja-typewriter-text: PRESENT
+CHECK ja-scroll-text: PRESENT
+CHECK ja-cosmic-text: PRESENT
+CHECK ja-no-scene-text: ABSENT
+CHECK ja-sheet-title: PRESENT
+CHECK ja-export-btn: PRESENT
+SHOT sheet-ja
+SEED dbs=space_ocean_notes.db
+SEED space_ocean_notes.db tables: android_metadata,notes,sqlite_sequence,note_lists,highlights,tags,focus_sessions,app_settings,room_master_table
+SEED committed space_ocean_notes.db
+SEED python exit=0
+SEED done uid=10192
+LANG ar via root push uid=10192
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.lampo.note/com.example.MainActivity (has extras) }
+SHOT store-ar-1-notebooks
+TAP مذكرة الفيديو -> 836 1660
+SHOT store-ar-2-page
+TAP-ID btn_writer_tools -> 402 350
+TABROW y=1087 for id 'tab_tools_appearance'
+TAP-ID tab_tools_appearance -> 767 1088
+SHOT store-ar-3-paper
+TABROW y=1087 for id 'tab_tools_stickers'
+TAP-ID tab_tools_stickers -> 291 1088
+SHOT store-ar-4-stickers
+TABROW y=1738 for id 'tab_tools_video'
+MISS-ID tab_tools_video
+TAP-ID tab_tools_video -> 440 1739
+TAP-ID card_tools_video_generator -> 540 2001
+SHOT store-ar-5-video
+STEP done

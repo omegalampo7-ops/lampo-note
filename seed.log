@@ -1,0 +1,2 @@
+SEED space_ocean_notes.db tables: android_metadata,notes,sqlite_sequence,note_lists,highlights,tags,focus_sessions,app_settings,room_master_table
+SEED committed space_ocean_notes.db
