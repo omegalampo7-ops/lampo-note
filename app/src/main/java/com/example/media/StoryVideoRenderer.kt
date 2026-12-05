@@ -50,6 +50,9 @@ data class StoryVideoSpec(
         get() = content.ifBlank {
             AppStrings.calmPageStoryDesc()
         }
+
+    /** Actions named in the text, parsed once; empty when the story describes no movement. */
+    val scene: List<SceneBeat> by lazy { StorySceneParser.parse(content) }
 }
 
 /**
@@ -185,30 +188,33 @@ object StoryVideoRenderer {
 
             else -> {
                 val local = ((p - 0.16f) / (0.93f - 0.16f)).coerceIn(0f, 1f)
+                val beats = spec.scene
+                val textTop = if (beats.isEmpty()) h * 0.30f else h * 0.12f
+                val textScale = if (beats.isEmpty()) 1f else 0.74f
                 when (spec.style) {
                     StoryVideoStyle.TYPEWRITER -> {
                         val text = spec.displayContent
                         val total = text.length.coerceAtLeast(1)
                         val revealed = (total * local).toInt().coerceIn(1, total)
                         val shown = text.substring(0, revealed)
-                        bodyPaint.textSize = w * 0.040f
+                        bodyPaint.textSize = w * 0.040f * textScale
                         bodyPaint.color = Color.WHITE
                         val layout = layoutOf(shown + "▌", bodyPaint, textWidth, Layout.Alignment.ALIGN_NORMAL, direction, w)
                         canvas.save()
-                        canvas.translate(pad, h * 0.30f)
+                        canvas.translate(pad, textTop)
                         layout.draw(canvas)
                         canvas.restore()
                     }
 
                     StoryVideoStyle.CINEMATIC_SCROLL -> {
                         val lines = spec.displayContent.lines().filter { it.isNotBlank() }.ifEmpty { listOf(spec.displayContent) }
-                        bodyPaint.textSize = w * 0.044f
+                        bodyPaint.textSize = w * 0.044f * textScale
                         val blockHeight = h * 0.30f
                         val scroll = local * (lines.size * blockHeight)
                         canvas.save()
                         canvas.clipRect(0f, h * 0.20f, w, h * 0.86f)
                         lines.forEachIndexed { index, line ->
-                            val y = h * 0.30f + index * blockHeight - scroll
+                            val y = textTop + index * blockHeight - scroll
                             val distance = kotlin.math.abs(y - h * 0.48f) / (h * 0.30f)
                             val fade = (1f - distance).coerceIn(0.12f, 1f)
                             bodyPaint.alpha = (fade * 255).toInt()
@@ -224,13 +230,13 @@ object StoryVideoRenderer {
 
                     StoryVideoStyle.COSMIC_GLOW -> {
                         val pulse = 0.6f + 0.4f * sin(local * 6.28318f * 1.5f).toFloat()
-                        bodyPaint.textSize = w * 0.042f
+                        bodyPaint.textSize = w * 0.042f * textScale
                         bodyPaint.color = Color.parseColor("#B9F6FF")
                         bodyPaint.maskFilter = BlurMaskFilter(w * 0.014f, BlurMaskFilter.Blur.NORMAL)
                         bodyPaint.alpha = (90 + 90 * pulse).toInt().coerceIn(0, 255)
                         val layout = layoutOf(spec.displayContent, bodyPaint, textWidth, Layout.Alignment.ALIGN_CENTER, direction, w)
                         canvas.save()
-                        canvas.translate(pad, h * 0.26f)
+                        canvas.translate(pad, textTop)
                         layout.draw(canvas)
                         canvas.restore()
                         bodyPaint.maskFilter = null
@@ -238,9 +244,20 @@ object StoryVideoRenderer {
                         bodyPaint.color = Color.parseColor("#EAFFFF")
                         val crisp = layoutOf(spec.displayContent, bodyPaint, textWidth, Layout.Alignment.ALIGN_CENTER, direction, w)
                         canvas.save()
-                        canvas.translate(pad, h * 0.26f)
+                        canvas.translate(pad, textTop)
                         crisp.draw(canvas)
                         canvas.restore()
+                    }
+                }
+
+                if (beats.isNotEmpty()) {
+                    val span = 1f / beats.size
+                    beats.forEachIndexed { index, beat ->
+                        val start = index * span
+                        if (local >= start && local < start + span) {
+                            val phase = ((local - start) / span).coerceIn(0f, 1f)
+                            StorySceneFigure.draw(canvas, beat, phase, w, h)
+                        }
                     }
                 }
 
