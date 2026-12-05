@@ -4,7 +4,7 @@
 # Runs on the emulator from the shots workflow; all evidence lands in /tmp/shots
 # (uploaded as a run artifact) and /tmp/shots/tour.log.
 set +e
-PKG=com.aistudio.spaceocean.rvmpxq
+PKG=com.lampo.note
 OUT=/tmp/shots; mkdir -p $OUT
 exec > $OUT/script.log 2>&1
 publish() {
@@ -56,7 +56,32 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 echo "STEP install"
-$ADB install -r app/build/outputs/apk/play/debug/*.apk
+# Install the actual store APK from the release, so the listing shots come from
+# the bytes that ship, not from a debug build of the same source. Falls back to
+# the debug build when the download is not available.
+STORE_APK=/tmp/store-release.apk
+API="https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/store-apk"
+HEADER=$(git config --get "http.https://github.com/.extraheader" 2>/dev/null | sed 's/^AUTHORIZATION: //I')
+if [ -z "$HEADER" ] && [ -n "$GITHUB_TOKEN" ]; then HEADER="Authorization: Bearer $GITHUB_TOKEN"; fi
+if [ -n "$HEADER" ]; then
+  ASSET_ID=$(curl -s -H "$HEADER" -H "Accept: application/vnd.github+json" "$API" | python3 -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    d = {}
+print(next((a["id"] for a in d.get("assets", []) if a["name"].endswith(".apk")), ""))')
+  if [ -n "$ASSET_ID" ]; then
+    curl -sL -H "$HEADER" -H "Accept: application/octet-stream" -o "$STORE_APK" \
+      "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID"
+  fi
+fi
+if [ -s "$STORE_APK" ] && $ADB install -r "$STORE_APK" >> $OUT/tour.log 2>&1; then
+  echo "INSTALL store-apk sha256=$(sha256sum "$STORE_APK" | cut -d' ' -f1) bytes=$(stat -c%s "$STORE_APK")" >> $OUT/tour.log
+else
+  echo "INSTALL store-apk not available, using the debug build" >> $OUT/tour.log
+  $ADB install -r app/build/outputs/apk/play/debug/*.apk
+fi
+$ADB shell dumpsys package $PKG 2>/dev/null | grep -E 'versionName|versionCode' | head -2 >> $OUT/tour.log
 $ADB root >/dev/null 2>&1; sleep 3
 $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 dump() {
@@ -485,6 +510,36 @@ prove_lang_sheet fr "Machine à écrire" "Défilement cinématographique" "Lueur
 set_lang ja
 launch_test
 prove_lang_sheet ja "タイプライター" "シネマティックスクロール" "宇宙の輝き" "ストーリー動画ジェネレーター" "エクスポートして共有"
+
+# ---- Store listing shots: real captures of the store build for APKPure.
+# The app is Arabic-first, so the Arabic set is the one for the listing; the
+# English set is kept as a spare. Run last so the proofs above keep their
+# first-launch state.
+store_shots() {
+  local lang="$1"
+  set_lang "$lang"
+  launch_test
+  dismiss_tutorial_if_open
+  sleep 2
+  snap "store-$lang-1-notebooks"
+  tapTextScroll "Video Demo" 6
+  sleep 2
+  snap "store-$lang-2-page"
+  tapImplId "btn_writer_tools" inexact 3
+  tapTabId "tab_tools_appearance"
+  sleep 2
+  snap "store-$lang-3-paper"
+  tapTabId "tab_tools_stickers"
+  sleep 2
+  snap "store-$lang-4-stickers"
+  tapTabId "tab_tools_video"
+  sleep 1
+  tapImplId "card_tools_video_generator" inexact 5
+  sleep 3
+  snap "store-$lang-5-video"
+}
+store_shots ar
+store_shots en
 
 if [ "$SWEEP_ON" = "1" ]; then
   echo "STEP sweep" >> $OUT/tour.log
