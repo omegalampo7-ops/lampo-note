@@ -1,0 +1,13 @@
+--------- beginning of main
+12-05 09:30:55.618  3346  3346 I ScreenProbeService: PROBE step1 connected=true capabilities=129
+12-05 09:30:55.619  3346  3346 I ScreenProbeService: PROBE step1 canTakeScreenshot=true
+12-05 09:30:55.619  3346  3346 I ScreenProbeService: PROBE step1 canRetrieveWindowContent=true
+12-05 09:31:00.661  3346  3346 I ScreenProbeService: PROBE step2 callback=success elapsedMs=38
+12-05 09:31:00.790  3346  4187 I ScreenProbeService: PROBE step2 awaited=true
+12-05 09:31:00.790  3346  4187 I ScreenProbeService: PROBE step2 result=OK width=1080 height=2400
+12-05 09:31:00.961  3346  4187 I ScreenProbeService: PROBE step3 png=/storage/emulated/0/Android/data/com.lampo.note/files/probe-shot.png bytes=32553
+12-05 09:31:00.962  3346  4187 I ScreenProbeService: PROBE step3 centre=#ff00c853
+12-05 09:31:01.034  3346  4187 I ScreenProbeService: PROBE step3 greenPercent=90 samples=40500 expectColour=#00C853
+12-05 09:31:01.034  3346  4187 I ScreenProbeService: PROBE step3 markerPixel=#ff00c853 markerWhite=false
+12-05 09:31:01.034  3346  4187 I ScreenProbeService: PROBE step3 foreground_match=false
+12-05 09:31:01.034  3346  4187 I ScreenProbeService: PROBE result=DONE
