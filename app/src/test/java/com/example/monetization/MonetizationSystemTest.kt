@@ -167,8 +167,14 @@ class MonetizationSystemTest {
 
         AdMobConstants.testAds = true
         try {
-            assertEquals(AdMobConstants.TEST_BANNER_AD_UNIT_ID, AdMobConstants.bannerUnitId)
-            assertEquals(AdMobConstants.TEST_REWARDED_AD_UNIT_ID, AdMobConstants.rewardedUnitId)
+            if (com.example.BuildConfig.TEST_BANNER_AD_UNIT_ID.isNotEmpty()) {
+                assertEquals(com.example.BuildConfig.TEST_BANNER_AD_UNIT_ID, AdMobConstants.bannerUnitId)
+                assertEquals(com.example.BuildConfig.TEST_REWARDED_AD_UNIT_ID, AdMobConstants.rewardedUnitId)
+            } else {
+                // Release variant: no test id is compiled in, so the flag cannot reach one.
+                assertEquals(AdMobConstants.BANNER_AD_UNIT_ID, AdMobConstants.bannerUnitId)
+                assertEquals(AdMobConstants.REWARDED_AD_UNIT_ID, AdMobConstants.rewardedUnitId)
+            }
         } finally {
             AdMobConstants.testAds = false
         }

@@ -1,5 +1,7 @@
 package com.example.monetization
 
+import com.example.BuildConfig
+
 /**
  * Centralized Google AdMob identifiers for account ca-app-pub-9364958832360252.
  *
@@ -17,17 +19,18 @@ object AdMobConstants {
     const val REAL_BANNER_AD_UNIT_ID: String = "ca-app-pub-9364958832360252/8174179383"
     const val REAL_REWARDED_AD_UNIT_ID: String = "ca-app-pub-9364958832360252/3002402897"
 
-    const val TEST_APP_ID: String = "ca-app-pub-3940256099942544~3347511713"
-    const val TEST_BANNER_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/6300978111"
-    const val TEST_REWARDED_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/5224354917"
-
     /** In-memory only: set by a launch extra from dev tooling, never persisted. */
     @Volatile
     var testAds: Boolean = false
 
+    // Test ids live in BuildConfig and are only non-empty in the debug variant, so a
+    // release dex never contains a ca-app-pub-3940256099942544 id at all.
+    private val testBannerUnitId: String get() = BuildConfig.TEST_BANNER_AD_UNIT_ID
+    private val testRewardedUnitId: String get() = BuildConfig.TEST_REWARDED_AD_UNIT_ID
+
     val bannerUnitId: String
-        get() = if (testAds) TEST_BANNER_AD_UNIT_ID else BANNER_AD_UNIT_ID
+        get() = if (testAds && testBannerUnitId.isNotEmpty()) testBannerUnitId else BANNER_AD_UNIT_ID
 
     val rewardedUnitId: String
-        get() = if (testAds) TEST_REWARDED_AD_UNIT_ID else REWARDED_AD_UNIT_ID
+        get() = if (testAds && testRewardedUnitId.isNotEmpty()) testRewardedUnitId else REWARDED_AD_UNIT_ID
 }

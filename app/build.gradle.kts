@@ -58,8 +58,16 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfigs.findByName("release")?.let { signingConfig = it }
       ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+      // Google test ad units must never reach a shipped dex. Release keeps empty
+      // placeholders; only the debug variant carries the real test ids.
+      buildConfigField("String", "TEST_BANNER_AD_UNIT_ID", "\"\"")
+      buildConfigField("String", "TEST_REWARDED_AD_UNIT_ID", "\"\"")
     }
-    debug { signingConfig = signingConfigs.getByName("debugConfig") }
+    debug {
+      signingConfig = signingConfigs.getByName("debugConfig")
+      buildConfigField("String", "TEST_BANNER_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+      buildConfigField("String", "TEST_REWARDED_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
