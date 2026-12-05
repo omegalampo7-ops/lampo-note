@@ -55,6 +55,11 @@ ADB=$ANDROID_HOME/platform-tools/adb
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+# Pin the adb serial. A stray second emulator turns every reading into an empty
+# "more than one device/emulator" result, which reads like a failed check.
+ADB_SERIAL=$($ADB devices | awk '/emulator-/{print $1; exit}')
+if [ -n "$ADB_SERIAL" ]; then ADB="$ADB -s $ADB_SERIAL"; fi
+echo "ADB pinned to ${ADB_SERIAL:-none}" >> $OUT/tour.log
 echo "STEP install"
 # Install the actual store APK from the release, so the listing shots come from
 # the bytes that ship, not from a debug build of the same source. Falls back to
@@ -359,7 +364,12 @@ snap() { dump; shot $1; }
 back() { $ADB shell input keyevent 4; sleep 2; }
 set_lang() {
   printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"preferred_language\">$1</string></map>" > /tmp/loc.xml
-  $ADB push /tmp/loc.xml /data/data/$PKG/shared_prefs/space_ocean_locale_prefs.xml >/dev/null 2>&1
+  # Write through run-as so the file and its directory stay owned by the app
+  # user. A root-owned shared_prefs directory makes every later prefs write
+  # from the app fail, which used to bring the guide back on every launch.
+  $ADB shell run-as $PKG mkdir -p shared_prefs >/dev/null 2>&1
+  $ADB push /tmp/loc.xml /data/local/tmp/loc.xml >/dev/null 2>&1
+  $ADB shell run-as $PKG sh -c 'cp /data/local/tmp/loc.xml shared_prefs/space_ocean_locale_prefs.xml && chmod 660 shared_prefs/space_ocean_locale_prefs.xml' >/dev/null 2>&1
   $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 }
 launch_test() { $ADB shell am force-stop $PKG; sleep 2; $ADB shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/com.example.MainActivity --ez lampo_test_ads true >> $OUT/tour.log 2>&1; sleep 12; }
@@ -481,6 +491,60 @@ open_video_sheet ar
 prove_styles ar "آلة كاتبة" "تمرير سينمائي" "توهج كوني" "مشهد متحرك"
 back; sleep 1; back; sleep 1
 prove_companion ar
+
+# ---- Alternate launcher icon: the original activity must stay, one alias on
+prove_icon() {
+  launch_test
+  local launchers
+  # What the package manager itself thinks is on or off, so a FAIL says why.
+  icon_state() { $ADB shell dumpsys package $PKG 2>&1 | grep -i -A1 'Icon' | head -24 >> $OUT/tour.log; }
+  launchers() {
+    local out
+    out=$($ADB shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>&1)
+    case "$out" in
+      *"more than one device"*|*"error:"*|*"Exception"*)
+        echo "ICON-PROOF: adb-error: $(printf '%s' "$out" | head -2 | tr '\n' ' ')" >> $OUT/tour.log ;;
+    esac
+    printf '%s\n' "$out" | grep "$PKG"
+  }
+  echo "ICON-PROOF: before = $(launchers | tr '\n' ' ')" >> $OUT/tour.log
+  tapImplId "btn_settings" inexact 3
+  sleep 2
+  tapImplId "card_settings_app_icon" inexact 3
+  sleep 2
+  snap "icon-picker"
+  tapImplId "icon_choice_moon" inexact 3
+  sleep 3
+  local moon mooncount
+  moon=$(launchers)
+  mooncount=$(printf '%s\n' "$moon" | grep -c "$PKG")
+  echo "ICON-PROOF: after moon = $(printf '%s' "$moon" | tr '\n' ' ')" >> $OUT/tour.log
+  icon_state
+  if printf '%s' "$moon" | grep -q "IconMoon" && [ "$mooncount" = "1" ]; then
+    echo "ICON-PROOF: PASS one launcher, IconMoon enabled" >> $OUT/tour.log
+  else
+    echo "ICON-PROOF: FAIL launchers=$mooncount" >> $OUT/tour.log
+  fi
+  # leave the device on the original icon
+  tapImplId "btn_settings" inexact 3
+  sleep 2
+  tapImplId "card_settings_app_icon" inexact 3
+  sleep 2
+  tapImplId "icon_choice_default" inexact 3
+  sleep 3
+  local back backcount
+  back=$(launchers)
+  backcount=$(printf '%s\n' "$back" | grep -c "$PKG")
+  echo "ICON-PROOF: after default = $(printf '%s' "$back" | tr '\n' ' ')" >> $OUT/tour.log
+  icon_state
+  if printf '%s' "$back" | grep -q "IconDefault" && [ "$backcount" = "1" ]; then
+    echo "ICON-PROOF: PASS restored to one launcher, IconDefault enabled" >> $OUT/tour.log
+  else
+    echo "ICON-PROOF: FAIL restore launchers=$backcount" >> $OUT/tour.log
+  fi
+}
+
+prove_icon
 
 # ---- German / Spanish / French / Japanese passes (i18n audit proof)
 # The video sheet and its style names are routed through AppStrings in every

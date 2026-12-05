@@ -109,6 +109,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -161,6 +164,8 @@ import androidx.compose.material.icons.filled.Timer
 import com.example.ui.theme.AppTheme
 import com.example.ui.theme.BgAnimationMode
 import com.example.ui.theme.ThemeManager
+import com.example.ui.settings.AppIconDialog
+import com.example.ui.settings.AppIconSettingsRow
 import com.example.ui.theme.VibeCategory
 import com.example.ui.theme.titleFor
 import com.example.ui.theme.subtitleFor
@@ -183,7 +188,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(
     repository: NoteRepository,
@@ -223,6 +228,7 @@ fun HomeScreen(
     var editingFolder by remember { mutableStateOf<NoteListEntity?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showAppIconDialog by remember { mutableStateOf(false) }
     // The guide opens on a launch that has not seen it yet. It is held in
     // rememberSaveable so a rotation keeps it on screen, but the seen flag is
     // re-checked once per screen so a restored state cannot reopen a guide the
@@ -1914,6 +1920,10 @@ fun HomeScreen(
     }
 
     // Settings Dialog (Includes Interactive Vibes & 2D Themes List Picker + Room DB Status)
+    if (showAppIconDialog) {
+        AppIconDialog(onDismiss = { showAppIconDialog = false })
+    }
+
     if (showSettingsDialog) {
         val activeTheme by ThemeManager.currentTheme.collectAsState()
 
@@ -1960,8 +1970,13 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // Dialog content lives in its own window; opt in so the
+                        // tour can address the settings rows by test tag.
+                        .semantics { testTagsAsResourceId = true }
                         .verticalScroll(rememberScrollState())
                 ) {
+                    AppIconSettingsRow(onOpen = { showAppIconDialog = true })
+                    Spacer(modifier = Modifier.height(8.dp))
                     // Vibes & themes open in the full studio - same compact row style as every other section
                     Card(
                         colors = CardDefaults.cardColors(containerColor = appTheme.cardColor),
