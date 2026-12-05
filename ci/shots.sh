@@ -575,18 +575,70 @@ set_lang ja
 launch_test
 prove_lang_sheet ja "タイプライター" "シネマティックスクロール" "宇宙の輝き" "ストーリー動画ジェネレーター" "エクスポートして共有"
 
-# ---- Store listing shots: real captures of the store build for APKPure.
-# The app is Arabic-first, so the Arabic set is the one for the listing; the
-# English set is kept as a spare. Run last so the proofs above keep their
-# first-launch state.
+# ---- Store listing shots: Arabic seeded content, real store APK.
+# The app seeds English demo notes, so the listing shots would read as an
+# English app on an Arabic-first store page. The tour edits the seeded rows in
+# the app's own database (app stopped, root) so the shipped APK shows Arabic
+# content without changing the APK itself.
+seed_arabic() {
+  $ADB shell am force-stop $PKG
+  $ADB root >/dev/null 2>&1; sleep 3
+  rm -rf /tmp/dbpull; mkdir -p /tmp/dbpull
+  local dbs f uid
+  dbs=$($ADB shell "ls /data/data/$PKG/databases/ 2>/dev/null" | tr -d '\r' | grep -E '\.db$')
+  echo "SEED dbs=$(printf '%s' "$dbs" | tr '\n' ' ')" >> $OUT/tour.log
+  for f in $dbs; do
+    $ADB pull "/data/data/$PKG/databases/$f" "/tmp/dbpull/$f" >/dev/null 2>&1
+    $ADB pull "/data/data/$PKG/databases/$f-wal" "/tmp/dbpull/$f-wal" >/dev/null 2>&1
+    $ADB pull "/data/data/$PKG/databases/$f-shm" "/tmp/dbpull/$f-shm" >/dev/null 2>&1
+  done
+  uid=$($ADB shell stat -c %u /data/data/$PKG | tr -d '\r')
+  python3 - "$OUT" <<'PYSEED'
+import sqlite3, glob, os, sys
+out = sys.argv[1]
+repl = [
+  ('Video Demo', 'مذكرة الفيديو'),
+  ('Companion Demo', 'المذكرة الرفيقة'),
+  ('The robot waves, then dances 3 times', 'الروبوت يلوّح بيده، ثم يرقص ثلاث مرات أمام البحر'),
+  ('The lamp on the desk flickers when the tide comes', 'المصباح على المكتب يومض كلما ارتفع المدّ'),
+  ('I keep a list of things I want to finish before winter', 'أحتفظ بقائمة بالأشياء التي أريد إنجازها قبل الشتاء'),
+  ('Ideas', 'أفكار'),
+  ('Video', 'فيديو'),
+]
+lines = []
+for path in sorted(glob.glob('/tmp/dbpull/*.db')):
+    con = sqlite3.connect(path); cur = con.cursor()
+    tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+    lines.append('SEED %s tables: %s' % (os.path.basename(path), ','.join(tables)))
+    for t in tables:
+        try:
+            cols = [c[1] for c in cur.execute('PRAGMA table_info("%s")' % t)]
+        except Exception:
+            continue
+        for c in cols:
+            for k, v in repl:
+                try:
+                    cur.execute('UPDATE "%s" SET "%s" = REPLACE("%s", ?, ?)' % (t, c, c), (k, v))
+                except Exception:
+                    pass
+    con.commit(); con.close()
+open(os.path.join(out, 'seed.log'), 'w').write('\n'.join(lines) + '\n')
+PYSEED
+  for f in $dbs; do
+    $ADB push "/tmp/dbpull/$f" "/data/data/$PKG/databases/$f" >/dev/null 2>&1
+    $ADB shell "chown $uid:$uid /data/data/$PKG/databases/$f; restorecon /data/data/$PKG/databases/$f; rm -f /data/data/$PKG/databases/$f-wal /data/data/$PKG/databases/$f-shm" >/dev/null 2>&1
+  done
+  echo "SEED done uid=$uid" >> $OUT/tour.log
+}
+
 store_shots() {
-  local lang="$1"
+  local lang="$1" title="$2"
   set_lang "$lang"
   launch_test
   dismiss_tutorial_if_open
   sleep 2
   snap "store-$lang-1-notebooks"
-  tapTextScroll "Video Demo" 6
+  tapTextScroll "$title" 6
   sleep 2
   snap "store-$lang-2-page"
   tapImplId "btn_writer_tools" inexact 3
@@ -602,8 +654,8 @@ store_shots() {
   sleep 3
   snap "store-$lang-5-video"
 }
-store_shots ar
-store_shots en
+seed_arabic
+store_shots ar "مذكرة الفيديو"
 
 if [ "$SWEEP_ON" = "1" ]; then
   echo "STEP sweep" >> $OUT/tour.log
