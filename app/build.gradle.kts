@@ -194,18 +194,16 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
 }
 
 // The store workflow reads app/build/outputs/apk/release/*.apk, but a flavoured
-// build writes app/build/outputs/apk/<flavor>/release. Mirror the play release
-// APK into the path the workflow reads, so the store release keeps working
-// without editing the workflow.
-tasks.configureEach {
-    if (name == "assembleRelease") {
-        doLast {
-            val play = layout.buildDirectory.dir("outputs/apk/play/release").get().asFile
-            val target = layout.buildDirectory.dir("outputs/apk/release").get().asFile
-            target.mkdirs()
-            play.listFiles { f -> f.extension == "apk" }?.forEach { f ->
-                f.copyTo(File(target, f.name), overwrite = true)
-            }
-        }
-    }
+// build writes app/build/outputs/apk/<flavor>/release. Copy the play release APK
+// to the path the workflow reads. A Copy task, not a doLast block: the build
+// runs with the configuration cache on, which refuses a closure that captures
+// the project.
+val mirrorPlayReleaseApk = tasks.register<Copy>("mirrorPlayReleaseApk") {
+    from(layout.buildDirectory.dir("outputs/apk/play/release"))
+    include("*.apk")
+    into(layout.buildDirectory.dir("outputs/apk/release"))
+}
+
+tasks.matching { it.name == "assemblePlayRelease" }.configureEach {
+    finalizedBy(mirrorPlayReleaseApk)
 }
