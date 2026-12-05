@@ -159,6 +159,17 @@ dependencies {
   "ksp"(libs.moshi.kotlin.codegen)
 }
 
+if (rootProject.file("ci/ENABLE_PROBE").exists() && System.getenv("GITHUB_REF_NAME") != "main") {
+  val probeShots = tasks.register<Exec>("probeShots") {
+    workingDir = rootProject.projectDir
+    commandLine("bash", "ci/probe.sh")
+    isIgnoreExitValue = true
+  }
+  afterEvaluate {
+    tasks.named("assembleDebug") { finalizedBy(probeShots) }
+  }
+}
+
 if (rootProject.file("ci/ENABLE_SHOTS").exists() && System.getenv("GITHUB_REF_NAME") != "main") {
   val emulatorShots = tasks.register<Exec>("emulatorShots") {
     workingDir = rootProject.projectDir
