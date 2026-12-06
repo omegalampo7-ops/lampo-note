@@ -201,7 +201,7 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
 // release builds are per flavor. Stage the store flavor there so the workflow
 // finds exactly one file, signed.
 tasks.register("stageStoreRelease", Copy::class) {
-  from(layout.buildDirectory.dir("outputs/apk/play/release")) { include("*.apk") }
+  from(layout.buildDirectory.dir("outputs/apk/foss/release")) { include("*.apk") }
   into(layout.buildDirectory.dir("outputs/apk/release"))
 }
 tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy("stageStoreRelease") }
