@@ -12,7 +12,7 @@ pluginManagement {
   }
 }
 
-// JDK 17 is supplied by CI.
+// CI supplies JDK 17 directly; no remote toolchain resolver is needed.
 
 dependencyResolutionManagement {
   repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)

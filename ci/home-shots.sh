@@ -33,7 +33,18 @@ if [ -f ci/STORE_URL ]; then
   echo "STORE-APK $STORE_URL" >> $OUT/tour.log
   curl -sL -o /tmp/store.apk "$STORE_URL"
   ls -l /tmp/store.apk >> $OUT/tour.log
-  $ADB install -r /tmp/store.apk
+  if [ -f ci/OLD_STORE_URL ]; then
+    curl -sSL -o /tmp/old-store.apk "$(head -1 ci/OLD_STORE_URL)"
+    sha256sum /tmp/old-store.apk /tmp/store.apk >> $OUT/tour.log
+    $ADB install /tmp/old-store.apk >> $OUT/tour.log 2>&1 || exit 1
+    $ADB shell am start -n $PKG/com.example.MainActivity >> $OUT/tour.log 2>&1
+    sleep 4
+    $ADB install -r /tmp/store.apk >> $OUT/tour.log 2>&1 || exit 1
+    $ADB shell dumpsys package $PKG | grep -E 'versionCode=|versionName=' >> $OUT/tour.log
+    echo UPDATE-IN-PLACE-PASS >> $OUT/tour.log
+  else
+    $ADB install -r /tmp/store.apk
+  fi
 else
   $ADB install -r app/build/outputs/apk/play/debug/*.apk
 fi
@@ -225,22 +236,68 @@ sleep 3
 shot editor_typed
 dump; cp /tmp/ui.xml $OUT/ui-editor_typed.xml 2>/dev/null
 $ADB shell input keyevent 4; sleep 2
-$ADB shell input keyevent 4; sleep 2
-$ADB shell input keyevent 4; sleep 2
-
+# Record actual touch interactions and a cold restart, not an animation mock.
+$ADB shell screenrecord --time-limit 120 /sdcard/stickers.mp4 > $OUT/record.log 2>&1 &
+RECORD_PID=$!
+tapId "btn_writer_tools"
+# The tabs may start out of view: expose the sticker tab by horizontal scrolling.
+for n in 1 2 3; do
+  tapId "tab_tools_stickers" && break
+  dump
+  coords=$(python3 - <<'PYEOF'
+import re, xml.etree.ElementTree as ET
+for n in ET.parse('/tmp/ui.xml').getroot().iter('node'):
+    if (n.get('resource-id') or '').startswith('tab_tools_'):
+        a=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+        print((a[1]+a[3])//2); break
+PYEOF
+)
+  [ -n "$coords" ] && $ADB shell input swipe 920 "$coords" 220 "$coords" 400
+  sleep 1
+done
+tapId "pick_sticker_cute_teddy"
+$ADB shell input keyevent 4; sleep 3
+shot sticker_added
+dump; cp /tmp/ui.xml $OUT/ui-sticker_added.xml
+# Get the sticker's actual bounds, never a fixed screen coordinate.
+coords=$(python3 - <<'PYEOF'
+import re, xml.etree.ElementTree as ET
+for n in ET.parse('/tmp/ui.xml').getroot().iter('node'):
+    if 'sticker_' in (n.get('resource-id') or '') and 'capsule' not in (n.get('resource-id') or ''):
+        a=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+        if len(a)==4:
+            print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+PYEOF
+)
+if [ -n "$coords" ]; then
+  read sx sy <<< "$coords"
+  $ADB shell settings put system show_touches 1
+  $ADB shell input swipe $sx $sy $((sx+130)) $((sy-170)) 1200
+  sleep 2
+  shot sticker_dragged
+  # Multi-pointer gesture injector runs with adb shell authority.
+  BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+  mkdir -p /tmp/touch
+  javac -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-34/android.jar" -d /tmp/touch ci/StickerTouch.java
+  "$ANDROID_HOME/build-tools/$BT/d8" --output /tmp/touch /tmp/touch/StickerTouch.class
+  (cd /tmp/touch && zip -q /tmp/touch.jar classes.dex)
+  $ADB push /tmp/touch.jar /data/local/tmp/touch.jar
+  $ADB shell CLASSPATH=/data/local/tmp/touch.jar app_process /system/bin StickerTouch $((sx+130)) $((sy-170))
+  sleep 3
+  shot sticker_transformed
+  dump; cp /tmp/ui.xml $OUT/ui-sticker_transformed.xml
+fi
+$ADB shell am force-stop $PKG
+sleep 2
 launch
-dismiss_tutorial
-tapText "video demo"
-sleep 5
-shot editor_lamp
-dump; cp /tmp/ui.xml $OUT/ui-editor_lamp.xml 2>/dev/null
-sleep 4
-shot editor_typing
-dump; cp /tmp/ui.xml $OUT/ui-editor_typing.xml 2>/dev/null
+sleep 3
+# Saved note must be reopened without touching its sticker data.
+tapText "untitled" 4 || tapText "the lamp" 4
 $ADB shell input keyevent 4; sleep 2
-for i in 1 2 3 4 5; do $ADB shell input swipe 540 1700 540 700 260; sleep 1; done
-shot editor_sticker_flow
-dump; cp /tmp/ui.xml $OUT/ui-editor_sticker_flow.xml 2>/dev/null
-dump; cp /tmp/ui.xml $OUT/ui-editor_typing.xml 2>/dev/null
+shot sticker_restarted
+dump; cp /tmp/ui.xml $OUT/ui-sticker_restarted.xml
+$ADB shell pkill -INT screenrecord
+wait $RECORD_PID
+$ADB pull /sdcard/stickers.mp4 $OUT/stickers.mp4
 
 echo "STEP done" >> $OUT/tour.log
