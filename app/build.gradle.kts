@@ -14,7 +14,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.lampo.note"
+    applicationId = "com.aistudio.spaceocean.rvmpxq"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -24,15 +24,12 @@ android {
   }
 
   signingConfigs {
-    // Release key comes from CI secrets only. Never commit it. It is permanent: do not rotate.
-    val ks = System.getenv("RELEASE_KEYSTORE")
-    if (ks != null) {
-      create("release") {
-        storeFile = file(ks)
-        storePassword = System.getenv("RELEASE_STORE_PASSWORD")
-        keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-        keyPassword = System.getenv("RELEASE_STORE_PASSWORD")
-      }
+    create("release") {
+      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      storeFile = file(keystorePath)
+      storePassword = System.getenv("STORE_PASSWORD")
+      keyAlias = "upload"
+      keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
@@ -54,10 +51,12 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfigs.findByName("release")?.let { signingConfig = it }
-      ndk { abiFilters += listOf("arm64-v8a") }
+      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      if (file(keystorePath).exists()) {
+        signingConfig = signingConfigs.getByName("release")
+      }
     }
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
   }
@@ -191,19 +190,4 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
   afterEvaluate {
     tasks.named("assembleDebug") { finalizedBy(publishFoss) }
   }
-}
-
-// The store workflow reads app/build/outputs/apk/release/*.apk, but a flavoured
-// build writes app/build/outputs/apk/<flavor>/release. Copy the play release APK
-// to the path the workflow reads. A Copy task, not a doLast block: the build
-// runs with the configuration cache on, which refuses a closure that captures
-// the project.
-val mirrorPlayReleaseApk = tasks.register<Copy>("mirrorPlayReleaseApk") {
-    from(layout.buildDirectory.dir("outputs/apk/play/release"))
-    include("*.apk")
-    into(layout.buildDirectory.dir("outputs/apk/release"))
-}
-
-tasks.matching { it.name == "assemblePlayRelease" }.configureEach {
-    finalizedBy(mirrorPlayReleaseApk)
 }

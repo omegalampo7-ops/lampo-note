@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -76,6 +79,7 @@ import androidx.compose.foundation.layout.FlowRow
 import com.example.data.model.TagEntity
 import com.example.data.model.TagHelper
 import com.example.ui.components.ListIconHelper
+import com.example.ui.components.LampoRestingLamp
 import com.example.ui.components.FocusRibbonBar
 import com.example.ui.dialogs.TagPickerDialog
 import com.example.ui.dialogs.PomodoroFocusSheet
@@ -93,7 +97,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.LaunchedEffect
+import com.example.ui.components.StickerArt
+import com.example.book.StickerLibrary
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.automirrored.filled.RotateRight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import kotlin.math.roundToInt
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -233,8 +255,27 @@ fun NoteEditorScreen(
     var stickers by remember { mutableStateOf<List<BookSticker>>(emptyList()) }
     var selectedStickerId by remember { mutableStateOf<String?>(null) }
 
+    // Opening a note puts the caret in the body, not the title: the first thing
+    // he does is write, and the caret marker belongs where the typing happens.
+    val bodyFocusRequester = remember { FocusRequester() }
+    var bodyFocusRequested by remember { mutableStateOf(false) }
+
     // Tools Bottom Sheet & Dialog States
     var showToolsSheet by remember { mutableStateOf(false) }
+    val imeDensity = LocalDensity.current
+    val keyboardUp = WindowInsets.ime.getBottom(imeDensity) > 0
+    // With the keyboard up the page has less room, so the writing area gives up
+    // its minimum height instead of pushing the title and chips off the top.
+    val bodyMinHeight = if (keyboardUp) 120.dp else 400.dp
+
+    LaunchedEffect(isReaderMode) {
+        if (!isReaderMode && !bodyFocusRequested) {
+            // One short beat so the page is laid out before the caret lands in it.
+            kotlinx.coroutines.delay(180)
+            runCatching { bodyFocusRequester.requestFocus() }
+            bodyFocusRequested = true
+        }
+    }
     var showAiSuggestionSheet by remember { mutableStateOf(false) }
     var showAiUnlockDialog by remember { mutableStateOf(false) }
     var showMuseSheet by remember { mutableStateOf(false) }
@@ -558,6 +599,7 @@ fun NoteEditorScreen(
     val currentList = allLists.find { it.id == selectedListId } ?: allLists.firstOrNull()
 
     DeepSpaceOceanBackground(lowPowerMode = false) {
+            Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
@@ -838,71 +880,6 @@ fun NoteEditorScreen(
                             }
 
                             item {
-                                // Offline Translator Action Button
-                                Surface(
-                                    onClick = { showTranslatorSheet = true },
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = appTheme.cardColor,
-                                    border = BorderStroke(1.dp, appTheme.cardBorderColor),
-                                    modifier = Modifier.testTag("btn_writer_translator")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.GTranslate,
-                                            contentDescription = AppStrings.cdTranslator(),
-                                            tint = appTheme.accentColor,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = AppStrings.translateLabel(),
-                                            color = appTheme.accentColor,
-                                            fontSize = 11.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                            }
-
-                            item {
-                                // Pomodoro Focus Timer Action Button
-                                Surface(
-                                    onClick = { showPomodoroSheet = true },
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = if (isFocusActive) Color(0xFFFF5252).copy(alpha = 0.22f) else appTheme.cardColor,
-                                    border = BorderStroke(1.dp, if (isFocusActive) Color(0xFFFF5252) else appTheme.cardBorderColor),
-                                    modifier = Modifier.testTag("btn_writer_pomodoro")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Timer,
-                                            contentDescription = AppStrings.cdPomodoro(),
-                                            tint = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = if (isFocusActive) formattedFocus else (AppStrings.focusLabel()),
-                                            color = if (isFocusActive) Color(0xFFFF5252) else appTheme.primaryColor,
-                                            fontSize = 11.5.sp,
-                                            fontWeight = if (isFocusActive) FontWeight.Bold else FontWeight.SemiBold,
-                                            fontFamily = if (isFocusActive) FontFamily.Monospace else null,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                            }
-
-                            item {
                                 // Tools studio action button
                                 Surface(
                                     onClick = { showToolsSheet = true },
@@ -950,14 +927,17 @@ fun NoteEditorScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .padding(bottom = if (keyboardUp) 0.dp else 64.dp)
                     .imePadding(),
                 contentAlignment = Alignment.TopCenter
             ) {
                 BookPageSurface(
                     theme = currentBookTheme,
                     customAppearance = pageAppearance,
-                    stickers = stickers,
-                    selectedStickerId = selectedStickerId,
+                    // Stickers no longer float over the page. They live in the
+                    // text flow at the end of the note (see StickerFlowStrip).
+                    stickers = emptyList(),
+                    selectedStickerId = null,
                     onSelectSticker = { selectedStickerId = it },
                     onUpdateSticker = { updated ->
                         stickers = stickers.map { if (it.id == updated.id) updated else it }
@@ -1029,7 +1009,7 @@ fun NoteEditorScreen(
 
                         // 1.5 Quick Folder & Tags Categorization Ribbon
                         if (!isReaderMode) {
-                            Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(if (keyboardUp) 10.dp else 22.dp))
                             val currentList = allLists.find { it.id == selectedListId } ?: allLists.firstOrNull()
                             val listColor = currentList?.let { ListIconHelper.parseColor(it.colorHex) } ?: currentBookTheme.accentColor
 
@@ -1108,72 +1088,8 @@ fun NoteEditorScreen(
                                     }
                                 }
 
-                                // Tags
-                                noteTags.forEach { t ->
-                                    val matchingTag = allTagsFromDb.find { it.name.equals(t, ignoreCase = true) }
-                                    val tagColor = matchingTag?.let { ListIconHelper.parseColor(it.colorHex) } ?: currentBookTheme.accentColor
-
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = tagColor.copy(alpha = 0.16f),
-                                        border = BorderStroke(0.8.dp, tagColor.copy(alpha = 0.55f)),
-                                        modifier = Modifier.testTag("editor_tag_$t")
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
-                                        ) {
-                                            Text(
-                                                text = "#$t",
-                                                color = currentBookTheme.textColor,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Medium
-                                            )
-                                            Spacer(modifier = Modifier.width(3.dp))
-                                            Icon(
-                                                imageVector = Icons.Default.Close,
-                                                contentDescription = AppStrings.cdRemoveTag(),
-                                                tint = currentBookTheme.textColor.copy(alpha = 0.5f),
-                                                modifier = Modifier
-                                                    .size(12.dp)
-                                                    .clickable {
-                                                        val updated = noteTags.filterNot { it.equals(t, ignoreCase = true) }
-                                                        noteTags = updated
-                                                        saveNote(tagsToSave = updated, immediate = true)
-                                                    }
-                                            )
-                                        }
-                                    }
-                                }
-
-                                // Add Tag Button
-                                Surface(
-                                    onClick = { showTagPickerDialog = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = currentBookTheme.accentColor.copy(alpha = 0.12f),
-                                    border = BorderStroke(0.8.dp, currentBookTheme.accentColor.copy(alpha = 0.45f)),
-                                    modifier = Modifier.testTag("btn_editor_add_tag")
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Add,
-                                            contentDescription = AppStrings.cdAddTag(),
-                                            tint = currentBookTheme.accentColor,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(2.dp))
-                                        Text(
-                                            text = AppStrings.tagLabel(),
-                                            color = currentBookTheme.accentColor,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
                             }
+
                         }
 
                         // 2. Mode-Specific Header Ribbons (Hidden in Reader Mode for distraction-free view)
@@ -1567,17 +1483,15 @@ fun NoteEditorScreen(
                                 }
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = if (isAr) guide.tipAr else guide.tipEn,
-                                    color = currentBookTheme.textColor.copy(alpha = 0.55f),
-                                    fontSize = 11.sp
-                                )
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    item {
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(currentBookTheme.accentColor.copy(alpha = 0.22f))
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(currentBookTheme.accentColor.copy(alpha = 0.22f))
                                                 .clickable {
                                                     val snippet = if (isAr) guide.templateAr else guide.templateEn
                                                     if (snippet.isNotEmpty()) {
@@ -1594,9 +1508,8 @@ fun NoteEditorScreen(
                                                 fontSize = 11.5.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
-                                        }
                                     }
-                                    items(guide.inserts.size) { index ->
+                                    for (index in guide.inserts.indices) {
                                         val ins = guide.inserts[index]
                                         Box(
                                             modifier = Modifier
@@ -1660,12 +1573,16 @@ fun NoteEditorScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(min = 360.dp)
+                                        .heightIn(min = if (keyboardUp) 110.dp else 360.dp)
                                 ) {
                                     if (contentTextFieldValue.text.isEmpty()) {
                                         Text(
                                             text = when (writingType) {
-                                                WritingType.STORY -> AppStrings.chapterOnePlaceholder()
+                                                // A chapter note asks for chapter one. A plain
+                                                // story asks for its first line, nothing more.
+                                                WritingType.STORY ->
+                                                    if (hasChapters) AppStrings.chapterOnePlaceholder()
+                                                    else AppStrings.startWriting()
                                                 WritingType.POETRY -> AppStrings.poemPlaceholder()
                                                 WritingType.CONVERSATION -> AppStrings.dialoguePlaceholder()
                                                 WritingType.SCRIPT -> AppStrings.scenePlaceholder()
@@ -1686,9 +1603,35 @@ fun NoteEditorScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 400.dp)
+                                .heightIn(min = bodyMinHeight)
+                                .focusRequester(bodyFocusRequester)
                                 .testTag("input_note_content")
                         )
+
+                        // Stickers, in the flow at the end of the note. They take
+                        // their own space on the page, so no word is ever covered.
+                        if (stickers.isNotEmpty()) {
+                            StickerFlowStrip(
+                                stickers = stickers,
+                                selectedStickerId = selectedStickerId,
+                                editable = !isReaderMode,
+                                onSelect = { selectedStickerId = it },
+                                onUpdate = { updated ->
+                                    stickers = stickers.map { if (it.id == updated.id) updated else it }
+                                },
+                                onGestureEnd = { saveNote(stickersToSave = stickers) },
+                                onDelete = { stickerId ->
+                                    stickers = stickers.filterNot { it.id == stickerId }
+                                    selectedStickerId = null
+                                    saveNote(stickersToSave = stickers)
+                                },
+                                onDuplicate = { duplicated ->
+                                    stickers = stickers + duplicated
+                                    selectedStickerId = duplicated.id
+                                    saveNote(stickersToSave = stickers)
+                                }
+                            )
+                        }
 
                         // 5. Story Finish Chapter Action Card (Hidden in Reader Mode)
                         if (!isReaderMode && hasChapters && activeChapter != null) {
@@ -1801,11 +1744,23 @@ fun NoteEditorScreen(
                 }
             }
         }
-    }
+    
+                if (!keyboardUp) {
+                    LampoRestingLamp(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 20.dp, bottom = 10.dp),
+                        size = 64.dp
+                    )
+                }
+            }}
 
     // 1. Comprehensive Writer Tools Sheet (Theme, Paper, Stickers, Chapters, AI, Atmosphere, Details, Export)
     if (showToolsSheet) {
         WriterToolsSheet(
+            formattingHint = WritingTypeGuides.of(writingType).let {
+                if (currentLang == AppLanguage.ARABIC) it.tipAr else it.tipEn
+            },
             noteTitle = noteTitle,
             noteContent = noteContent,
             currentThemeId = pageThemeId,
@@ -2196,6 +2151,127 @@ fun NoteEditorScreen(
             audioEngine = audioEngine,
             repository = repository,
             onDismiss = { showPomodoroSheet = false }
+        )
+    }
+}
+
+
+/**
+ * Stickers, in the text flow at the end of the note.
+ *
+ * A sticker takes its own space on the page instead of floating over the words,
+ * so it can never sit on top of a sentence. It still drags - left and right
+ * inside its own band - and it scrolls with the note, so a long note pushes it
+ * down rather than burying it.
+ */
+@Composable
+private fun StickerFlowStrip(
+    stickers: List<BookSticker>,
+    selectedStickerId: String?,
+    editable: Boolean,
+    onSelect: (String?) -> Unit,
+    onUpdate: (BookSticker) -> Unit,
+    onGestureEnd: () -> Unit,
+    onDelete: (String) -> Unit,
+    onDuplicate: (BookSticker) -> Unit
+) {
+    val density = LocalDensity.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        stickers.forEach { sticker ->
+            val def = StickerLibrary.findDefinition(sticker.stickerId)
+            val isSelected = sticker.id == selectedStickerId
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(82.dp)
+                    .testTag("sticker_row_${sticker.id}")
+            ) {
+                val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+                val boxPx = with(density) { 64.dp.toPx() }
+                val travel = (widthPx - boxPx).coerceAtLeast(1f)
+                val latest by rememberUpdatedState(sticker)
+                val x = sticker.xPercent.coerceIn(0f, 1f) * travel
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(x.roundToInt(), 8.dp.roundToPx()) }
+                        .size(64.dp)
+                        .pointerInput(sticker.id, editable) {
+                            if (!editable) return@pointerInput
+                            detectDragGestures(
+                                onDragStart = { onSelect(sticker.id) },
+                                onDragEnd = { onGestureEnd() },
+                                onDragCancel = { onGestureEnd() }
+                            ) { change, drag ->
+                                change.consume()
+                                val cur = latest.xPercent.coerceIn(0f, 1f) * travel
+                                val nx = (cur + drag.x).coerceIn(0f, travel)
+                                onUpdate(latest.copy(xPercent = nx / travel))
+                            }
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            if (editable) onSelect(if (isSelected) null else sticker.id)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    StickerArt(
+                        def = def,
+                        sizeDp = (44 * sticker.scale).dp,
+                        modifier = Modifier
+                            .rotate(sticker.rotation)
+                            .alpha(sticker.opacity)
+                            .testTag("sticker_${sticker.id}")
+                    )
+                }
+            }
+            if (isSelected && editable) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StickerActionButton(Icons.Default.Remove, "Smaller") {
+                        onUpdate(sticker.copy(scale = (sticker.scale - 0.2f).coerceAtLeast(0.5f)))
+                        onGestureEnd()
+                    }
+                    StickerActionButton(Icons.Default.Add, "Bigger") {
+                        onUpdate(sticker.copy(scale = (sticker.scale + 0.2f).coerceAtMost(2.5f)))
+                        onGestureEnd()
+                    }
+                    StickerActionButton(Icons.AutoMirrored.Filled.RotateRight, "Rotate") {
+                        onUpdate(sticker.copy(rotation = (sticker.rotation + 30f) % 360f))
+                        onGestureEnd()
+                    }
+                    StickerActionButton(Icons.Default.ContentCopy, "Duplicate") {
+                        onDuplicate(sticker.copy(id = java.util.UUID.randomUUID().toString()))
+                    }
+                    StickerActionButton(Icons.Default.Delete, "Remove") {
+                        onDelete(sticker.id)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StickerActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick, modifier = Modifier.size(34.dp)) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            modifier = Modifier.size(18.dp)
         )
     }
 }
