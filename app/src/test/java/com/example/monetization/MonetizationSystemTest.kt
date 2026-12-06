@@ -158,20 +158,13 @@ class MonetizationSystemTest {
     }
 
     @Test
-    fun `test configuration - live AdMob ids ship and test ids sit behind the testAds flag`() {
+    fun `only live AdMob identifiers are available`() {
         assertEquals("ca-app-pub-9364958832360252~7356580871", AdMobConstants.ADMOB_APP_ID)
         assertEquals("ca-app-pub-9364958832360252/8174179383", AdMobConstants.BANNER_AD_UNIT_ID)
         assertEquals("ca-app-pub-9364958832360252/3002402897", AdMobConstants.REWARDED_AD_UNIT_ID)
         assertEquals(AdMobConstants.BANNER_AD_UNIT_ID, MonetizationConfig.bannerAdUnitId)
         assertEquals(AdMobConstants.REWARDED_AD_UNIT_ID, MonetizationConfig.rewardedAdUnitId)
 
-        AdMobConstants.testAds = true
-        try {
-            assertEquals(AdMobConstants.TEST_BANNER_AD_UNIT_ID, AdMobConstants.bannerUnitId)
-            assertEquals(AdMobConstants.TEST_REWARDED_AD_UNIT_ID, AdMobConstants.rewardedUnitId)
-        } finally {
-            AdMobConstants.testAds = false
-        }
         assertEquals(AdMobConstants.BANNER_AD_UNIT_ID, AdMobConstants.bannerUnitId)
         assertEquals(AdMobConstants.REWARDED_AD_UNIT_ID, AdMobConstants.rewardedUnitId)
 

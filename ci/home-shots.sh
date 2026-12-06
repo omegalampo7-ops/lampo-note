@@ -1,0 +1,246 @@
+#!/bin/bash
+# Home-screen evidence shots: the reorganized home at normal text size and at
+# font scale 2.0, plus the two sheets that now hold the filters and the tools.
+# Everything lands in /tmp/shots and is uploaded as a run artifact.
+set +e
+PKG=com.aistudio.spaceocean.rvmpxq
+OUT=/tmp/shots; mkdir -p $OUT
+exec > $OUT/script.log 2>&1
+
+sudo apt-get install -y libpulse0 libnss3 libxkbfile1 libgl1 >/dev/null 2>&1
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+SDKM=$ANDROID_HOME/cmdline-tools/latest/bin
+yes | $SDKM/sdkmanager --licenses >/dev/null 2>&1
+timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" 2>&1 | tail -2
+echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim > $OUT/emu.log 2>&1 &
+ADB=$ANDROID_HOME/platform-tools/adb
+timeout 120 $ADB wait-for-device
+for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
+sleep 5
+ADB_SERIAL=$($ADB devices | awk '/emulator-/{print $1; exit}')
+if [ -n "$ADB_SERIAL" ]; then ADB="$ADB -s $ADB_SERIAL"; fi
+echo "ADB pinned to ${ADB_SERIAL:-none}" >> $OUT/tour.log
+
+echo "STEP install" >> $OUT/tour.log
+# If ci/STORE_URL names a published APK, prove that exact file runs, not the
+# debug build. Used to gate a store upload on the real signed artifact.
+if [ -f ci/STORE_URL ]; then
+  STORE_URL=$(head -1 ci/STORE_URL)
+  echo "STORE-APK $STORE_URL" >> $OUT/tour.log
+  curl -sL -o /tmp/store.apk "$STORE_URL"
+  ls -l /tmp/store.apk >> $OUT/tour.log
+  $ADB install -r /tmp/store.apk
+else
+  $ADB install -r app/build/outputs/apk/play/debug/*.apk
+fi
+$ADB root >/dev/null 2>&1; sleep 3
+$ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+
+shot() { $ADB exec-out screencap -p > $OUT/$1.png; echo "SHOT $1" >> $OUT/tour.log; }
+dump() {
+  rm -f /tmp/ui.xml
+  for i in 1 2 3; do
+    timeout 25 $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    $ADB pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    [ -s /tmp/ui.xml ] && break
+    sleep 2
+  done
+}
+tapText() {
+  dump
+  local coords
+  coords=$(python3 - "$1" <<'PYEOF'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    print(''); raise SystemExit
+for node in root.iter('node'):
+    for attr in ('text', 'content-desc'):
+        v = (node.get(attr) or '').lower()
+        if v.startswith(needle):
+            b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
+            print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+            raise SystemExit
+print('')
+PYEOF
+)
+  if [ -z "$coords" ]; then echo "MISS-TEXT $1" >> $OUT/tour.log; return 1; fi
+  echo "TAP-TEXT $1 -> $coords" >> $OUT/tour.log
+  $ADB shell input tap $coords
+  sleep ${2:-3}
+}
+
+tapId() {
+  dump
+  local coords
+  coords=$(python3 - "$1" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1]
+try:
+    root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    print(''); raise SystemExit
+for node in root.iter('node'):
+    if (node.get('resource-id') or '').endswith(needle) or needle in (node.get('content-desc') or ''):
+        b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
+        print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        raise SystemExit
+print('')
+PY
+)
+  if [ -z "$coords" ]; then echo "MISS $1" >> $OUT/tour.log; return 1; fi
+  echo "TAP $1 -> $coords" >> $OUT/tour.log
+  $ADB shell input tap $coords
+  sleep 3
+}
+tapTextWait() {
+  local needle="$1" tries="${2:-6}"
+  for i in $(seq 1 $tries); do
+    if tapText "$needle" "${3:-3}"; then return 0; fi
+    sleep 3
+  done
+  echo "MISS-TEXT-AFTER-$tries $needle" >> $OUT/tour.log
+  return 1
+}
+
+set_font() {
+  $ADB shell settings put system font_scale "$1"
+  echo "FONT-SCALE $1" >> $OUT/tour.log
+}
+launch() {
+  $ADB shell am force-stop $PKG; sleep 2
+  $ADB shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
+    -n $PKG/com.example.MainActivity >> $OUT/tour.log 2>&1
+  sleep 14
+}
+dismiss_tutorial() {
+  # The first-run guide is a card with Skip and Next buttons, not a dialog.
+  for i in 1 2 3 4 5 6; do
+    dump
+    if grep -q 'text="Skip"' /tmp/ui.xml; then
+      tapText "Skip" 2
+      continue
+    fi
+    if grep -q 'text="Next"' /tmp/ui.xml; then
+      tapText "Next" 2
+      continue
+    fi
+    break
+  done
+}
+
+set_font 1.0
+
+# First run, as a new user meets it: the language screen comes before the guide.
+launch
+sleep 6
+shot first_run_language
+tapTextWait "العربية" 6 4
+shot tutorial_ar
+dump; cp /tmp/ui.xml $OUT/ui-tutorial_ar.xml 2>/dev/null
+
+# Then the same first run choosing English, so the switch is proven to switch.
+$ADB shell pm clear $PKG >/dev/null 2>&1
+$ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+launch
+sleep 6
+tapTextWait "English" 8 4
+sleep 3
+shot tutorial_en
+dump; cp /tmp/ui.xml $OUT/ui-tutorial_en.xml 2>/dev/null
+dismiss_tutorial
+sleep 3
+shot home_normal
+dump; cp /tmp/ui.xml $OUT/ui-home_normal.xml 2>/dev/null
+
+tapText "all ("
+shot filter_sheet_normal
+$ADB shell input keyevent 4; sleep 2
+tapText "more"
+shot more_sheet_normal
+$ADB shell input keyevent 4; sleep 2
+
+set_font 2.0
+launch
+dismiss_tutorial
+shot home_font20
+dump; cp /tmp/ui.xml $OUT/ui-home_font20.xml 2>/dev/null
+
+set_font 1.0
+launch
+dismiss_tutorial
+
+# A note the way he actually opens one: a brand new one, caret in the body,
+# keyboard up, nothing typed yet.
+# Open a new note: tap the plus, then the Story card. The card's own bounds
+# are used, not the text label inside it, and the result is checked before the
+# shot is taken - a sheet still on screen is not a note.
+tapId "btn_new_note_header" || tapId "fab_new_note"
+sleep 4
+for attempt in 1 2 3; do
+  dump
+  if grep -q 'input_note_content\|btn_editor_folder_picker' /tmp/ui.xml; then break; fi
+  coords=$(python3 - <<'PYEOF'
+import re, xml.etree.ElementTree as ET
+root = ET.parse('/tmp/ui.xml').getroot()
+parent = {c: p for p in root.iter() for c in p}
+target = None
+for node in root.iter('node'):
+    if (node.get('text') or '').strip().lower() == 'story':
+        target = node
+        break
+if target is None:
+    print(''); raise SystemExit
+best = None
+cur = target
+while cur is not None:
+    if cur.get('clickable') == 'true':
+        best = cur
+        break
+    cur = parent.get(cur)
+node = best if best is not None else target
+b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
+print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+PYEOF
+)
+  echo "NEW-NOTE attempt $attempt -> ${coords:-none}" >> $OUT/tour.log
+  [ -z "$coords" ] && { sleep 2; continue; }
+  $ADB shell input tap $coords
+  sleep 6
+  # Story asks how it is structured before it opens the page.
+  if grep -q 'Story Structure\|structure your story' /tmp/ui.xml 2>/dev/null; then :; else dump; fi
+  if grep -qi 'no chapters' /tmp/ui.xml; then tapText "no chapters" 5; fi
+done
+dump; grep -q 'input_note_content' /tmp/ui.xml && echo "NEW-NOTE editor open" >> $OUT/tour.log || echo "NEW-NOTE editor MISSING" >> $OUT/tour.log
+shot editor_new
+cp /tmp/ui.xml $OUT/ui-editor_new.xml 2>/dev/null
+$ADB shell input text "The%slamp%son%sthe%desk%sflickers%swhen%sthe%stide%scome%sin"
+sleep 3
+shot editor_typed
+dump; cp /tmp/ui.xml $OUT/ui-editor_typed.xml 2>/dev/null
+$ADB shell input keyevent 4; sleep 2
+$ADB shell input keyevent 4; sleep 2
+$ADB shell input keyevent 4; sleep 2
+
+launch
+dismiss_tutorial
+tapText "video demo"
+sleep 5
+shot editor_lamp
+dump; cp /tmp/ui.xml $OUT/ui-editor_lamp.xml 2>/dev/null
+sleep 4
+shot editor_typing
+dump; cp /tmp/ui.xml $OUT/ui-editor_typing.xml 2>/dev/null
+$ADB shell input keyevent 4; sleep 2
+for i in 1 2 3 4 5; do $ADB shell input swipe 540 1700 540 700 260; sleep 1; done
+shot editor_sticker_flow
+dump; cp /tmp/ui.xml $OUT/ui-editor_sticker_flow.xml 2>/dev/null
+dump; cp /tmp/ui.xml $OUT/ui-editor_typing.xml 2>/dev/null
+
+echo "STEP done" >> $OUT/tour.log

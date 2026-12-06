@@ -250,8 +250,18 @@ fun HomeScreen(
     // re-checked once per screen so a restored state cannot reopen a guide the
     // user already skipped.
     var showTutorial by rememberSaveable { mutableStateOf(false) }
+
+    // The language comes before the guide: a tutorial in a language the reader
+    // did not choose is worse than no tutorial. The flag is kept in the same
+    // prefs file the locale itself lives in.
+    val localePrefs = remember {
+        context.getSharedPreferences("space_ocean_locale_prefs", Context.MODE_PRIVATE)
+    }
+    var showFirstRunLanguage by rememberSaveable {
+        mutableStateOf(!localePrefs.getBoolean("first_run_language_chosen", false))
+    }
     LaunchedEffect(Unit) {
-        if (!TutorialState.isSeen(context)) showTutorial = true
+        if (!showFirstRunLanguage && !TutorialState.isSeen(context)) showTutorial = true
     }
     var showChangePinDialog by remember { mutableStateOf(false) }
     var showTranslatorSheet by remember { mutableStateOf(false) }
@@ -545,21 +555,6 @@ fun HomeScreen(
                             modifier = Modifier.size(64.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = AppStrings.emptyTitle(currentLang),
-                            color = appTheme.textPrimaryColor,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = AppStrings.emptySubtitle(currentLang),
-                            color = appTheme.textMutedColor,
-                            fontSize = 13.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            lineHeight = 20.sp
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
                         Surface(
                             onClick = { showWritingTypeSelector = true },
                             shape = RoundedCornerShape(14.dp),
@@ -695,10 +690,6 @@ fun HomeScreen(
                                                  AppStrings.lockedWithPin(currentLang)
                                              } else if (note.title.isBlank()) {
                                                  AppStrings.untitledBookNote()
-                                             } else if (currentLang == AppLanguage.ARABIC && note.title == "The Deep Ocean of Stars") {
-                                                 "محيط النجوم العميق"
-                                             } else if (currentLang == AppLanguage.ARABIC && note.title == "Cosmic Vision & Ideas") {
-                                                 "رؤية وأفكار كونية"
                                              } else {
                                                  localizedNoteTitle(note.title, WritingType.fromId(note.writingType), currentLang)
                                              },
@@ -1736,6 +1727,24 @@ fun HomeScreen(
     }
 
     // First-launch / reopenable app guide
+    if (showFirstRunLanguage) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { /* the first choice is not skippable */ },
+            properties = androidx.compose.ui.window.DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            com.example.ui.dialogs.FirstRunLanguageSheet { chosen ->
+                LocaleManager.setLanguage(chosen, context)
+                localePrefs.edit().putBoolean("first_run_language_chosen", true).apply()
+                showFirstRunLanguage = false
+                if (!TutorialState.isSeen(context)) showTutorial = true
+            }
+        }
+    }
+
     if (showTutorial) {
         TutorialSheet(
             onFinished = {

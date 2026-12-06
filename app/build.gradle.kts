@@ -25,10 +25,7 @@ android {
 
   signingConfigs {
     create("release") {
-      // The store workflow hands the keystore over as RELEASE_* env vars.
-      val keystorePath = System.getenv("RELEASE_KEYSTORE")
-        ?: System.getenv("KEYSTORE_PATH")
-        ?: "${rootDir}/my-upload-key.jks"
+      val keystorePath = System.getenv("RELEASE_KEYSTORE") ?: System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
       storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: System.getenv("STORE_PASSWORD")
       keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "upload"
@@ -55,15 +52,16 @@ android {
     release {
       isCrunchPngs = false
       isMinifyEnabled = true
+      // Google's sample units must not exist in a store build at all.
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      val keystorePath = System.getenv("RELEASE_KEYSTORE")
-        ?: System.getenv("KEYSTORE_PATH")
-        ?: "${rootDir}/my-upload-key.jks"
+      val keystorePath = System.getenv("RELEASE_KEYSTORE") ?: System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       if (file(keystorePath).exists()) {
         signingConfig = signingConfigs.getByName("release")
       }
     }
-    debug { signingConfig = signingConfigs.getByName("debugConfig") }
+    debug {
+      signingConfig = signingConfigs.getByName("debugConfig")
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -197,11 +195,9 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
   }
 }
 
-// The store workflow publishes app/build/outputs/apk/release/*.apk, but our
-// release builds are per flavor. Stage the store flavor there so the workflow
-// finds exactly one file, signed.
-tasks.register("stageStoreRelease", Copy::class) {
-  from(layout.buildDirectory.dir("outputs/apk/play/release")) { include("*.apk") }
-  into(layout.buildDirectory.dir("outputs/apk/release"))
+// Stage the Play release for the existing, unchanged signed-release workflow.
+val stageStoreRelease = tasks.register<Copy>("stageStoreRelease") {
+    from(layout.buildDirectory.dir("outputs/apk/play/release")) { include("*.apk") }
+    into(layout.buildDirectory.dir("outputs/apk/release"))
 }
-tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy("stageStoreRelease") }
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(stageStoreRelease) }
