@@ -25,11 +25,14 @@ android {
 
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      // The store workflow hands the keystore over as RELEASE_* env vars.
+      val keystorePath = System.getenv("RELEASE_KEYSTORE")
+        ?: System.getenv("KEYSTORE_PATH")
+        ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: System.getenv("STORE_PASSWORD")
+      keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "upload"
+      keyPassword = System.getenv("RELEASE_STORE_PASSWORD") ?: System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
@@ -53,7 +56,9 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      val keystorePath = System.getenv("RELEASE_KEYSTORE")
+        ?: System.getenv("KEYSTORE_PATH")
+        ?: "${rootDir}/my-upload-key.jks"
       if (file(keystorePath).exists()) {
         signingConfig = signingConfigs.getByName("release")
       }
@@ -191,3 +196,12 @@ if (rootProject.file("ci/PUBLISH_FOSS").exists()) {
     tasks.named("assembleDebug") { finalizedBy(publishFoss) }
   }
 }
+
+// The store workflow publishes app/build/outputs/apk/release/*.apk, but our
+// release builds are per flavor. Stage the store flavor there so the workflow
+// finds exactly one file, signed.
+tasks.register("stageStoreRelease", Copy::class) {
+  from(layout.buildDirectory.dir("outputs/apk/play/release")) { include("*.apk") }
+  into(layout.buildDirectory.dir("outputs/apk/release"))
+}
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy("stageStoreRelease") }
